@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="assets/kumaran_logo.png" type="image/x-icon">
+  <title>Destinations | Kumaran Elite Travels | Explore South India from Trichy</title>
+  <meta name="description"
+    content="Explore top South India travel destinations from Trichy with Kumaran Elite Travels: Ooty, Kodaikanal, Munnar, Rameswaram, Madurai, Kanyakumari, Nilgiris, Chennai and Coimbatore.">
+  <meta name="keywords"
+    content="South India Destinations, Ooty, Kodaikanal, Munnar, Rameswaram, Madurai, Kanyakumari, Trichy Outstation Destinations">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Kumaran Elite Travels">
+  <link rel="canonical" href="https://kumaranelitetravels.in/destinations.html">
+  <meta property="og:title" content="Destinations | Kumaran Elite Travels">
+  <meta property="og:description"
+    content="Explore scenic hill stations, sacred temple towns, and coastal destinations across South India with Kumaran Elite Travels.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kumaranelitetravels.in/destinations.html">
+  <meta property="og:image" content="https://kumaranelitetravels.in/assets/kumaran_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+
+<body class="home-page inner-page">
+  <!-- NAVIGATION HEADER -->
+  <nav class="home-nav" id="homeNav">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels Logo" width="46" height="46">
+      <div class="nav-logo-text">
+        <div class="brand">Kumaran Elite Travels</div>
+        <div class="sub">Tours and Travels</div>
+      </div>
+    </a>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <div class="nav-dropdown">
+        <a href="services.html">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">
+            <path d="M7 10l5 5 5-5z" fill="currentColor" />
+          </svg></a>
+        <div class="dropdown-menu">
+          <a href="services.html">All Services</a>
+          <a href="book.html?service=airport">Airport Transfers</a>
+          <a href="book.html?service=oneway">One Way Taxi</a>
+          <a href="book.html?service=outstation">Outstation Trips</a>
+          <a href="package.html">Tour Packages</a>
+          <a href="vehicle.html">Tempo &amp; Bus Booking</a>
+        </div>
+      </div>
+      <a href="package.html">Packages</a>
+      <a href="destinations.html" class="active">Destinations</a>
+      <a href="vehicle.html">Vehicles</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions-right nav-phones">
+      <a href="tel:+918940262025" class="nav-phone-link"><span>+91 89402 62025</span></a>
+      <a href="tel:+916369372123" class="nav-phone-link"><span>+91 63693 72123</span></a>
+    </div>
+    <button class="home-hamburger" id="homeHamburger"
+      aria-label="Open menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true">
+    <button class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
+    <a href="index.html" onclick="closeHomeMobile()">Home</a>
+    <a href="about.html" onclick="closeHomeMobile()">About Us</a>
+    <a href="services.html" onclick="closeHomeMobile()">Services</a>
+    <a href="package.html" onclick="closeHomeMobile()">Packages</a>
+    <a href="destinations.html" onclick="closeHomeMobile()">Destinations</a>
+    <a href="vehicle.html" onclick="closeHomeMobile()">Vehicles</a>
+    <a href="contact.html" onclick="closeHomeMobile()">Contact</a>
+    <div class="mobile-nav-phones">
+      <a href="tel:+918940262025" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 89402 62025</a>
+      <a href="tel:+916369372123" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 63693 72123</a>
+    </div>
+  </div>
+
+  <!-- ENQUIRY MODAL -->
+  <div class="enquiry-modal-backdrop" id="enquiryModalBackdrop" role="dialog" aria-modal="true"
+    aria-label="Enquiry Form">
+    <div class="enquiry-modal">
+      <button class="enquiry-modal-close" id="enquiryModalClose" aria-label="Close">&#x2715;</button>
+      <div class="enquiry-modal-header">
+        <h3>Plan Your Journey</h3>
+        <p>Fill in your details and we will get back to you shortly.</p>
+      </div>
+      <form class="enquiry-form" id="enquiryForm">
+        <div class="eq-field"><label for="eq-name">Your Name</label><input type="text" id="eq-name"
+            placeholder="e.g. Rajesh Kumar" required autocomplete="name"></div>
+        <div class="eq-field"><label for="eq-phone">Phone Number</label><input type="tel" id="eq-phone"
+            placeholder="+91 98765 43210" required autocomplete="tel"></div>
+        <div class="eq-field"><label for="eq-service">Service Required</label>
+          <select id="eq-service">
+            <option value="">Select a service</option>
+            <option>Airport Transfer</option>
+            <option>One Way Taxi</option>
+            <option>Outstation Trip</option>
+            <option>Temple Tour</option>
+            <option>South India Tour Package</option>
+            <option>Tourist Bus Booking</option>
+          </select>
+        </div>
+        <div class="eq-field"><label for="eq-msg">Message (optional)</label><textarea id="eq-msg" rows="3"
+            placeholder="Tell us about your travel plans..."></textarea></div>
+        <div class="eq-actions">
+          <button type="submit" class="eq-submit" id="eqSubmitBtn"><i class="fas fa-paper-plane"></i> Send
+            Enquiry</button>
+          <a href="https://wa.me/918940262025?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20enquire."
+            target="_blank" rel="noopener noreferrer" class="eq-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main>
+    <!-- CURVED HERO SECTION -->
+    <section class="page-hero">
+      <div class="inner-container">
+        <div class="page-hero-grid">
+          <div>
+            <nav class="page-breadcrumb" aria-label="Breadcrumb">
+              <a href="index.html">Home</a>
+              <span class="bc-sep">&#x25CF;</span>
+              <span class="bc-current">Destinations</span>
+            </nav>
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">EXPLORE SOUTH INDIA</span>
+            </div>
+            <h1 class="page-hero-title">Scenic Hills, Sacred Cities &amp; <span class="gold-accent">Coastal</span> Gateways</h1>
+            <p class="page-hero-desc">Travel comfortably from Trichy across more than 120 South Indian cities — from misty tea sanctuaries in the Western Ghats to timeless temple corridors and ocean horizons.</p>
+            <div class="page-hero-actions">
+              <a href="package.html" class="btn-pill-primary">Explore Tour Packages <i class="fas fa-arrow-right"></i></a>
+              <a href="book.html?service=outstation" class="btn-pill-secondary">Book Outstation Cab</a>
+            </div>
+            <div class="page-hero-meta">
+              <span class="hero-meta-item"><i class="fas fa-map-marked-alt"></i> 120+ Cities Covered</span>
+              <span class="hero-meta-item"><i class="fas fa-mountain"></i> Nilgiris &amp; Western Ghats</span>
+              <span class="hero-meta-item"><i class="fas fa-gopuram"></i> Tamil Nadu Temple Circuits</span>
+            </div>
+          </div>
+
+          <div class="hero-visual-arch">
+            <div class="arch-gold-ring" aria-hidden="true"></div>
+            <div class="arch-frame-main">
+              <img src="assets/munnar.jpg" alt="Munnar Hill Station Tea Valleys">
+            </div>
+            <div class="arch-frame-inset">
+              <img src="assets/rameswaram.jpg" alt="Rameswaram Spiritual Gateway">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION -->
+    <div class="curve-divider curve-divider--warm-to-white" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,18 C400,54 1040,0 1440,34 L1440,54 L0,54 Z" fill="#FFFFFF"></path>
+      </svg>
+    </div>
+
+    <!-- DESTINATION COLLECTIONS -->
+    <section class="page-section" id="destination-collections">
+      <div class="inner-container">
+        <div class="filter-bar">
+          <div class="section-intro" style="margin-bottom: 0;">
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">REGIONAL HIGHLIGHTS</span>
+            </div>
+            <h2 class="section-title-serif" style="margin-bottom: 0;">Destinations Across Tamil Nadu &amp; Beyond</h2>
+          </div>
+
+          <div class="filter-pills" data-filter-container=".dest-editorial-card" role="tablist" aria-label="Filter destinations">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Destinations</button>
+            <button type="button" class="filter-pill" data-filter="hills" role="tab" aria-selected="false">Hill Stations</button>
+            <button type="button" class="filter-pill" data-filter="sacred" role="tab" aria-selected="false">Sacred &amp; Heritage</button>
+            <button type="button" class="filter-pill" data-filter="coastal" role="tab" aria-selected="false">Coastal &amp; Cities</button>
+          </div>
+        </div>
+
+        <div class="dest-feature-grid">
+          <!-- 1. Ooty -->
+          <article class="dest-editorial-card" data-category="hills">
+            <div class="dest-card-media">
+              <img src="assets/ooty.jpg" alt="Ooty - Queen of Hills" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Queen of Hills &bull; Nilgiris</span>
+                <h3>Ooty</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Queen of the Nilgiris — rolling pine and tea terraces nestled in the Nilgiri district of Tamil Nadu, ideal for family hill station getaways.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Ooty Package</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Outstation Trip" data-enquire-msg="I would like to plan a trip to Ooty.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Kodaikanal -->
+          <article class="dest-editorial-card" data-category="hills">
+            <div class="dest-card-media">
+              <img src="assets/kodaikanal.jpg" alt="Kodaikanal - The Princess of Hills" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Princess of Hills &bull; Tamil Nadu</span>
+                <h3>Kodaikanal</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>One of India's most sought-after hill stations, celebrated for its misty lake, pillar rocks, and cool forest viewpoints.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Kodaikanal Package</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Outstation Trip" data-enquire-msg="I would like to plan a trip to Kodaikanal.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Munnar -->
+          <article class="dest-editorial-card" data-category="hills">
+            <div class="dest-card-media">
+              <img src="assets/munnar.jpg" alt="Munnar - Nature's Paradise" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Nature's Paradise &bull; Western Ghats</span>
+                <h3>Munnar</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Tea sanctuaries, emerald valleys, and refreshing mountain breezes — a signature multi-day retreat reached comfortably by SUV or Innova.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Munnar Package</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="South India Tour Package" data-enquire-msg="I would like to plan a trip to Munnar.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Rameswaram -->
+          <article class="dest-editorial-card" data-category="sacred coastal">
+            <div class="dest-card-media">
+              <img src="assets/rameswaram.jpg" alt="Rameswaram - Spiritual Gateway" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Spiritual Gateway &bull; Tamil Nadu</span>
+                <h3>Rameswaram</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Sacred corridors, tranquil ocean vistas, and timeless heritage — arranged smoothly from Trichy for families and pilgrimage groups.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Rameswaram Darshan</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Temple Tour" data-enquire-msg="I would like to arrange a Rameswaram temple trip.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Madurai -->
+          <article class="dest-editorial-card" data-category="sacred">
+            <div class="dest-card-media">
+              <img src="assets/madurai.jpg" alt="Madurai - Eternal Temple City" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Eternal Temple City &bull; Tamil Nadu</span>
+                <h3>Madurai</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Towering gopurams, living Tamil culture, and sacred temple heritage — easily accessible via one-way taxi, outstation cab, or temple tour.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Madurai Tour</a>
+                <a href="book.html?service=oneway" class="btn-pill-secondary">Book Cab</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Kanyakumari -->
+          <article class="dest-editorial-card" data-category="coastal sacred">
+            <div class="dest-card-media">
+              <img src="assets/kanyakumari.jpg" alt="Kanyakumari - Land's End" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Land's End &bull; Three Oceans</span>
+                <h3>Kanyakumari</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>India's southern tip where three vibrant oceans meet — frequently combined with Madurai and Rameswaram on extended Tamil Nadu tours.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Kanyakumari Tour</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="South India Tour Package" data-enquire-msg="I would like to enquire about a Kanyakumari trip.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. Nilgiris -->
+          <article class="dest-editorial-card" data-category="hills">
+            <div class="dest-card-media">
+              <img src="assets/nilgiri.jpg" alt="Nilgiris - Verdant High Passes" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Verdant High Passes &bull; Hills</span>
+                <h3>Nilgiris</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Serene eucalyptus groves, winding mountain passes, and scenic hill stations covered on our 4-day Nilgiri Explorer itinerary.</p>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Nilgiri Explorer</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Outstation Trip" data-enquire-msg="I would like to explore the Nilgiris.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. Chennai -->
+          <article class="dest-editorial-card" data-category="coastal">
+            <div class="dest-card-media">
+              <img src="assets/chennai.jpg" alt="Chennai - Coastal Capital & City Hub" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Coastal Capital &bull; Tamil Nadu</span>
+                <h3>Chennai</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>Direct one-way and round-trip outstation taxi service between Trichy and Chennai, plus convenient single-day city sightseeing tours.</p>
+              <div class="card-action-row">
+                <a href="book.html?service=oneway" class="btn-pill-primary">Book One Way</a>
+                <a href="package.html" class="btn-pill-secondary">City Tour</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. Coimbatore -->
+          <article class="dest-editorial-card" data-category="coastal">
+            <div class="dest-card-media">
+              <img src="assets/coimbatore.jpg" alt="Coimbatore - Gateway to the Western Ghats" loading="lazy">
+              <div class="dest-card-overlay"></div>
+              <div class="dest-card-caption">
+                <span>Western Corridor &bull; Tamil Nadu</span>
+                <h3>Coimbatore</h3>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <p>A key commercial and transit hub connecting central Tamil Nadu with the Nilgiris and Kerala hill routes via reliable outstation cabs.</p>
+              <div class="card-action-row">
+                <a href="book.html?service=outstation" class="btn-pill-primary">Book Outstation</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="One Way Taxi" data-enquire-msg="I need a taxi between Trichy and Coimbatore.">Enquire</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: WHITE TO CREAM -->
+    <div class="curve-divider curve-divider--cream" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,34 C480,0 960,54 1440,14 L1440,54 L0,54 Z" fill="#FBFAF7"></path>
+      </svg>
+    </div>
+
+    <!-- REGIONAL COLLECTIONS OVERVIEW -->
+    <section class="page-section page-section--cream">
+      <div class="inner-container">
+        <div class="section-intro section-intro--center">
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">CIRCUIT COLLECTIONS</span>
+          </div>
+          <h2 class="section-title-serif">Connect Multiple Destinations Seamlessly</h2>
+          <p class="section-lead">Operating from Tiruchirappalli puts major Tamil Nadu and Kerala destinations within comfortable driving reach.</p>
+        </div>
+
+        <div class="commitment-list" style="margin-top: 8px;">
+          <div class="commitment-item">
+            <span>Collection 01</span>
+            <h3>Hill Station Escapes</h3>
+            <p>Ooty, Kodaikanal, Munnar, and the Nilgiris — ideal for cool-weather family holidays and scenic multi-day road trips.</p>
+          </div>
+          <div class="commitment-item">
+            <span>Collection 02</span>
+            <h3>Sacred Temple Circuits</h3>
+            <p>Madurai, Rameswaram, and Tamil Nadu Heritage corridors guided by drivers familiar with local temple schedules.</p>
+          </div>
+          <div class="commitment-item">
+            <span>Collection 03</span>
+            <h3>City &amp; Airport Connections</h3>
+            <p>Reliable transfers linking Trichy International Airport with Chennai, Coimbatore, Madurai, and regional destinations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: CREAM TO DARK CTA -->
+    <div class="curve-divider curve-divider--cream-to-dark" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,16 C460,54 980,0 1440,38 L1440,54 L0,54 Z" fill="#111113"></path>
+      </svg>
+    </div>
+
+    <!-- CONNECTED CTA BAND -->
+    <section class="cta-band">
+      <div class="inner-container">
+        <div class="cta-band-box">
+          <div class="cta-band-copy">
+            <div class="section-eyebrow">
+              <span class="eyebrow-line" style="background: var(--gold-light);"></span>
+              <span class="eyebrow-text" style="color: var(--gold-light);">TRAVEL FROM TRICHY</span>
+            </div>
+            <h2>Ready to Explore South India?</h2>
+            <p>Choose a curated tour package or book an outstation cab tailored to your destination list.</p>
+          </div>
+          <div class="cta-band-actions">
+            <a href="package.html" class="btn-pill-gold">View Tour Packages</a>
+            <a href="services.html" class="btn-pill-light-outline">View All Services</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels" height="80" width="80" loading="lazy">
+            <div class="footer-logo-text">
+              <div class="brand">Kumaran Elite Travels</div>
+              <div class="sub">Premium Travel, Trichy</div>
+            </div>
+          </div>
+          <p class="footer-desc">Trichy's most trusted taxi and travel partner. Committed to premium, safe journeys since 2012.</p>
+          <div class="footer-social" aria-label="Social Media Links">
+            <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social-btn"><i
+                class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram" class="footer-social-btn" data-social="instagram"><i
+                class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="TripO" class="footer-social-btn footer-social-tripo" data-social="tripo"><img
+                src="assets/kumaran_logo.png" alt="TripO" class="footer-social-img"></a>
+            <a href="#" aria-label="Facebook" class="footer-social-btn" data-social="facebook"><i
+                class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="package.html">Packages</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+            <li><a href="vehicle.html">Our Fleet</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Our Services</h4>
+          <ul>
+            <li><a href="book.html?service=airport">Airport Transfers</a></li>
+            <li><a href="book.html?service=oneway">One Way Taxi</a></li>
+            <li><a href="book.html?service=outstation">Outstation Trips</a></li>
+            <li><a href="package.html">Temple Tours</a></li>
+            <li><a href="package.html">Tour Packages</a></li>
+            <li><a href="vehicle.html">Tourist Bus Booking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+918940262025" style="color:inherit;">+91 89402 62025</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+916369372123" style="color:inherit;">+91 63693 72123</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-message"></i></span><span
+              class="contact-text"><a href="mailto:kumaran3484@gmail.com" style="color:inherit;">kumaran3484@gmail.com</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-location-arrow"></i></span><span
+              class="contact-text">86/3, 3rd Floor<br>GP Raja Tower, Madurai Road<br>Tiruchirappalli, Tamil Nadu, India - 620008</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; <span id="year"></span> <span>Kumaran Elite Travels</span>. All rights reserved. Made with MID Technologies</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Floating Enquiry Now Tab -->
+  <button type="button" class="enquiry-side-tab" id="enquirySideTab" aria-label="Open Enquiry Form">
+    <i class="fas fa-paper-plane enquiry-tab-icon" aria-hidden="true"></i>
+    <span>Enquiry Now</span>
+  </button>
+
+  <!-- Sticky Floating WhatsApp Tab -->
+  <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-tab"
+    id="whatsappFloatingTab" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    <span class="whatsapp-tab-text">Chat on WhatsApp</span>
+  </a>
+
+  <button id="backToTop" class="back-to-top-btn" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <script src="pages.js"></script>
+</body>
+
+</html>

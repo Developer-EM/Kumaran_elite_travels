@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="assets/kumaran_logo.png" type="image/x-icon">
+  <title>Contact Us | Kumaran Elite Travels | Trichy Taxi &amp; Travel Desk</title>
+  <meta name="description"
+    content="Contact Kumaran Elite Travels in Tiruchirappalli: call +91 89402 62025 or +91 63693 72123, email kumaran3484@gmail.com, or visit GP Raja Tower, Madurai Road, Trichy.">
+  <meta name="keywords"
+    content="Contact Kumaran Elite Travels, Trichy Taxi Contact Number, Tours and Travels Madurai Road Trichy, WhatsApp Taxi Booking Trichy">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Kumaran Elite Travels">
+  <link rel="canonical" href="https://kumaranelitetravels.in/contact.html">
+  <meta property="og:title" content="Contact Us | Kumaran Elite Travels">
+  <meta property="og:description"
+    content="Reach Kumaran Elite Travels 24/7 in Trichy via phone, WhatsApp, email, or our office on Madurai Road.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kumaranelitetravels.in/contact.html">
+  <meta property="og:image" content="https://kumaranelitetravels.in/assets/kumaran_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+
+<body class="home-page inner-page">
+  <!-- NAVIGATION HEADER -->
+  <nav class="home-nav" id="homeNav">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels Logo" width="46" height="46">
+      <div class="nav-logo-text">
+        <div class="brand">Kumaran Elite Travels</div>
+        <div class="sub">Tours and Travels</div>
+      </div>
+    </a>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <div class="nav-dropdown">
+        <a href="services.html">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">
+            <path d="M7 10l5 5 5-5z" fill="currentColor" />
+          </svg></a>
+        <div class="dropdown-menu">
+          <a href="services.html">All Services</a>
+          <a href="book.html?service=airport">Airport Transfers</a>
+          <a href="book.html?service=oneway">One Way Taxi</a>
+          <a href="book.html?service=outstation">Outstation Trips</a>
+          <a href="package.html">Tour Packages</a>
+          <a href="vehicle.html">Tempo &amp; Bus Booking</a>
+        </div>
+      </div>
+      <a href="package.html">Packages</a>
+      <a href="destinations.html">Destinations</a>
+      <a href="vehicle.html">Vehicles</a>
+      <a href="contact.html" class="active">Contact</a>
+    </div>
+    <div class="nav-actions-right nav-phones">
+      <a href="tel:+918940262025" class="nav-phone-link"><span>+91 89402 62025</span></a>
+      <a href="tel:+916369372123" class="nav-phone-link"><span>+91 63693 72123</span></a>
+    </div>
+    <button class="home-hamburger" id="homeHamburger"
+      aria-label="Open menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true">
+    <button class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
+    <a href="index.html" onclick="closeHomeMobile()">Home</a>
+    <a href="about.html" onclick="closeHomeMobile()">About Us</a>
+    <a href="services.html" onclick="closeHomeMobile()">Services</a>
+    <a href="package.html" onclick="closeHomeMobile()">Packages</a>
+    <a href="destinations.html" onclick="closeHomeMobile()">Destinations</a>
+    <a href="vehicle.html" onclick="closeHomeMobile()">Vehicles</a>
+    <a href="contact.html" onclick="closeHomeMobile()">Contact</a>
+    <div class="mobile-nav-phones">
+      <a href="tel:+918940262025" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 89402 62025</a>
+      <a href="tel:+916369372123" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 63693 72123</a>
+    </div>
+  </div>
+
+  <!-- ENQUIRY MODAL -->
+  <div class="enquiry-modal-backdrop" id="enquiryModalBackdrop" role="dialog" aria-modal="true"
+    aria-label="Enquiry Form">
+    <div class="enquiry-modal">
+      <button class="enquiry-modal-close" id="enquiryModalClose" aria-label="Close">&#x2715;</button>
+      <div class="enquiry-modal-header">
+        <h3>Plan Your Journey</h3>
+        <p>Fill in your details and we will get back to you shortly.</p>
+      </div>
+      <form class="enquiry-form" id="enquiryForm">
+        <div class="eq-field"><label for="eq-name">Your Name</label><input type="text" id="eq-name"
+            placeholder="e.g. Rajesh Kumar" required autocomplete="name"></div>
+        <div class="eq-field"><label for="eq-phone">Phone Number</label><input type="tel" id="eq-phone"
+            placeholder="+91 98765 43210" required autocomplete="tel"></div>
+        <div class="eq-field"><label for="eq-service">Service Required</label>
+          <select id="eq-service">
+            <option value="">Select a service</option>
+            <option>Airport Transfer</option>
+            <option>One Way Taxi</option>
+            <option>Outstation Trip</option>
+            <option>Temple Tour</option>
+            <option>South India Tour Package</option>
+            <option>Tourist Bus Booking</option>
+          </select>
+        </div>
+        <div class="eq-field"><label for="eq-msg">Message (optional)</label><textarea id="eq-msg" rows="3"
+            placeholder="Tell us about your travel plans..."></textarea></div>
+        <div class="eq-actions">
+          <button type="submit" class="eq-submit" id="eqSubmitBtn"><i class="fas fa-paper-plane"></i> Send
+            Enquiry</button>
+          <a href="https://wa.me/918940262025?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20enquire."
+            target="_blank" rel="noopener noreferrer" class="eq-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main>
+    <!-- COMPACT CURVED HERO -->
+    <section class="page-hero page-hero--compact">
+      <div class="inner-container">
+        <div class="page-hero-grid">
+          <div>
+            <nav class="page-breadcrumb" aria-label="Breadcrumb">
+              <a href="index.html">Home</a>
+              <span class="bc-sep">&#x25CF;</span>
+              <span class="bc-current">Contact</span>
+            </nav>
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">24/7 TRAVEL DESK</span>
+            </div>
+            <h1 class="page-hero-title">Connect With <span class="gold-accent">Kumaran Elite</span> Travels</h1>
+            <p class="page-hero-desc">Need an airport pickup, outstation cab, Tempo Traveller, or custom South India tour quote? Reach our Tiruchirappalli travel desk anytime by phone, WhatsApp, or email.</p>
+            <div class="page-hero-actions">
+              <a href="tel:+918940262025" class="btn-pill-primary"><i class="fas fa-phone-alt"></i> Call +91 89402 62025</a>
+              <a href="https://wa.me/918940262025?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20enquire."
+                target="_blank" rel="noopener noreferrer" class="btn-pill-secondary"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+            </div>
+          </div>
+
+          <div class="hero-visual-arch">
+            <div class="arch-gold-ring" aria-hidden="true"></div>
+            <div class="arch-frame-main arch-frame-main--wide">
+              <img src="assets/hero_bg_1.jpg" alt="South India Journeys from Trichy">
+            </div>
+            <div class="arch-frame-inset">
+              <img src="assets/about_hero.jpg" alt="Kumaran Elite Travels Support">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION -->
+    <div class="curve-divider curve-divider--warm-to-white" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,18 C400,54 1040,0 1440,34 L1440,54 L0,54 Z" fill="#FFFFFF"></path>
+      </svg>
+    </div>
+
+    <!-- CONTACT DETAILS & ENQUIRY FORM -->
+    <section class="page-section" id="contact-form-section">
+      <div class="inner-container">
+        <div class="contact-layout">
+          <!-- Left: Verified Contact Info -->
+          <div>
+            <div class="section-intro" style="margin-bottom: 24px;">
+              <div class="section-eyebrow eyebrow-gold">
+                <span class="eyebrow-line"></span>
+                <span class="eyebrow-text">TRICHY OFFICE</span>
+              </div>
+              <h2 class="section-title-serif">Direct Contact Information</h2>
+              <p class="section-lead">Speak directly with our team for immediate taxi dispatch, fare inquiries, or custom itinerary planning.</p>
+            </div>
+
+            <div class="contact-info-stack">
+              <div class="contact-detail-card">
+                <div class="contact-detail-icon"><i class="fas fa-phone-alt"></i></div>
+                <div class="contact-detail-body">
+                  <h3>Phone Numbers</h3>
+                  <a href="tel:+918940262025">+91 89402 62025</a>
+                  <a href="tel:+916369372123">+91 63693 72123</a>
+                </div>
+              </div>
+
+              <div class="contact-detail-card">
+                <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
+                <div class="contact-detail-body">
+                  <h3>Email Address</h3>
+                  <a href="mailto:kumaran3484@gmail.com">kumaran3484@gmail.com</a>
+                </div>
+              </div>
+
+              <div class="contact-detail-card">
+                <div class="contact-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="contact-detail-body">
+                  <h3>Office Address</h3>
+                  <p>86/3, 3rd Floor, GP Raja Tower, Madurai Road,<br>Tiruchirappalli, Tamil Nadu, India - 620008</p>
+                </div>
+              </div>
+
+              <div class="contact-detail-card">
+                <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
+                <div class="contact-detail-body">
+                  <h3>Working Hours</h3>
+                  <p>24/7 Available &mdash; Monday to Sunday (00:00 &ndash; 23:59)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Validated Enquiry Form -->
+          <div class="contact-form-panel">
+            <h2>Send a Travel Enquiry</h2>
+            <p class="form-sub">Complete the form below to send your request via WhatsApp or your email client.</p>
+
+            <form id="contactPageForm" novalidate>
+              <div class="cf-grid">
+                <div class="cf-field">
+                  <label for="cf-name">Full Name *</label>
+                  <input type="text" id="cf-name" name="name" placeholder="e.g. Rajesh Kumar" required autocomplete="name">
+                  <span class="cf-error" id="cf-name-error" aria-live="polite"></span>
+                </div>
+
+                <div class="cf-field">
+                  <label for="cf-phone">Phone Number *</label>
+                  <input type="tel" id="cf-phone" name="phone" placeholder="+91 98765 43210" required autocomplete="tel">
+                  <span class="cf-error" id="cf-phone-error" aria-live="polite"></span>
+                </div>
+
+                <div class="cf-field">
+                  <label for="cf-email">Email Address (Optional)</label>
+                  <input type="email" id="cf-email" name="email" placeholder="you@example.com" autocomplete="email">
+                  <span class="cf-error" id="cf-email-error" aria-live="polite"></span>
+                </div>
+
+                <div class="cf-field">
+                  <label for="cf-service">Service Required *</label>
+                  <select id="cf-service" name="service" required>
+                    <option value="">Select a service</option>
+                    <option value="Airport Transfer">Airport Transfer</option>
+                    <option value="One Way Taxi">One Way Taxi</option>
+                    <option value="Outstation Trip">Outstation Trip</option>
+                    <option value="Temple Tour">Temple Tour</option>
+                    <option value="South India Tour Package">South India Tour Package</option>
+                    <option value="Tourist Bus / Tempo Booking">Tourist Bus / Tempo Booking</option>
+                    <option value="Corporate Travel">Corporate Travel</option>
+                  </select>
+                  <span class="cf-error" id="cf-service-error" aria-live="polite"></span>
+                </div>
+
+                <div class="cf-field cf-field--full">
+                  <label for="cf-message">Trip Details / Message *</label>
+                  <textarea id="cf-message" name="message" rows="4"
+                    placeholder="Share your pickup location, destination, preferred dates, and passenger count..." required></textarea>
+                  <span class="cf-error" id="cf-message-error" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="cf-actions">
+                <button type="submit" class="btn-pill-primary"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
+                <button type="button" id="contactEmailBtn" class="btn-pill-secondary"><i class="fas fa-envelope"></i> Send via Email</button>
+              </div>
+
+              <div id="contactFormStatus" class="cf-status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: WHITE TO CREAM MAP -->
+    <div class="curve-divider curve-divider--cream" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,34 C460,0 980,54 1440,14 L1440,54 L0,54 Z" fill="#FBFAF7"></path>
+      </svg>
+    </div>
+
+    <!-- VERIFIED OFFICE MAP -->
+    <section class="page-section page-section--cream">
+      <div class="inner-container">
+        <div class="section-header-row" style="margin-bottom: 24px;">
+          <div>
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">VISIT US</span>
+            </div>
+            <h2 class="section-title-serif" style="margin-bottom: 4px;">Find Us on Madurai Road, Tiruchirappalli</h2>
+          </div>
+          <a href="https://maps.google.com/?q=GP+Raja+Tower,+Madurai+Road,+Tiruchirappalli,+Tamil+Nadu+620008"
+            target="_blank" rel="noopener noreferrer" class="view-all-link">Open in Google Maps &#x2192;</a>
+        </div>
+
+        <div class="map-frame-wrap">
+          <iframe
+            title="Kumaran Elite Travels Office Location - GP Raja Tower, Madurai Road, Tiruchirappalli"
+            src="https://maps.google.com/maps?q=GP+Raja+Tower,+Madurai+Road,+Tiruchirappalli,+Tamil+Nadu+620008&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: CREAM TO DARK CTA -->
+    <div class="curve-divider curve-divider--cream-to-dark" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,16 C460,54 980,0 1440,38 L1440,54 L0,54 Z" fill="#111113"></path>
+      </svg>
+    </div>
+
+    <!-- CONNECTED CTA BAND -->
+    <section class="cta-band">
+      <div class="inner-container">
+        <div class="cta-band-box">
+          <div class="cta-band-copy">
+            <div class="section-eyebrow">
+              <span class="eyebrow-line" style="background: var(--gold-light);"></span>
+              <span class="eyebrow-text" style="color: var(--gold-light);">QUICK TAXI DISPATCH</span>
+            </div>
+            <h2>Ready to Confirm Pickup &amp; Drop Details?</h2>
+            <p>Use our dedicated taxi booking form to specify pickup location, drop point, date, time, and preferred vehicle.</p>
+          </div>
+          <div class="cta-band-actions">
+            <a href="book.html" class="btn-pill-gold">Go to Taxi Booking</a>
+            <a href="vehicle.html" class="btn-pill-light-outline">Browse Fleet</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels" height="80" width="80" loading="lazy">
+            <div class="footer-logo-text">
+              <div class="brand">Kumaran Elite Travels</div>
+              <div class="sub">Premium Travel, Trichy</div>
+            </div>
+          </div>
+          <p class="footer-desc">Trichy's most trusted taxi and travel partner. Committed to premium, safe journeys since 2012.</p>
+          <div class="footer-social" aria-label="Social Media Links">
+            <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social-btn"><i
+                class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram" class="footer-social-btn" data-social="instagram"><i
+                class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="TripO" class="footer-social-btn footer-social-tripo" data-social="tripo"><img
+                src="assets/kumaran_logo.png" alt="TripO" class="footer-social-img"></a>
+            <a href="#" aria-label="Facebook" class="footer-social-btn" data-social="facebook"><i
+                class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="package.html">Packages</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+            <li><a href="vehicle.html">Our Fleet</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Our Services</h4>
+          <ul>
+            <li><a href="book.html?service=airport">Airport Transfers</a></li>
+            <li><a href="book.html?service=oneway">One Way Taxi</a></li>
+            <li><a href="book.html?service=outstation">Outstation Trips</a></li>
+            <li><a href="package.html">Temple Tours</a></li>
+            <li><a href="package.html">Tour Packages</a></li>
+            <li><a href="vehicle.html">Tourist Bus Booking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+918940262025" style="color:inherit;">+91 89402 62025</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+916369372123" style="color:inherit;">+91 63693 72123</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-message"></i></span><span
+              class="contact-text"><a href="mailto:kumaran3484@gmail.com" style="color:inherit;">kumaran3484@gmail.com</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-location-arrow"></i></span><span
+              class="contact-text">86/3, 3rd Floor<br>GP Raja Tower, Madurai Road<br>Tiruchirappalli, Tamil Nadu, India - 620008</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; <span id="year"></span> <span>Kumaran Elite Travels</span>. All rights reserved. Made with MID Technologies</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Floating Enquiry Now Tab -->
+  <button type="button" class="enquiry-side-tab" id="enquirySideTab" aria-label="Open Enquiry Form">
+    <i class="fas fa-paper-plane enquiry-tab-icon" aria-hidden="true"></i>
+    <span>Enquiry Now</span>
+  </button>
+
+  <!-- Sticky Floating WhatsApp Tab -->
+  <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-tab"
+    id="whatsappFloatingTab" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    <span class="whatsapp-tab-text">Chat on WhatsApp</span>
+  </a>
+
+  <button id="backToTop" class="back-to-top-btn" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <script src="pages.js"></script>
+</body>
+
+</html>

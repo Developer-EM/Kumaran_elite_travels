@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="assets/kumaran_logo.png" type="image/x-icon">
+  <title>Our Services | Kumaran Elite Travels | Trichy Taxi &amp; South India Tours</title>
+  <meta name="description"
+    content="Explore Kumaran Elite Travels services in Trichy: airport transfers, one way taxi, outstation trips, temple tours, South India tour packages, hotel assistance, corporate travel and tourist bus booking.">
+  <meta name="keywords"
+    content="Trichy Taxi Service, Airport Transfers Trichy, One Way Taxi Tamil Nadu, Outstation Cabs Trichy, Corporate Travel Trichy, Tourist Bus Booking">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Kumaran Elite Travels">
+  <link rel="canonical" href="https://kumaranelitetravels.in/services.html">
+  <meta property="og:title" content="Our Services | Kumaran Elite Travels">
+  <meta property="og:description"
+    content="Reliable taxi services, airport transfers, outstation trips, corporate travel, and curated South India tour packages from Trichy.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kumaranelitetravels.in/services.html">
+  <meta property="og:image" content="https://kumaranelitetravels.in/assets/kumaran_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+
+<body class="home-page inner-page">
+  <!-- NAVIGATION HEADER -->
+  <nav class="home-nav" id="homeNav">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels Logo" width="46" height="46">
+      <div class="nav-logo-text">
+        <div class="brand">Kumaran Elite Travels</div>
+        <div class="sub">Tours and Travels</div>
+      </div>
+    </a>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <div class="nav-dropdown">
+        <a href="services.html" class="active">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">
+            <path d="M7 10l5 5 5-5z" fill="currentColor" />
+          </svg></a>
+        <div class="dropdown-menu">
+          <a href="services.html">All Services</a>
+          <a href="book.html?service=airport">Airport Transfers</a>
+          <a href="book.html?service=oneway">One Way Taxi</a>
+          <a href="book.html?service=outstation">Outstation Trips</a>
+          <a href="package.html">Tour Packages</a>
+          <a href="vehicle.html">Tempo &amp; Bus Booking</a>
+        </div>
+      </div>
+      <a href="package.html">Packages</a>
+      <a href="destinations.html">Destinations</a>
+      <a href="vehicle.html">Vehicles</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions-right nav-phones">
+      <a href="tel:+918940262025" class="nav-phone-link"><span>+91 89402 62025</span></a>
+      <a href="tel:+916369372123" class="nav-phone-link"><span>+91 63693 72123</span></a>
+    </div>
+    <button class="home-hamburger" id="homeHamburger"
+      aria-label="Open menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true">
+    <button class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
+    <a href="index.html" onclick="closeHomeMobile()">Home</a>
+    <a href="about.html" onclick="closeHomeMobile()">About Us</a>
+    <a href="services.html" onclick="closeHomeMobile()">Services</a>
+    <a href="package.html" onclick="closeHomeMobile()">Packages</a>
+    <a href="destinations.html" onclick="closeHomeMobile()">Destinations</a>
+    <a href="vehicle.html" onclick="closeHomeMobile()">Vehicles</a>
+    <a href="contact.html" onclick="closeHomeMobile()">Contact</a>
+    <div class="mobile-nav-phones">
+      <a href="tel:+918940262025" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 89402 62025</a>
+      <a href="tel:+916369372123" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> +91 63693 72123</a>
+    </div>
+  </div>
+
+  <!-- ENQUIRY MODAL -->
+  <div class="enquiry-modal-backdrop" id="enquiryModalBackdrop" role="dialog" aria-modal="true"
+    aria-label="Enquiry Form">
+    <div class="enquiry-modal">
+      <button class="enquiry-modal-close" id="enquiryModalClose" aria-label="Close">&#x2715;</button>
+      <div class="enquiry-modal-header">
+        <h3>Plan Your Journey</h3>
+        <p>Fill in your details and we will get back to you shortly.</p>
+      </div>
+      <form class="enquiry-form" id="enquiryForm">
+        <div class="eq-field"><label for="eq-name">Your Name</label><input type="text" id="eq-name"
+            placeholder="e.g. Rajesh Kumar" required autocomplete="name"></div>
+        <div class="eq-field"><label for="eq-phone">Phone Number</label><input type="tel" id="eq-phone"
+            placeholder="+91 98765 43210" required autocomplete="tel"></div>
+        <div class="eq-field"><label for="eq-service">Service Required</label>
+          <select id="eq-service">
+            <option value="">Select a service</option>
+            <option>Airport Transfer</option>
+            <option>One Way Taxi</option>
+            <option>Outstation Trip</option>
+            <option>Temple Tour</option>
+            <option>South India Tour Package</option>
+            <option>Tourist Bus Booking</option>
+            <option>Corporate Travel</option>
+            <option>Hotel Assistance</option>
+          </select>
+        </div>
+        <div class="eq-field"><label for="eq-msg">Message (optional)</label><textarea id="eq-msg" rows="3"
+            placeholder="Tell us about your travel plans..."></textarea></div>
+        <div class="eq-actions">
+          <button type="submit" class="eq-submit" id="eqSubmitBtn"><i class="fas fa-paper-plane"></i> Send
+            Enquiry</button>
+          <a href="https://wa.me/918940262025?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20enquire."
+            target="_blank" rel="noopener noreferrer" class="eq-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main>
+    <!-- CURVED HERO SECTION -->
+    <section class="page-hero">
+      <div class="inner-container">
+        <div class="page-hero-grid">
+          <div>
+            <nav class="page-breadcrumb" aria-label="Breadcrumb">
+              <a href="index.html">Home</a>
+              <span class="bc-sep">&#x25CF;</span>
+              <span class="bc-current">Services</span>
+            </nav>
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">WHAT WE OFFER</span>
+            </div>
+            <h1 class="page-hero-title">Complete Travel &amp; <span class="gold-accent">Taxi Services</span> in Trichy</h1>
+            <p class="page-hero-desc">From punctual Trichy International Airport transfers and fixed-rate one-way drops to customized South India tour packages, hotel assistance, corporate transport, and group vehicle rentals.</p>
+            <div class="page-hero-actions">
+              <a href="book.html" class="btn-pill-primary">Book a Taxi Now <i class="fas fa-arrow-right"></i></a>
+              <button type="button" class="btn-pill-secondary" data-enquire-service="South India Tour Package">Request Custom Quote</button>
+            </div>
+            <div class="page-hero-meta">
+              <span class="hero-meta-item"><i class="fas fa-plane-arrival"></i> Trichy Airport Pickups</span>
+              <span class="hero-meta-item"><i class="fas fa-route"></i> 120+ Cities Covered</span>
+              <span class="hero-meta-item"><i class="fas fa-clock"></i> 24/7 Dispatch</span>
+            </div>
+          </div>
+
+          <div class="hero-visual-arch">
+            <div class="arch-gold-ring" aria-hidden="true"></div>
+            <div class="arch-frame-main">
+              <img src="assets/hero_vehicle.jpg" alt="Kumaran Elite Travels Chauffeur Driven Taxi">
+            </div>
+            <div class="arch-frame-inset">
+              <img src="assets/munnar.jpg" alt="South India Customized Tour">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: HERO TO SERVICES CATALOG -->
+    <div class="curve-divider curve-divider--warm-to-white" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,16 C400,54 1040,0 1440,32 L1440,54 L0,54 Z" fill="#FFFFFF"></path>
+      </svg>
+    </div>
+
+    <!-- ALL SERVICES SECTION -->
+    <section class="page-section" id="all-services">
+      <div class="inner-container">
+        <div class="filter-bar">
+          <div class="section-intro" style="margin-bottom: 0;">
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">TAILORED SOLUTIONS</span>
+            </div>
+            <h2 class="section-title-serif" style="margin-bottom: 0;">Services Designed for Every Journey</h2>
+          </div>
+
+          <div class="filter-pills" data-filter-container=".service-editorial-card" role="tablist" aria-label="Filter services">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Services</button>
+            <button type="button" class="filter-pill" data-filter="taxi" role="tab" aria-selected="false">Taxi &amp; Transfers</button>
+            <button type="button" class="filter-pill" data-filter="tours" role="tab" aria-selected="false">Tours &amp; Stays</button>
+            <button type="button" class="filter-pill" data-filter="group" role="tab" aria-selected="false">Corporate &amp; Groups</button>
+          </div>
+        </div>
+
+        <div class="services-detail-grid">
+          <!-- 1. Airport Transfers -->
+          <article class="service-editorial-card" data-category="taxi">
+            <div class="service-card-media">
+              <img src="assets/hero_vehicle.jpg" alt="Airport Transfers at Trichy International Airport" loading="lazy">
+              <span class="service-card-tag">Taxi &amp; Transfers</span>
+            </div>
+            <div class="service-card-body">
+              <h3>Airport Transfers</h3>
+              <p>Seamless pickups and drop-offs at Trichy International Airport. On-time, every time, for both early-morning arrivals and late-night departures.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> 24/7 Trichy International Airport coverage</li>
+                <li><i class="fas fa-check"></i> Clean AC sedans, SUVs &amp; Innova Hycross</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="book.html?service=airport" class="btn-pill-primary">Book Airport Taxi</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Airport Transfer" data-enquire-msg="I need an airport pickup/drop at Trichy Airport.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. One Way & Outstation Taxi -->
+          <article class="service-editorial-card" data-category="taxi">
+            <div class="service-card-media">
+              <img src="assets/sedan.jpg" alt="One Way Taxi and Outstation Cabs across Tamil Nadu" loading="lazy">
+              <span class="service-card-tag">Taxi &amp; Transfers</span>
+            </div>
+            <div class="service-card-body">
+              <h3>One Way &amp; Outstation Taxi</h3>
+              <p>Comfortable one-way drops at transparent, fixed rates and long-distance outstation trips across Tamil Nadu and South India with experienced drivers.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> Transparent pricing with clear billing</li>
+                <li><i class="fas fa-check"></i> One-way &amp; round-trip outstation options</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="book.html?service=oneway" class="btn-pill-primary">Book One Way</a>
+                <a href="book.html?service=outstation" class="btn-pill-secondary">Outstation</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Tour Packages & Customized Trips -->
+          <article class="service-editorial-card" data-category="tours">
+            <div class="service-card-media">
+              <img src="assets/munnar.jpg" alt="South India Tour Packages and Customized Trips" loading="lazy">
+              <span class="service-card-tag">Tours &amp; Stays</span>
+            </div>
+            <div class="service-card-body">
+              <h3>Tour Packages &amp; Customized Trips</h3>
+              <p>All-inclusive South India tour packages and bespoke itineraries covering hill stations, heritage towns, coastal sights, and sacred temple circuits.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> Ooty, Kodaikanal, Munnar &amp; Nilgiris</li>
+                <li><i class="fas fa-check"></i> Madurai, Rameswaram &amp; Kanyakumari</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">View Packages</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="South India Tour Package" data-enquire-msg="I would like a customized South India tour itinerary.">Customize</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Hotel & Accommodation Assistance -->
+          <article class="service-editorial-card" data-category="tours">
+            <div class="service-card-media">
+              <img src="assets/kodaikanal.jpg" alt="Hotel and Accommodation Assistance for Tour Packages" loading="lazy">
+              <span class="service-card-tag">Tours &amp; Stays</span>
+            </div>
+            <div class="service-card-body">
+              <h3>Hotel &amp; Accommodation Assistance</h3>
+              <p>Stay coordination bundled into our curated tour packages so your transport, hotel stays, and sightseeing schedule stay aligned in one plan.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> Hotel &amp; food options in curated packages</li>
+                <li><i class="fas fa-check"></i> Coordinated check-ins along your route</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Explore Packages</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Hotel Assistance" data-enquire-msg="I need a tour package with hotel and travel coordination.">Enquire</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Group, Family & Temple Tours -->
+          <article class="service-editorial-card" data-category="tours group">
+            <div class="service-card-media">
+              <img src="assets/rameswaram.jpg" alt="Group, Family and Temple Tours in Tamil Nadu" loading="lazy">
+              <span class="service-card-tag">Family &amp; Pilgrimage</span>
+            </div>
+            <div class="service-card-body">
+              <h3>Group, Family &amp; Temple Tours</h3>
+              <p>Thoughtfully paced family vacations and spiritual journeys to sacred temples across Tamil Nadu with knowledgeable drivers and comfortable seating.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> Dedicated temple &amp; heritage circuits</li>
+                <li><i class="fas fa-check"></i> Flexible group capacities up to 14–20+</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="package.html" class="btn-pill-primary">Temple Tours</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Temple Tour" data-enquire-msg="I am planning a family or temple group tour.">Plan Group Trip</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Corporate Travel & Vehicle Rentals -->
+          <article class="service-editorial-card" data-category="group taxi">
+            <div class="service-card-media">
+              <img src="assets/tempo_traveller.png" alt="Corporate Travel and Vehicle Rental Services" loading="lazy">
+              <span class="service-card-tag">Corporate &amp; Fleet</span>
+            </div>
+            <div class="service-card-body">
+              <h3>Corporate Travel &amp; Vehicle Rentals</h3>
+              <p>Dependable chauffeur-driven vehicle rentals for business travel, executive airport transfers, corporate outings, and Tempo Traveller or tourist bus bookings.</p>
+              <ul class="service-points">
+                <li><i class="fas fa-check"></i> Sedans, XUV700, Innova Hycross &amp; Tempo</li>
+                <li><i class="fas fa-check"></i> Punctual scheduling &amp; transparent billing</li>
+              </ul>
+              <div class="card-action-row">
+                <a href="vehicle.html" class="btn-pill-primary">View Fleet</a>
+                <button type="button" class="btn-pill-secondary" data-enquire-service="Corporate Travel" data-enquire-msg="I would like to enquire about corporate travel or vehicle rental.">Enquire</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: SERVICES TO CREAM PROCESS BAND -->
+    <div class="curve-divider curve-divider--cream" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,36 C420,0 1020,54 1440,14 L1440,54 L0,54 Z" fill="#FBFAF7"></path>
+      </svg>
+    </div>
+
+    <!-- HOW BOOKING WORKS -->
+    <section class="page-section page-section--cream">
+      <div class="inner-container">
+        <div class="section-intro section-intro--center">
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">SIMPLE BOOKING</span>
+          </div>
+          <h2 class="section-title-serif">From Enquiry to Pickup in Three Clear Steps</h2>
+          <p class="section-lead">Whether you book online via our taxi form or chat directly on WhatsApp, our Trichy dispatch team keeps every step straightforward.</p>
+        </div>
+
+        <div class="commitment-list" style="margin-top: 8px;">
+          <div class="commitment-item">
+            <span>Step 01</span>
+            <h3>Share Your Route &amp; Dates</h3>
+            <p>Tell us your pickup point, destination, travel dates, and passenger count via our booking page, WhatsApp, or phone.</p>
+          </div>
+          <div class="commitment-item">
+            <span>Step 02</span>
+            <h3>Confirm Vehicle &amp; Clear Quote</h3>
+            <p>We recommend the right sedan, SUV, Innova Hycross, or Tempo Traveller with transparent fare details upfront.</p>
+          </div>
+          <div class="commitment-item">
+            <span>Step 03</span>
+            <h3>Relaxed, On-Time Journey</h3>
+            <p>Your verified driver arrives on schedule with a clean, air-conditioned vehicle and 24/7 support throughout your trip.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURVED TRANSITION: CREAM TO DARK CTA -->
+    <div class="curve-divider curve-divider--cream-to-dark" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,14 C460,54 980,0 1440,40 L1440,54 L0,54 Z" fill="#111113"></path>
+      </svg>
+    </div>
+
+    <!-- CONNECTED CTA BAND -->
+    <section class="cta-band">
+      <div class="inner-container">
+        <div class="cta-band-box">
+          <div class="cta-band-copy">
+            <div class="section-eyebrow">
+              <span class="eyebrow-line" style="background: var(--gold-light);"></span>
+              <span class="eyebrow-text" style="color: var(--gold-light);">24/7 BOOKING DESK</span>
+            </div>
+            <h2>Need a Custom Route or Immediate Taxi?</h2>
+            <p>Speak with our Trichy travel desk on +91 89402 62025 or submit your itinerary for a tailored response.</p>
+          </div>
+          <div class="cta-band-actions">
+            <a href="book.html" class="btn-pill-gold">Book Taxi Online</a>
+            <a href="contact.html" class="btn-pill-light-outline">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/kumaran_logo.png" alt="Kumaran Elite Travels" height="80" width="80" loading="lazy">
+            <div class="footer-logo-text">
+              <div class="brand">Kumaran Elite Travels</div>
+              <div class="sub">Premium Travel, Trichy</div>
+            </div>
+          </div>
+          <p class="footer-desc">Trichy's most trusted taxi and travel partner. Committed to premium, safe journeys since 2012.</p>
+          <div class="footer-social" aria-label="Social Media Links">
+            <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="footer-social-btn"><i
+                class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram" class="footer-social-btn" data-social="instagram"><i
+                class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="TripO" class="footer-social-btn footer-social-tripo" data-social="tripo"><img
+                src="assets/kumaran_logo.png" alt="TripO" class="footer-social-img"></a>
+            <a href="#" aria-label="Facebook" class="footer-social-btn" data-social="facebook"><i
+                class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="package.html">Packages</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+            <li><a href="vehicle.html">Our Fleet</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Our Services</h4>
+          <ul>
+            <li><a href="book.html?service=airport">Airport Transfers</a></li>
+            <li><a href="book.html?service=oneway">One Way Taxi</a></li>
+            <li><a href="book.html?service=outstation">Outstation Trips</a></li>
+            <li><a href="package.html">Temple Tours</a></li>
+            <li><a href="package.html">Tour Packages</a></li>
+            <li><a href="vehicle.html">Tourist Bus Booking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+918940262025" style="color:inherit;">+91 89402 62025</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span
+              class="contact-text"><a href="tel:+916369372123" style="color:inherit;">+91 63693 72123</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-message"></i></span><span
+              class="contact-text"><a href="mailto:kumaran3484@gmail.com" style="color:inherit;">kumaran3484@gmail.com</a></span></div>
+          <div class="contact-item"><span class="contact-icon"><i class="fas fa-location-arrow"></i></span><span
+              class="contact-text">86/3, 3rd Floor<br>GP Raja Tower, Madurai Road<br>Tiruchirappalli, Tamil Nadu, India - 620008</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; <span id="year"></span> <span>Kumaran Elite Travels</span>. All rights reserved. Made with MID Technologies</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Floating Enquiry Now Tab -->
+  <button type="button" class="enquiry-side-tab" id="enquirySideTab" aria-label="Open Enquiry Form">
+    <i class="fas fa-paper-plane enquiry-tab-icon" aria-hidden="true"></i>
+    <span>Enquiry Now</span>
+  </button>
+
+  <!-- Sticky Floating WhatsApp Tab -->
+  <a href="https://wa.me/918940262025" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-tab"
+    id="whatsappFloatingTab" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    <span class="whatsapp-tab-text">Chat on WhatsApp</span>
+  </a>
+
+  <button id="backToTop" class="back-to-top-btn" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <script src="pages.js"></script>
+</body>
+
+</html>

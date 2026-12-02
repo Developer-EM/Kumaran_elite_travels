@@ -1,0 +1,353 @@
+(function () {
+  'use strict';
+
+  // --- COPYRIGHT YEAR ---
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // --- MOBILE NAVIGATION ---
+  const hamburger = document.getElementById('homeHamburger');
+  const mobileMenu = document.getElementById('homeMobileMenu');
+  const closeMenu = document.getElementById('homeCloseMenu');
+
+  function openMobileMenu() {
+    if (!mobileMenu) return;
+    mobileMenu.classList.add('active', 'open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeHomeMobile() {
+    if (!mobileMenu) return;
+    mobileMenu.classList.remove('active', 'open');
+    document.body.style.overflow = '';
+  }
+  window.closeHomeMobile = closeHomeMobile;
+
+  if (hamburger) hamburger.addEventListener('click', openMobileMenu);
+  if (closeMenu) closeMenu.addEventListener('click', closeHomeMobile);
+
+  // --- STICKY NAV SCROLL SHADOW ---
+  const homeNav = document.getElementById('homeNav');
+  window.addEventListener(
+    'scroll',
+    function () {
+      if (!homeNav) return;
+      homeNav.classList.toggle('scrolled', window.scrollY > 20);
+    },
+    { passive: true }
+  );
+
+  // --- ENQUIRY MODAL LOGIC ---
+  const enquiryModalBackdrop = document.getElementById('enquiryModalBackdrop');
+  const enquiryModalClose = document.getElementById('enquiryModalClose');
+  const enquiryForm = document.getElementById('enquiryForm');
+  const enquirySideTab = document.getElementById('enquirySideTab');
+
+  function openEnquiryModal(presetService, presetMessage) {
+    if (!enquiryModalBackdrop) return;
+    const svcSelect = document.getElementById('eq-service');
+    const msgInput = document.getElementById('eq-msg');
+
+    if (svcSelect && typeof presetService === 'string' && presetService) {
+      const match = Array.from(svcSelect.options).find(
+        (opt) => opt.text.toLowerCase() === presetService.toLowerCase() || opt.value.toLowerCase() === presetService.toLowerCase()
+      );
+      if (match) svcSelect.value = match.value || match.text;
+    }
+    if (msgInput && typeof presetMessage === 'string' && presetMessage) {
+      msgInput.value = presetMessage;
+    }
+
+    enquiryModalBackdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    const nameInput = document.getElementById('eq-name');
+    if (nameInput) setTimeout(() => nameInput.focus(), 100);
+  }
+  window.openEnquiryModal = openEnquiryModal;
+
+  function closeEnquiryModal() {
+    if (!enquiryModalBackdrop) return;
+    enquiryModalBackdrop.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  window.closeEnquiryModal = closeEnquiryModal;
+
+  if (enquirySideTab) {
+    enquirySideTab.addEventListener('click', () => openEnquiryModal());
+  }
+  if (enquiryModalClose) {
+    enquiryModalClose.addEventListener('click', closeEnquiryModal);
+  }
+  if (enquiryModalBackdrop) {
+    enquiryModalBackdrop.addEventListener('click', function (e) {
+      if (e.target === enquiryModalBackdrop) closeEnquiryModal();
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (enquiryModalBackdrop && enquiryModalBackdrop.classList.contains('active')) {
+      closeEnquiryModal();
+    }
+    if (mobileMenu && mobileMenu.classList.contains('open')) {
+      closeHomeMobile();
+    }
+  });
+
+  if (enquiryForm) {
+    enquiryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('eq-name');
+      const phoneEl = document.getElementById('eq-phone');
+      const serviceEl = document.getElementById('eq-service');
+      const msgEl = document.getElementById('eq-msg');
+
+      const name = nameEl ? nameEl.value.trim() : '';
+      const phone = phoneEl ? phoneEl.value.trim() : '';
+      const service = serviceEl ? serviceEl.value : '';
+      const msg = msgEl ? msgEl.value.trim() : '';
+
+      let waText =
+        'Hi Kumaran Elite Travels,%0A%0A' +
+        '*Enquiry Details:*%0A' +
+        '• *Name:* ' +
+        encodeURIComponent(name) +
+        '%0A' +
+        '• *Phone:* ' +
+        encodeURIComponent(phone) +
+        '%0A' +
+        '• *Service:* ' +
+        encodeURIComponent(service || 'General Enquiry');
+
+      if (msg) {
+        waText += '%0A• *Message:* ' + encodeURIComponent(msg);
+      }
+
+      window.open('https://wa.me/918940262025?text=' + waText, '_blank', 'noopener,noreferrer');
+      closeEnquiryModal();
+      enquiryForm.reset();
+    });
+  }
+
+  // Delegate enquiry trigger buttons with data-enquire-service / data-enquire-msg
+  document.addEventListener('click', function (e) {
+    const trigger = e.target.closest('[data-enquire-service], [data-enquire-msg]');
+    if (!trigger) return;
+    e.preventDefault();
+    const svc = trigger.getAttribute('data-enquire-service') || '';
+    const note = trigger.getAttribute('data-enquire-msg') || '';
+    openEnquiryModal(svc, note);
+  });
+
+  // --- ANIMATED STATISTICS STRIP ---
+  const statsStrip = document.getElementById('statsStrip');
+  if (statsStrip) {
+    let statsAnimated = false;
+    const animateCounter = function (el) {
+      const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+      const suffix = el.getAttribute('data-suffix') || '';
+      const duration = 1500;
+      const start = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(ease * target);
+        el.textContent = current.toLocaleString('en-US') + suffix;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString('en-US') + suffix;
+        }
+      }
+      requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const statsObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !statsAnimated) {
+              statsAnimated = true;
+              statsStrip.querySelectorAll('.ss-number').forEach(animateCounter);
+              statsObs.unobserve(statsStrip);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      statsObs.observe(statsStrip);
+    } else {
+      statsStrip.querySelectorAll('.ss-number').forEach((el) => {
+        const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        el.textContent = target.toLocaleString('en-US') + suffix;
+      });
+    }
+  }
+
+  // --- GENERIC CATEGORY FILTER PILLS ---
+  document.querySelectorAll('[data-filter-container]').forEach((container) => {
+    const targetSelector = container.getAttribute('data-filter-container');
+    const items = Array.from(document.querySelectorAll(targetSelector));
+    const pills = Array.from(container.querySelectorAll('.filter-pill'));
+
+    function applyFilter(filterKey) {
+      pills.forEach((pill) => {
+        const active = pill.getAttribute('data-filter') === filterKey;
+        pill.classList.toggle('active', active);
+        pill.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      items.forEach((item) => {
+        const categories = (item.getAttribute('data-category') || '').split(/\s+/);
+        const show = filterKey === 'all' || categories.includes(filterKey);
+        item.classList.toggle('is-hidden', !show);
+      });
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        applyFilter(pill.getAttribute('data-filter') || 'all');
+      });
+    });
+  });
+
+  // --- CONTACT PAGE FORM VALIDATION & SUBMISSION ---
+  const contactForm = document.getElementById('contactPageForm');
+  if (contactForm) {
+    const statusBox = document.getElementById('contactFormStatus');
+    const emailBtn = document.getElementById('contactEmailBtn');
+
+    function setError(fieldId, msg) {
+      const input = document.getElementById(fieldId);
+      const errEl = document.getElementById(fieldId + '-error');
+      if (input) input.classList.toggle('is-invalid', Boolean(msg));
+      if (errEl) errEl.textContent = msg || '';
+    }
+
+    function showStatus(text, isError) {
+      if (!statusBox) return;
+      statusBox.textContent = text;
+      statusBox.className = 'cf-status is-visible ' + (isError ? 'cf-status--error' : 'cf-status--info');
+    }
+
+    function validateContactForm() {
+      const name = (document.getElementById('cf-name')?.value || '').trim();
+      const phone = (document.getElementById('cf-phone')?.value || '').trim();
+      const email = (document.getElementById('cf-email')?.value || '').trim();
+      const service = (document.getElementById('cf-service')?.value || '').trim();
+      const message = (document.getElementById('cf-message')?.value || '').trim();
+
+      let valid = true;
+
+      if (name.length < 2) {
+        setError('cf-name', 'Please enter your full name.');
+        valid = false;
+      } else {
+        setError('cf-name', '');
+      }
+
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length < 10) {
+        setError('cf-phone', 'Please enter a valid 10-digit phone number.');
+        valid = false;
+      } else {
+        setError('cf-phone', '');
+      }
+
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError('cf-email', 'Please enter a valid email address.');
+        valid = false;
+      } else {
+        setError('cf-email', '');
+      }
+
+      if (!service) {
+        setError('cf-service', 'Please select a service.');
+        valid = false;
+      } else {
+        setError('cf-service', '');
+      }
+
+      if (message.length < 5) {
+        setError('cf-message', 'Please share brief trip or enquiry details.');
+        valid = false;
+      } else {
+        setError('cf-message', '');
+      }
+
+      if (!valid) {
+        showStatus('Please review the highlighted fields before sending your enquiry.', true);
+        return null;
+      }
+
+      return { name, phone, email, service, message };
+    }
+
+    function buildWhatsAppMessage(data) {
+      let text =
+        'Hi Kumaran Elite Travels,%0A%0A' +
+        '*Website Contact Enquiry:*%0A' +
+        '• *Name:* ' + encodeURIComponent(data.name) + '%0A' +
+        '• *Phone:* ' + encodeURIComponent(data.phone) + '%0A';
+      if (data.email) {
+        text += '• *Email:* ' + encodeURIComponent(data.email) + '%0A';
+      }
+      text +=
+        '• *Service:* ' + encodeURIComponent(data.service) + '%0A' +
+        '• *Details:* ' + encodeURIComponent(data.message);
+      return 'https://wa.me/918940262025?text=' + text;
+    }
+
+    contactForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const data = validateContactForm();
+      if (!data) return;
+
+      const waUrl = buildWhatsAppMessage(data);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showStatus(
+        'WhatsApp has been opened with your enquiry details. If WhatsApp did not open, please use "Send via Email" or call +91 89402 62025.',
+        false
+      );
+    });
+
+    if (emailBtn) {
+      emailBtn.addEventListener('click', function () {
+        const data = validateContactForm();
+        if (!data) return;
+
+        const subject = encodeURIComponent('Travel Enquiry - ' + data.service + ' (' + data.name + ')');
+        const body = encodeURIComponent(
+          'Name: ' + data.name + '\n' +
+          'Phone: ' + data.phone + '\n' +
+          (data.email ? 'Email: ' + data.email + '\n' : '') +
+          'Service: ' + data.service + '\n\n' +
+          'Message:\n' + data.message
+        );
+        window.location.href = 'mailto:kumaran3484@gmail.com?subject=' + subject + '&body=' + body;
+        showStatus(
+          'Your email app has been opened to send your enquiry to kumaran3484@gmail.com.',
+          false
+        );
+      });
+    }
+  }
+
+  // --- BACK TO TOP BUTTON ---
+  const backToTopBtn = document.getElementById('backToTop');
+  if (backToTopBtn) {
+    window.addEventListener(
+      'scroll',
+      function () {
+        backToTopBtn.classList.toggle('show', window.scrollY > 400);
+      },
+      { passive: true }
+    );
+
+    backToTopBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();
