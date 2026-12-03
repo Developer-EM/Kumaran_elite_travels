@@ -4,3 +4,16 @@
 !.dev.vars.example
 .env*
 !.env.example
+
+# dependencies / build
+node_modules/
+.next/
+.open-next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# visual regression output (regenerate: npm run visual:baseline from commit c34e7a9)
+tests/visual/baseline/
+tests/visual/current/
+tests/visual/diff/
