@@ -1,0 +1,161 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { applyFields, istInputToIso, isoToIstInput, parseForm, toFormValues, type Field } from '../../src/lib/admin/fields';
+import { detectImageType, isMediaPath } from '../../src/lib/admin/media';
+import { clientIp, throttleDecision } from '../../src/lib/admin/throttle-rules';
+import { ABOUT_PAGE_FIELDS, COLLECTIONS, CONTACT_INFO_FIELDS, HERO_FIELDS } from '../../src/lib/admin/schema';
+import { aboutPage, contactInfo, heroSection, packages, places, services, vehicles, gallery } from '../../src/content/seed-data';
+
+/** FormData-like object from the values the form would render. */
+function formFrom(values: Record<string, string | boolean>) {
+  const map = new Map<string, string[]>();
+  for (const [k, v] of Object.entries(values)) {
+    if (v === false) continue;
+    if (v === true) map.set(k, ['on']);
+    else map.set(k, [v]);
+  }
+  return {
+    get: (k: string) => map.get(k)?.[0] ?? null,
+    getAll: (k: string) => map.get(k) ?? [],
+    set: (k: string, v: string) => map.set(k, [v]),
+  };
+}
+/** "tags" fields are submitted as several checkbox values. */
+function submit(fields: Field[], record: unknown) {
+  const values = toFormValues(fields, record);
+  const form = formFrom(values);
+  for (const f of fields)
+    if (f.kind === 'tags') {
+      // Browsers submit ticked checkboxes in option order; the hidden field carries the stored order.
+      form.getAll(f.name).splice(0, 1, ...f.options.map((o) => o.value).filter((v) => String(values[f.name]).split('\n').includes(v)));
+      form.set(`${f.name}.order`, String(values[f.name]));
+    }
+  return form;
+}
+
+const pick = (obj: Record<string, unknown>, fields: Field[]) =>
+  Object.fromEntries(fields.filter((f) => f.kind !== 'section').map((f) => [f.name.split('.')[0], obj[f.name.split('.')[0]]]));
+
+test('every seeded record survives a render → submit → parse round trip unchanged', () => {
+  const data: Record<string, unknown[]> = { vehicles, packages, services, destinations: places, gallery };
+  for (const def of COLLECTIONS) {
+    for (const row of data[def.key] as Record<string, unknown>[]) {
+      const { data: parsed, errors } = parseForm(def.fields, submit(def.fields, row));
+      assert.deepEqual(errors, {}, `${def.key}/${row.slug ?? row.title}: ${JSON.stringify(errors)}`);
+      const expected = pick(row, def.fields);
+      assert.deepEqual(parsed, JSON.parse(JSON.stringify(expected)), `${def.key}/${row.slug ?? row.title}`);
+    }
+  }
+});
+
+test('singleton and page documents round-trip unchanged', () => {
+  for (const [fields, record] of [
+    [HERO_FIELDS, heroSection],
+    [CONTACT_INFO_FIELDS, contactInfo],
+  ] as const) {
+    const { data, errors } = parseForm(fields, submit(fields, record));
+    assert.deepEqual(errors, {});
+    assert.deepEqual(applyFields(record, fields, data), JSON.parse(JSON.stringify(record)));
+  }
+  const { data, errors } = parseForm(ABOUT_PAGE_FIELDS, submit(ABOUT_PAGE_FIELDS, aboutPage));
+  assert.deepEqual(errors, {});
+  assert.deepEqual(applyFields(aboutPage, ABOUT_PAGE_FIELDS, data), JSON.parse(JSON.stringify(aboutPage)));
+});
+
+test('new items: every required number has a default, so an untouched "new" form validates', () => {
+  for (const def of COLLECTIONS) {
+    const values = toFormValues(def.fields, def.defaults);
+    for (const f of def.fields) {
+      if (f.kind === 'text' && f.required) values[f.name] = f.name === 'slug' ? 'new-item' : 'New item';
+      if (f.kind === 'image' && f.required) values[f.name] = '/assets/ooty.jpg';
+      if (f.kind === 'tags') values[f.name] = false; // nothing ticked = field absent from the submission
+    }
+    assert.deepEqual(parseForm(def.fields, formFrom(values)).errors, {}, def.key);
+  }
+});
+
+test('applyFields keeps keys the form does not edit', () => {
+  const fields: Field[] = [{ kind: 'text', name: 'hero.title', label: 'T' }];
+  assert.deepEqual(applyFields({ hero: { title: 'a', other: 1 }, keep: true }, fields, { hero: { title: 'b' } }), { hero: { title: 'b', other: 1 }, keep: true });
+});
+
+test('validation: required, slug pattern, length, numbers, selects', () => {
+  const def = COLLECTIONS.find((c) => c.key === 'packages')!;
+  const { errors } = parseForm(def.fields, formFrom({ title: '', slug: 'Bad Slug', image: '', category: 'nope', price_amount: 'abc', sort_order: '1.5' }));
+  assert.equal(errors.title, 'Required.');
+  assert.match(errors.slug, /Lowercase/);
+  assert.equal(errors.image, 'Required.');
+  assert.match(errors.category, /Choose one/);
+  assert.match(errors.price_amount, /number/);
+  assert.match(errors.sort_order, /whole number/);
+});
+
+test('validation: unsafe URLs are rejected', () => {
+  const fields: Field[] = [
+    { kind: 'image', name: 'img', label: 'I' },
+    { kind: 'url', name: 'link', label: 'L' },
+    { kind: 'url', name: 'map', label: 'M', hosts: ['maps.google.com', 'www.google.com'] },
+    { kind: 'cta', name: 'cta', label: 'C' },
+  ];
+  const { errors } = parseForm(fields, formFrom({ img: 'javascript:alert(1)', link: 'data:text/html,x', map: 'https://evil.example/maps', 'cta.label': 'Go', 'cta.href': 'javascript:x' }));
+  assert.ok(errors.img && errors.link && errors.map && errors.cta);
+  const ok = parseForm(fields, formFrom({ img: '/assets/a.jpg', link: 'https://wa.me/1', map: 'https://maps.google.com/maps?q=x&output=embed', 'cta.label': 'Go', 'cta.href': '/contact' }));
+  assert.deepEqual(ok.errors, {});
+  assert.deepEqual(ok.data.cta, { label: 'Go', href: '/contact' });
+});
+
+test('cta: empty label = no button; enquiry buttons; icon classes only', () => {
+  const fields: Field[] = [{ kind: 'cta', name: 'c', label: 'C' }];
+  assert.equal(parseForm(fields, formFrom({})).data.c, null);
+  assert.deepEqual(parseForm(fields, formFrom({ 'c.label': 'Enquire', 'c.enquire_service': 'Airport Transfer', 'c.enquire_message': 'Hi' })).data.c, {
+    label: 'Enquire',
+    enquire: { service: 'Airport Transfer', message: 'Hi' },
+  });
+  assert.ok(parseForm(fields, formFrom({ 'c.label': 'X' })).errors.c, 'needs a link or a service');
+  assert.ok(parseForm(fields, formFrom({ 'c.label': 'X', 'c.href': '/', 'c.icon': '"><script>' })).errors.c);
+});
+
+test('pipe lists: parse, optional columns, enums, numbers, patterns, extra bars', () => {
+  const chips = COLLECTIONS.find((c) => c.key === 'packages')!.fields.find((f) => f.name === 'chips')!;
+  const r = parseForm([chips], formFrom({ chips: 'yes | Hotel\ncustom | Custom Stay | fas fa-sliders-h\n\n' }));
+  assert.deepEqual(r.data.chips, [{ kind: 'yes', text: 'Hotel' }, { kind: 'custom', text: 'Custom Stay', icon: 'fas fa-sliders-h' }]);
+  assert.match(parseForm([chips], formFrom({ chips: 'maybe | Hotel' })).errors.chips, /one of yes, no, custom/);
+  const phones = CONTACT_INFO_FIELDS.find((f) => f.name === 'phones')!;
+  assert.match(parseForm([phones], formFrom({ phones: '+91 1 | javascript:alert(1)' })).errors.phones, /Dial number/);
+  const it: Field = { kind: 'pipe', name: 'x', label: 'X', keys: [{ key: 'day', label: 'Day', number: true }, { key: 'text', label: 'T' }] };
+  assert.deepEqual(parseForm([it], formFrom({ x: '1 | a | b' })).data.x, [{ day: 1, text: 'a | b' }]);
+  assert.match(parseForm([it], formFrom({ x: 'one | a' })).errors.x, /number/);
+});
+
+test('datetimes are entered and shown in India Standard Time', () => {
+  assert.equal(istInputToIso('2026-12-25T09:30'), '2026-12-25T04:00:00.000Z');
+  assert.equal(isoToIstInput('2026-12-25T04:00:00.000Z'), '2026-12-25T09:30');
+  assert.equal(istInputToIso('garbage'), null);
+});
+
+test('upload type is detected from file bytes, not the file name', () => {
+  const b = (...xs: (number | string)[]) => new Uint8Array(xs.flatMap((x) => (typeof x === 'string' ? [...x].map((c) => c.charCodeAt(0)) : [x])));
+  assert.equal(detectImageType(b(0xff, 0xd8, 0xff, 0xe0))?.ext, 'jpg');
+  assert.equal(detectImageType(b(0x89, 'PNG', 0x0d, 0x0a, 0x1a, 0x0a))?.ext, 'png');
+  assert.equal(detectImageType(b('RIFF', 0, 0, 0, 0, 'WEBP'))?.ext, 'webp');
+  assert.equal(detectImageType(b(0, 0, 0, 0x1c, 'ftypavif'))?.ext, 'avif');
+  assert.equal(detectImageType(b('<svg onload=alert(1)>')), null);
+  assert.equal(detectImageType(b('GIF89a')), null);
+});
+
+test('media paths: only CMS upload paths can be deleted', () => {
+  assert.ok(isMediaPath('uploads/2026-12-03-ab12cd34.webp'));
+  assert.ok(!isMediaPath('uploads/../secret'));
+  assert.ok(!isMediaPath('other/file.png'));
+  assert.ok(!isMediaPath('uploads/a/b.png'));
+});
+
+test('login throttling thresholds and client IP', () => {
+  assert.equal(throttleDecision(0, 4), false);
+  assert.equal(throttleDecision(0, 5), true);
+  assert.equal(throttleDecision(20, 0), true);
+  const h = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
+  assert.equal(clientIp(h({ 'x-forwarded-for': '203.0.113.9, 10.0.0.1' })), '203.0.113.9');
+  assert.equal(clientIp(h({ 'x-real-ip': '198.51.100.2' })), '198.51.100.2');
+  assert.equal(clientIp(h({})), 'unknown');
+});

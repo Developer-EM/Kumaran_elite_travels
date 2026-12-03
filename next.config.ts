@@ -51,6 +51,8 @@ const legacyRedirects: [string, string][] = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Admin image uploads go through a server action; the bucket limit is 5 MB (+ form overhead).
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
