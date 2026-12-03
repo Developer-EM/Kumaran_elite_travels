@@ -1,8 +1,8 @@
 /**
  * Shared page shell: <head>, header, mobile menu, enquiry modal, footer, floating tabs.
  * Markup is a 1:1 port of the approved pages (baseline c34e7a9). The Home page differs from the
- * inner pages in a few places (stylesheet set, footer quick links, plain-text footer email,
- * nav phone spacing); those differences are reproduced via `variant` so nothing shifts.
+ * inner pages in a few places (stylesheet set, footer quick links, plain-text footer email);
+ * those differences are reproduced via `variant` so nothing shifts.
  */
 import type { AnnouncementBar, ContactInfo, SeoMeta } from '@/content/types';
 import { html, raw, safeUrl, jsonScript, type SafeHtml } from './html';
@@ -40,7 +40,7 @@ export const DEFAULT_ENQUIRY_SERVICES = [
 ];
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '1';
+const ASSET_VERSION = '2';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 function travelAgencyJsonLd(c: ContactInfo) {
@@ -114,26 +114,32 @@ function isAnnouncementLive(a: AnnouncementBar | null, now = new Date()): a is A
   return true;
 }
 
+/** Shown when the CMS announcement is switched off, empty or outside its schedule. */
+export const DEFAULT_ANNOUNCEMENT = 'Discover South India with Kumaran Elite Travels';
+
 function renderAnnouncement(a: AnnouncementBar | null) {
-  if (!isAnnouncementLive(a)) return '';
+  const body = isAnnouncementLive(a)
+    ? html`${a.text}${a.link_url ? html` <a href="${safeUrl(a.link_url)}">${a.link_text || 'Learn more'}</a>` : ''}`
+    : html`${DEFAULT_ANNOUNCEMENT}`;
   return html`<div class="ket-announcement" role="region" aria-label="Announcement">
-    <p>${a.text}${a.link_url ? html` <a href="${safeUrl(a.link_url)}">${a.link_text || 'Learn more'}</a>` : ''}</p>
+    <p>${body}</p>
   </div>
 `;
 }
 
 function navLink(href: string, label: string, key: NavKey, active: NavKey) {
-  return key === active ? html`<a href="${href}" class="active">${label}</a>` : html`<a href="${href}">${label}</a>`;
+  return key === active ? html`<a href="${href}" class="active" aria-current="page">${label}</a>` : html`<a href="${href}">${label}</a>`;
+}
+
+function mobileLink(href: string, label: string, key: NavKey, active: NavKey) {
+  return key === active ? html`<a href="${href}" aria-current="page">${label}</a>` : html`<a href="${href}">${label}</a>`;
 }
 
 function renderHeader(o: LayoutOptions) {
   const a = o.active;
-  const phones = o.contact.phones;
-  // Home's original markup has a space before each phone <span>; inner pages do not.
-  const lead = o.variant === 'home' ? ' ' : '';
   const servicesLink =
     a === 'services'
-      ? html`<a href="/services" class="active">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">`
+      ? html`<a href="/services" class="active" aria-current="page">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">`
       : html`<a href="/services">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">`;
   return html`  <!-- NAVIGATION HEADER -->
   <nav class="home-nav" id="homeNav">
@@ -165,26 +171,20 @@ function renderHeader(o: LayoutOptions) {
       ${navLink('/vehicles', 'Vehicles', 'vehicles', a)}
       ${navLink('/contact', 'Contact', 'contact', a)}
     </div>
-    <div class="nav-actions-right nav-phones">
-${phones.map((p) => html`      <a href="tel:${p.tel}" class="nav-phone-link">${raw(lead)}<span>${p.display}</span></a>`)}
-    </div>
-    <button class="home-hamburger" id="homeHamburger"
-      aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button type="button" class="home-hamburger" id="homeHamburger" aria-label="Open menu"
+      aria-controls="homeMobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
   </nav>
 
   <!-- Mobile Menu -->
-  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true">
-    <button class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
-    <a href="/">Home</a>
-    <a href="/about">About Us</a>
-    <a href="/services">Services</a>
-    <a href="/packages">Packages</a>
-    <a href="/destinations">Destinations</a>
-    <a href="/vehicles">Vehicles</a>
-    <a href="/contact">Contact</a>
-    <div class="mobile-nav-phones">
-${phones.map((p) => html`      <a href="tel:${p.tel}" class="mobile-phone-link"><i class="fas fa-phone-alt"></i> ${p.display}</a>`)}
-    </div>
+  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true" aria-label="Site menu">
+    <button type="button" class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
+    ${mobileLink('/', 'Home', 'home', a)}
+    ${mobileLink('/about', 'About Us', 'about', a)}
+    ${mobileLink('/services', 'Services', 'services', a)}
+    ${mobileLink('/packages', 'Packages', 'packages', a)}
+    ${mobileLink('/destinations', 'Destinations', 'destinations', a)}
+    ${mobileLink('/vehicles', 'Vehicles', 'vehicles', a)}
+    ${mobileLink('/contact', 'Contact', 'contact', a)}
   </div>
 `;
 }

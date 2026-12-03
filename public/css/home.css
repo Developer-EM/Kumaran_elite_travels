@@ -1647,21 +1647,6 @@ body.home-page #backToTop {
   .home-nav-links a {
     font-size: 13px;
   }
-
-  .nav-phones {
-    gap: 8px;
-  }
-
-  .nav-phone-link {
-    font-size: 12px;
-    padding: 5px 10px;
-  }
-}
-
-@media (max-width: 1080px) {
-  .nav-phones .nav-phone-link:last-child {
-    display: none;
-  }
 }
 
 /* Tablet & Mobile navigation (991px) */
@@ -2965,11 +2950,6 @@ body.home-page #backToTop {
     gap: 36px;
   }
 
-  .services-cards-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
   .stats-strip-inner {
     flex-wrap: wrap;
     gap: 24px;
@@ -3042,80 +3022,38 @@ body.home-page #backToTop {
   overflow: hidden !important;
 }
 
-/* 2. Navigation contact numbers (Black & White theme) */
-.nav-phones {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* 2. Navigation: keyboard access and the off-canvas menu */
+.nav-dropdown:focus-within .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 
-.nav-phone-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #000000 !important;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none !important;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #f4f4f5;
-  border: 1px solid #e4e4e7;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+.home-nav a:focus-visible,
+.home-hamburger:focus-visible,
+.home-mobile-menu a:focus-visible,
+.home-mobile-menu .close-menu:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-.nav-phone-link:hover {
-  background: #000000;
-  color: #ffffff !important;
-  border-color: #000000;
+/* Closed menu sits off-screen: keep its links out of the Tab order and screen readers. */
+.home-mobile-menu {
+  visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s linear 0.35s;
 }
 
-.mobile-nav-phones {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding-top: 18px;
-  border-top: 1px solid #e4e4e7;
-  width: 100%;
-  max-width: 280px;
+.home-mobile-menu.open,
+.home-mobile-menu.active {
+  visibility: visible;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.mobile-phone-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #000000 !important;
-  font-family: var(--sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif) !important;
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none !important;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: #f4f4f5;
-  border: 1px solid #e4e4e7;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  width: 100%;
-  max-width: 240px;
-  box-sizing: border-box;
-}
-
-.mobile-phone-link:hover,
-.mobile-phone-link:active {
-  background: #000000;
-  color: #ffffff !important;
-  border-color: #000000;
-}
-
-.mobile-phone-link i {
-  font-size: 12.5px;
-  color: inherit;
-  flex-shrink: 0;
+.home-mobile-menu a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
 }
 
 /* 3. Hero Section (Full-Width Slideshow Background, Crisp Black & White Theme) */
@@ -3403,69 +3341,88 @@ body.home-page #backToTop {
   transform: translateY(-2px);
 }
 
-/* 5. Our Services Cards with Cover Images (Black & White Minimalist Theme) */
+/* 5. Our Services Cards — minimal, image-led (Black & White Minimalist Theme)
+   The photo runs edge to edge across the top of the card (no inset padding), and its
+   box is sized by aspect-ratio rather than a fixed pixel height, so every source image
+   is cropped to the same proportions at every width and the box is reserved before load. */
 .services-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
 .svc-card {
-  background: #ffffff !important;
-  border: 1px solid #e4e4e7 !important;
-  border-radius: 14px;
-  padding: 16px 16px 22px !important;
+  position: relative;
   display: flex;
   flex-direction: column;
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  border-radius: 12px;
+  padding: 0 !important;
+  overflow: hidden;
   text-decoration: none !important;
   color: inherit;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .svc-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
-  border-color: #000000 !important;
+  transform: none;
+  border-color: #171717 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
+
+.svc-card:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
 }
 
 .svc-card-thumb {
+  position: relative;
+  flex-shrink: 0;
   width: 100%;
-  height: 190px;
-  border-radius: 10px;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  border-radius: 0;
   overflow: hidden;
-  margin-bottom: 16px;
   background: #f4f4f5;
 }
 
 .svc-card-thumb img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
-  display: block;
-  transition: transform 0.4s ease;
+  object-position: center;
+  transition: transform 0.5s ease;
 }
 
 .svc-card:hover .svc-card-thumb img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .svc-card-name {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.3;
   color: #000000 !important;
-  margin-bottom: 6px;
+  margin: 18px 20px 6px;
 }
 
 .svc-card-desc {
   font-size: 13.5px;
   color: #4b5563 !important;
   line-height: 1.6;
-  margin-bottom: 18px;
+  margin: 0 20px 16px;
   flex: 1;
 }
 
 .svc-card-link {
+  align-self: flex-start;
+  margin: 0 20px 20px;
   font-size: 13px;
   font-weight: 700;
   color: #000000 !important;
@@ -3477,6 +3434,62 @@ body.home-page #backToTop {
 
 .svc-card:hover .svc-card-link {
   gap: 10px;
+}
+
+/* Tablet: two per row; the filter always shows three cards, so the third is centred. */
+@media (max-width: 900px) {
+  .services-cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .svc-card {
+    flex: 0 1 calc(50% - 8px);
+    min-width: 0;
+  }
+}
+
+/* Mobile: one per row with a slightly wider crop to keep cards compact. */
+@media (max-width: 600px) {
+  .services-cards-grid {
+    gap: 14px;
+  }
+
+  .svc-card {
+    flex-basis: 100%;
+  }
+
+  .svc-card-thumb {
+    aspect-ratio: 16 / 9;
+  }
+
+  .svc-card-name {
+    font-size: 16px;
+    margin: 14px 16px 4px;
+  }
+
+  .svc-card-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 16px 12px;
+  }
+
+  .svc-card-link {
+    font-size: 12.5px;
+    margin: 0 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-card-thumb img {
+    transition: none;
+  }
+
+  .svc-card:hover .svc-card-thumb img {
+    transform: none;
+  }
 }
 
 .services-filter-tabs {
@@ -3657,42 +3670,7 @@ body.home-page #backToTop {
     gap: 12px !important;
   }
 
-  .services-cards-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-
-  .svc-card {
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
-  }
-
-  .svc-card-thumb {
-    height: 120px !important;
-    margin-bottom: 10px !important;
-    border-radius: 8px !important;
-  }
-
-  .svc-card-name {
-    font-size: 16px !important;
-    margin-bottom: 4px !important;
-  }
-
-  .svc-card-desc {
-    font-size: 12.5px !important;
-    line-height: 1.45 !important;
-    margin-bottom: 10px !important;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .svc-card-link {
-    font-size: 12px !important;
-    gap: 5px !important;
-  }
-
+  /* Card sizing lives with the card rules in section 5. */
   .svc-tab {
     padding: 6px 14px !important;
     font-size: 12px !important;
@@ -3740,24 +3718,6 @@ body.home-page #backToTop {
 
   .home-hero .hero-desc {
     font-size: 13.5px !important;
-  }
-
-  .svc-card {
-    padding: 10px 12px !important;
-  }
-
-  .svc-card-thumb {
-    height: 110px !important;
-    margin-bottom: 8px !important;
-  }
-
-  .svc-card-name {
-    font-size: 15px !important;
-  }
-
-  .svc-card-desc {
-    font-size: 12px !important;
-    margin-bottom: 8px !important;
   }
 
   .whatsapp-floating-tab {
