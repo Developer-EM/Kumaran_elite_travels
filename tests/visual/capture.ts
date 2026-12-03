@@ -8,7 +8,10 @@
  * Determinism: Playwright's fake clock drives timers/rAF, reduced motion stops the hero
  * slideshow and polaroid swing, the page is scrolled to fire IntersectionObservers, and
  * the third-party Google Maps iframe and the physics-driven polaroid gallery are masked
- * (gallery content is asserted via the DOM instead).
+ * (gallery slides are checked separately: see tests/visual/gallery-check.ts).
+ *
+ * The baseline must be served from the pre-port commit (8596677), e.g. a git worktree running
+ * `PORT=4001 node server.js` — see docs/TEST_REPORT.md.
  */
 import { chromium, type Page } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -33,7 +36,19 @@ export const VIEWPORTS = [
 const FIXED_TIME = new Date('2026-12-01T10:00:00+05:30');
 
 async function settle(page: Page) {
-  await page.evaluate(() => document.fonts.ready);
+  // Explicitly load the web-font faces the pages use; waiting on fonts.ready alone was flaky.
+  await page.evaluate(async () => {
+    const faces = ['400 16px "Playfair Display"', '700 16px "Playfair Display"', '400 16px Inter', '600 16px Inter', '700 16px Inter'];
+    await Promise.all(faces.map((f) => document.fonts.load(f).catch(() => [])));
+    await document.fonts.ready;
+  });
+  if (process.env.MUTATE) {
+    // Sensitivity self-test: remove one letter from one heading; compare must FAIL.
+    await page.evaluate(() => {
+      const h = document.querySelector('h2');
+      if (h && h.textContent) h.textContent = h.textContent.slice(1);
+    });
+  }
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= height; y += 400) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
@@ -56,7 +71,10 @@ async function main() {
   const outDir = path.join('tests', 'visual', mode);
   mkdirSync(outDir, { recursive: true });
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    // Deterministic text rasterisation: without these, glyph anti-aliasing at 1440px varies run to run.
+    args: ['--disable-font-subpixel-positioning', '--disable-lcd-text', '--font-render-hinting=none', '--force-color-profile=srgb', '--disable-gpu'],
+  });
   for (const vp of VIEWPORTS) {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },

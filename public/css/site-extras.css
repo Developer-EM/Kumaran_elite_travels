@@ -1,0 +1,49 @@
+/* ============================================================================
+   SITE EXTRAS — Kumaran Elite Travels
+   Rules for markup introduced by the rebuild. Every selector here is a NEW class
+   prefixed `ket-`, so nothing in home.css / pages.css / style.css is overridden and
+   the 7 preserved pages render exactly as approved.
+   Design tokens (--gold, --serif, --radius-*, …) come from home.css / pages.css.
+   ========================================================================== */
+
+/* --- Replacements for the original inline style="" attributes (same effect:
+       !important gives them the precedence an inline style had) --- */
+.ket-inherit { color: inherit !important; }
+.ket-gold-light-bg { background: var(--gold-light) !important; }
+.ket-gold-light-text { color: var(--gold-light) !important; }
+.ket-mb-0 { margin-bottom: 0 !important; }
+.ket-mb-4 { margin-bottom: 4px !important; }
+.ket-mb-24 { margin-bottom: 24px !important; }
+.ket-mt-8 { margin-top: 8px !important; }
+.ket-mt-22 { margin-top: 22px !important; }
+
+/* Card titles that link to detail pages look exactly like the plain titles. */
+.ket-title-link { color: inherit; text-decoration: none; font: inherit; }
+.ket-title-link:hover,
+.ket-title-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- Announcement bar (only rendered when switched on in the CMS) --- */
+.ket-announcement {
+  background: var(--charcoal, #111113);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  padding: 9px 16px;
+}
+.ket-announcement p { margin: 0; }
+.ket-announcement a { color: var(--gold-light); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- Optional hero background video (CMS) --- */
+.ket-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ket-hero-video { display: none; }
+}

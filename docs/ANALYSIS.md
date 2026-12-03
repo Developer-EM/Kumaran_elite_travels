@@ -4,7 +4,7 @@
 **Developer:** MID Technologies · **Budget:** Rs. 25,000 (fixed) · **Delivery:** 15 Jan 2027
 **Analysed:** 2 Dec 2026, against working tree on `main` @ `5d6c4cc` + uncommitted changes
 
-> Status: **analysis complete; hosting/stack decision pending confirmation** (see §7). No code has been changed.
+> Status: analysis complete. **Stack decided 3 Dec 2026 — see §7.1.** Hosting account ownership still to be confirmed (D1).
 
 ---
 
@@ -256,6 +256,22 @@ Cloudflare Workers is not a plain Node server:
 | CSS | Existing `home.css`/`pages.css`/`style.css` imported **unchanged**; per-route stylesheet sets; admin uses its own small CSS (no Tailwind needed) | Preservation rule |
 
 **Ongoing-cost risk to flag now:** if the final Worker bundle exceeds the Free plan limit, the client would need **Workers Paid (~US$5/month)**. I will measure the bundle size at the scaffold step (step 4) and report before going further. Everything else above is within free tiers for a site of this size.
+
+### 7.1 Decision (3 Dec 2026)
+
+The developer chose **Supabase** for the database. Final stack:
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | Next.js 15 (App Router) + TypeScript strict | Spec default; no native runtime dependencies, so it runs on Node hosts, Vercel/Netlify, or Cloudflare (OpenNext) |
+| Public pages | Server-rendered **HTML template strings** (route handlers), not JSX | JSX drops inter-element whitespace, which shifts inline layout; templates reproduce the approved markup byte-for-byte. All values HTML-escaped (`src/views/html.ts`) |
+| Database | **Supabase Postgres**, schema in `supabase/migrations/`, Row Level Security on every table | Developer's choice; free tier |
+| Data access | `@supabase/supabase-js` (parameterised PostgREST queries) instead of Prisma | Prisma needs the raw DB connection string and a heavy engine; supabase-js works with the provided keys and respects RLS. Injection-safe (no SQL string building) |
+| Auth | **Supabase Auth** (bcrypt-hashed passwords, HttpOnly cookies via `@supabase/ssr`) + `admin_users` allow-list + server-side login throttling table | No password storage to hand-roll; JWKS available |
+| Images | **Supabase Storage** bucket `media` (public read, admin-only write via RLS, 5 MB, image MIME allow-list); images resized to WebP in the admin's browser before upload | `sharp` is unavailable on some hosts; zero ongoing cost |
+| Keys | Public pages read with the **publishable** key (RLS: published rows only). The **secret** key is server-only (seed/admin scripts, enquiry logging) | Least privilege |
+
+Hosting for the Next.js app itself is still open (the client's Cloudflare account is the current host). The code has no host-specific dependencies.
 
 **Alternatives if hosting is different:**
 - *Client has shared cPanel (PHP + MySQL, no Node):* Laravel + MySQL + Blade (spec fallback). Cloudflare can stay as DNS/proxy in front.

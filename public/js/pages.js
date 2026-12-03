@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  // Contact settings are rendered by the server from the CMS (Contact settings).
+  const WA_NUMBER = (document.body.dataset.whatsapp || '').replace(/D/g, '');
+  const CONTACT_EMAIL = document.body.dataset.email || '';
+  const CONTACT_PHONE = document.body.dataset.phone || '';
+
   // --- COPYRIGHT YEAR ---
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -25,6 +30,11 @@
 
   if (hamburger) hamburger.addEventListener('click', openMobileMenu);
   if (closeMenu) closeMenu.addEventListener('click', closeHomeMobile);
+  if (mobileMenu) {
+    mobileMenu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', closeHomeMobile);
+    });
+  }
 
   // --- STICKY NAV SCROLL SHADOW ---
   const homeNav = document.getElementById('homeNav');
@@ -123,7 +133,7 @@
         waText += '%0A• *Message:* ' + encodeURIComponent(msg);
       }
 
-      window.open('https://wa.me/918940262025?text=' + waText, '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/' + WA_NUMBER + '?text=' + waText, '_blank', 'noopener,noreferrer');
       closeEnquiryModal();
       enquiryForm.reset();
     });
@@ -297,7 +307,7 @@
       text +=
         '• *Service:* ' + encodeURIComponent(data.service) + '%0A' +
         '• *Details:* ' + encodeURIComponent(data.message);
-      return 'https://wa.me/918940262025?text=' + text;
+      return 'https://wa.me/' + WA_NUMBER + '?text=' + text;
     }
 
     contactForm.addEventListener('submit', function (e) {
@@ -308,7 +318,7 @@
       const waUrl = buildWhatsAppMessage(data);
       window.open(waUrl, '_blank', 'noopener,noreferrer');
       showStatus(
-        'WhatsApp has been opened with your enquiry details. If WhatsApp did not open, please use "Send via Email" or call +91 89402 62025.',
+        'WhatsApp has been opened with your enquiry details. If WhatsApp did not open, please use "Send via Email" or call ' + CONTACT_PHONE + '.',
         false
       );
     });
@@ -326,9 +336,9 @@
           'Service: ' + data.service + '\n\n' +
           'Message:\n' + data.message
         );
-        window.location.href = 'mailto:kumaran3484@gmail.com?subject=' + subject + '&body=' + body;
+        window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
         showStatus(
-          'Your email app has been opened to send your enquiry to kumaran3484@gmail.com.',
+          'Your email app has been opened to send your enquiry to ' + CONTACT_EMAIL + '.',
           false
         );
       });

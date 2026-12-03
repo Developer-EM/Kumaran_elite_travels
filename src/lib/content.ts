@@ -1,0 +1,90 @@
+/**
+ * Loads all public-site content for a request.
+ *
+ * CONTENT_SOURCE=supabase (default) reads from the database; CONTENT_SOURCE=seed renders the
+ * built-in day-one content (used before the database exists, and by the visual tests).
+ * There is deliberately no silent fallback: if the database is unreachable the request fails
+ * loudly instead of showing stale content.
+ */
+import 'server-only';
+import { unstable_cache } from 'next/cache';
+import type {
+  AboutPageContent,
+  AnnouncementBar,
+  ContactInfo,
+  ContactPageContent,
+  GalleryItem,
+  HeroSection,
+  HomeAboutContent,
+  Package,
+  Place,
+  SeoMeta,
+  Service,
+  SiteContent,
+  Stat,
+  Testimonial,
+  Vehicle,
+} from '@/content/types';
+import { seedContent } from '@/content/seed-data';
+import { publicDb } from './supabase/public';
+
+export const CONTENT_TAG = 'site-content';
+
+function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
+  if (result.error) throw new Error(`Failed to load ${what}: ${result.error.message}`);
+  if (result.data === null) throw new Error(`Missing ${what} — run the seed (npm run seed)`);
+  return result.data;
+}
+
+async function loadFromSupabase(): Promise<SiteContent> {
+  const db = publicDb();
+  const [contact, hero, announcement, pages, seo, services, packages, vehicles, places, gallery, testimonials] = await Promise.all([
+    db.from('contact_info').select('*').eq('id', 1).maybeSingle(),
+    db.from('hero_section').select('*').eq('id', 1).maybeSingle(),
+    db.from('announcement_bar').select('*').eq('id', 1).maybeSingle(),
+    db.from('page_content').select('key, data'),
+    db.from('seo_meta').select('*'),
+    db.from('services').select('*').eq('is_published', true).order('sort_order'),
+    db.from('packages').select('*').eq('is_published', true).order('sort_order'),
+    db.from('vehicles').select('*').eq('is_published', true).order('sort_order'),
+    db.from('places').select('*').eq('is_published', true).order('sort_order'),
+    db.from('gallery_items').select('*').eq('is_published', true).order('sort_order'),
+    db.from('testimonials').select('*').eq('is_published', true).order('sort_order'),
+  ]);
+
+  const pageRows = must(pages, 'page content') as { key: string; data: unknown }[];
+  const page = <T>(key: string): T => {
+    const row = pageRows.find((r) => r.key === key);
+    if (!row) throw new Error(`Missing page_content "${key}" — run the seed (npm run seed)`);
+    return row.data as T;
+  };
+
+  return {
+    contact: must(contact, 'contact info') as ContactInfo,
+    hero: must(hero, 'hero section') as HeroSection,
+    announcement: (announcement.data as AnnouncementBar | null) ?? null,
+    stats: page<Stat[]>('stats'),
+    homeAbout: page<HomeAboutContent>('home_about'),
+    about: page<AboutPageContent>('about'),
+    contactPage: page<ContactPageContent>('contact'),
+    seo: Object.fromEntries((must(seo, 'SEO meta') as SeoMeta[]).map((s) => [s.page_key, s])),
+    services: must(services, 'services') as Service[],
+    packages: must(packages, 'packages') as Package[],
+    vehicles: must(vehicles, 'vehicles') as Vehicle[],
+    places: must(places, 'destinations') as Place[],
+    gallery: must(gallery, 'gallery') as GalleryItem[],
+    testimonials: must(testimonials, 'testimonials') as Testimonial[],
+  };
+}
+
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v1'], {
+  tags: [CONTENT_TAG],
+  revalidate: 3600,
+});
+
+export async function getSiteContent(): Promise<SiteContent> {
+  const source = process.env.CONTENT_SOURCE ?? 'supabase';
+  if (source === 'seed') return seedContent;
+  if (source !== 'supabase') throw new Error(`Unknown CONTENT_SOURCE "${source}"`);
+  return cachedSupabaseContent();
+}
