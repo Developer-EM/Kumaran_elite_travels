@@ -29,6 +29,7 @@ export type Field =
   | (Base & { kind: 'pipe'; keys: PipeKey[] })
   | (Base & { kind: 'cta' })
   | (Base & { kind: 'datetime' })
+  | (Base & { kind: 'color' })
   | { kind: 'section'; label: string; help?: string; name?: undefined };
 
 export interface Option {
@@ -53,6 +54,7 @@ export type FieldErrors = Record<string, string>;
 const URL_OK = /^(https?:\/\/|mailto:|tel:|\/|#|\?)/i;
 const IMAGE_OK = /^(https:\/\/|\/)/i;
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const COLOR_OK = /^#[0-9a-fA-F]{6}$/;
 const DEFAULT_MAX = 500;
 const TEXTAREA_MAX = 10_000;
 
@@ -302,6 +304,10 @@ export function parseForm(fields: Field[], form: FormLike): ParseResult {
         set(f.name, cta);
         break;
       }
+      case 'color':
+        if (!COLOR_OK.test(raw)) fail('Choose a colour (#rrggbb).');
+        set(f.name, raw.toLowerCase());
+        break;
       case 'datetime': {
         if (!raw) {
           set(f.name, null);

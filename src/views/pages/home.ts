@@ -1,10 +1,10 @@
 import type { SiteContent } from '@/content/types';
 import { html, raw, richTitle, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
+import { renderHero } from '../hero';
 import { byOrder } from '@/lib/sort';
 
 export function renderHome(c: SiteContent): string {
-  const hero = c.hero;
   const homeServices = c.services.filter((s) => s.show_on_home).sort(byOrder('home_sort_order'));
   const featured = c.places.filter((p) => p.is_featured).sort(byOrder('featured_sort_order'));
   const fleet = c.vehicles.filter((v) => v.show_on_home).sort(byOrder('home_sort_order'));
@@ -14,42 +14,7 @@ export function renderHome(c: SiteContent): string {
   const pad2 = (n: number) => (n < 10 ? `0${n}` : String(n));
 
   const main = html`
-    <!-- HERO SECTION -->
-    <section class="home-hero" id="home">
-      <div class="hero-bg-wrapper">
-        <div class="hero-carousel" id="heroCarousel" aria-hidden="true">
-${hero.slides.map(
-  (s, i) => html`          <div class="hero-slide${i === 0 ? ' active' : ''}">
-            <img src="${safeUrl(s.image)}" alt="${s.alt}" ${i === 0 ? html`loading="eager" fetchpriority="high"` : html`loading="lazy"`}>
-          </div>`,
-)}
-        </div>
-${hero.background_video_url ? html`        <video class="ket-hero-video" src="${safeUrl(hero.background_video_url)}" autoplay muted loop playsinline aria-hidden="true"></video>` : ''}
-      </div>
-      <div class="hero-overlay" aria-hidden="true"></div>
-
-      <div class="hero-container">
-        <div class="hero-content-col">
-          <div class="hero-cert">
-            <div class="hero-cert-icon"><img src="/assets/emblem_of_india.svg" alt="State Emblem of India"
-                class="hero-emblem-img" width="30" height="42"></div>
-            <div class="hero-cert-text">
-              <span class="cert-line-1">Certified by</span>
-              <strong class="cert-line-2">Ministry of Tourism</strong>
-              <span class="cert-line-3">Government of India</span>
-            </div>
-          </div>
-          <div class="hero-eyebrow"><span class="hero-eyebrow-line"></span><span class="hero-eyebrow-text">${hero.eyebrow}</span></div>
-          <h1 class="hero-title">${richTitle(hero.headline)}</h1>
-          <p class="hero-desc">${hero.subtext}</p>
-          <div class="hero-actions">
-            <a href="${safeUrl(hero.cta_primary_link)}" class="btn-hero-primary">${hero.cta_primary_text}</a>
-            <a href="${safeUrl(hero.cta_secondary_link)}" class="btn-hero-secondary">${hero.cta_secondary_text}</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
+${renderHero(c.hero)}
     <!-- ANIMATED STATISTICS STRIP -->
     <section class="stats-strip" id="statsStrip" aria-label="Our achievements">
       <div class="stats-strip-inner">

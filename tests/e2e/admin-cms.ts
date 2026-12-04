@@ -93,6 +93,14 @@ async function login(page: Page, email: string, password: string) {
 const saved = (page: Page) => page.getByText('Saved. The website is updated.').first().waitFor();
 
 /** Clicks a submit button and waits for that submission's server-action response to render. */
+/** The hero and announcement editors save through /api/admin/* (fetch) instead of a server action. */
+async function submitApi(page: Page, name: string | RegExp, path: string) {
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === 'PUT' && new URL(r.url()).pathname === path),
+    page.getByRole('button', { name }).click(),
+  ]);
+}
+
 async function submitForm(page: Page, name: string | RegExp) {
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && 'next-action' in r.request().headers()),
@@ -185,7 +193,7 @@ async function main() {
         ['/admin/home', 'Save hero'],
         ['/admin/home', 'Save block'],
         ['/admin/home', 'Save statistics'],
-        ['/admin/announcement', 'Save changes'],
+        ['/admin/announcement', 'Save announcement'],
         ['/admin/contact', 'Save contact details'],
         ['/admin/contact', 'Save Contact page texts'],
         ['/admin/about', 'Save changes'],
@@ -303,52 +311,49 @@ async function main() {
     });
 
     await step('Homepage hero editor + live preview', async () => {
-      const original = String(snap.hero_section[0].eyebrow);
-      const text = `E2E PREVIEW ${RUN}`;
+      // Saving each media mode is covered in depth by tests/e2e/hero-announcement.ts.
       await page.goto(`${BASE}/admin/home`);
-      await page.fill('#hero-eyebrow', text);
       const frame = page.frameLocator('iframe[title="Home page preview"]');
-      await frame.locator('.hero-eyebrow-text', { hasText: text }).waitFor();
-      check('Preview shows unsaved text', true);
-      const font = await frame.locator('h1.hero-title').evaluate((el) => getComputedStyle(el).fontFamily);
-      check('Preview uses the real site stylesheet (Playfair Display headline)', /Playfair/i.test(font), font);
-      check('Unsaved change is not live', !(await publicHtml('/')).includes(text));
+      await frame.locator('.home-hero .ket-hero-curve').waitFor();
+      const current = String(snap.hero_section[0].media_type ?? 'slideshow');
+      const other = current === 'image' ? 'Slideshow' : 'Image';
+      await page.locator('label.adm-mode', { hasText: other }).click();
+      await frame.locator(`.home-hero--${other.toLowerCase()}`).waitFor();
+      check('Preview follows the unsaved media mode', true);
+      check('Unsaved change is not live', (await publicHtml('/')).includes(`home-hero--${current}`));
       await page.getByRole('button', { name: 'Tablet' }).click();
       check('Preview device switch (768 px)', (await page.locator('iframe[title="Home page preview"]').evaluate((el) => (el as HTMLElement).style.width)) === '768px');
-      await submitForm(page, 'Save hero');
-      await saved(page);
-      check('Saved hero appears on the home page', (await publicHtml('/')).includes(text));
-      await page.fill('#hero-eyebrow', original);
-      await submitForm(page, 'Save hero');
-      await saved(page);
-      check('Hero restored', !(await publicHtml('/')).includes(text));
-      await page.fill('#hero-slides', 'not-a-url | x');
-      await submitForm(page, 'Save hero');
-      await page.getByText('Image must be an uploaded image URL or a path starting with /.').waitFor();
-      check('Invalid slide line rejected', true);
+      const font = await frame.locator('.stats-strip').evaluate((el) => getComputedStyle(el).backgroundColor);
+      check('Preview uses the real site stylesheet (black statistics strip)', font === 'rgb(0, 0, 0)', font);
+      await page.goto(`${BASE}/admin/home`);
+      await page.locator('label.adm-mode', { hasText: 'Image' }).click();
+      await page.locator('.adm-image input.adm-input').first().fill('not-a-url');
+      await page.getByRole('button', { name: 'Save hero' }).click();
+      await page.locator('.adm-toast--err').waitFor();
+      check('Invalid image link rejected, nothing saved', (await publicHtml('/')).includes(`home-hero--${current}`));
     });
 
     await step('Announcement bar', async () => {
       const msg = `E2E announcement ${RUN}`;
       await page.goto(`${BASE}/admin/announcement`);
       await page.getByLabel('Show the announcement bar').check();
-      await page.fill('#f-text', '');
-      await submitForm(page, 'Save changes');
+      await page.fill('#ann-text', '');
+      await submitApi(page, 'Save announcement', '/api/admin/announcement');
       await page.getByText('Write a message, or switch the bar off.').waitFor();
       check('Switching on without a message is rejected', true);
-      await page.fill('#f-text', msg);
-      await submitForm(page, 'Save changes');
+      await page.fill('#ann-text', msg);
+      await submitApi(page, 'Save announcement', '/api/admin/announcement');
       await saved(page);
       const live = await publicHtml('/about');
       check('Bar shows on public pages', live.includes('ket-announcement') && live.includes(msg));
       const tomorrow = new Date(Date.now() + 86400_000 + 5.5 * 3600_000).toISOString().slice(0, 16);
-      await page.fill('#f-starts-at', tomorrow);
-      await submitForm(page, 'Save changes');
+      await page.fill('#ann-starts-at', tomorrow);
+      await submitApi(page, 'Save announcement', '/api/admin/announcement');
       await saved(page);
       check('Scheduled for tomorrow: not shown yet', !(await publicHtml('/')).includes(msg));
-      await page.fill('#f-starts-at', '');
+      await page.fill('#ann-starts-at', '');
       await page.getByLabel('Show the announcement bar').uncheck();
-      await submitForm(page, 'Save changes');
+      await submitApi(page, 'Save announcement', '/api/admin/announcement');
       await saved(page);
       check('Switched off: hidden', !(await publicHtml('/')).includes('ket-announcement'));
     });
@@ -483,7 +488,7 @@ async function main() {
         await login(page, email, password);
         await page.waitForURL(`${BASE}/admin`);
         await page.goto(`${BASE}/admin/announcement`);
-        await submitForm(page, 'Save changes');
+        await submitApi(page, 'Save announcement', '/api/admin/announcement');
         await saved(page);
       } finally {
         await ctx.close();

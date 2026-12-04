@@ -10,11 +10,9 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import type {
   AboutPageContent,
-  AnnouncementBar,
   ContactInfo,
   ContactPageContent,
   GalleryItem,
-  HeroSection,
   HomeAboutContent,
   Package,
   Place,
@@ -27,6 +25,7 @@ import type {
 } from '@/content/types';
 import { seedContent } from '@/content/seed-data';
 import { publicDb } from './supabase/public';
+import { normalizeAnnouncement, normalizeHero } from './hero';
 
 export const CONTENT_TAG = 'site-content';
 
@@ -61,8 +60,8 @@ async function loadFromSupabase(): Promise<SiteContent> {
 
   return {
     contact: must(contact, 'contact info') as ContactInfo,
-    hero: must(hero, 'hero section') as HeroSection,
-    announcement: (announcement.data as AnnouncementBar | null) ?? null,
+    hero: normalizeHero(must(hero, 'hero section') as Record<string, unknown>),
+    announcement: normalizeAnnouncement(announcement.data as Record<string, unknown> | null),
     stats: page<Stat[]>('stats'),
     homeAbout: page<HomeAboutContent>('home_about'),
     about: page<AboutPageContent>('about'),
@@ -77,7 +76,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v1'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v2'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });

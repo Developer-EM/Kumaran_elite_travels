@@ -38,16 +38,27 @@ export interface ContactInfo {
   social: { instagram?: string; facebook?: string; tripo?: string };
 }
 
+export type HeroMediaType = 'image' | 'video' | 'slideshow';
+
+export interface HeroSlide {
+  image: string;
+  /** Empty = decorative. */
+  alt: string;
+}
+
+/** The Home hero: full-screen media only (no text or buttons). */
 export interface HeroSection {
-  eyebrow: string;
-  headline: string;
-  subtext: string;
-  cta_primary_text: string;
-  cta_primary_link: string;
-  cta_secondary_text: string;
-  cta_secondary_link: string;
-  slides: { image: string; alt: string }[];
-  background_video_url: string | null;
+  media_type: HeroMediaType;
+  /** Image mode: desktop image, optional phone image, alt text (empty = decorative). */
+  image: string | null;
+  image_mobile: string | null;
+  image_alt: string;
+  /** Video mode: MP4/WebM URL and the still shown before/without playback. */
+  video_url: string | null;
+  poster: string | null;
+  /** Slideshow mode: 2–8 slides, seconds per slide. */
+  slides: HeroSlide[];
+  slide_interval: number;
 }
 
 export interface AnnouncementBar {
@@ -55,6 +66,10 @@ export interface AnnouncementBar {
   text: string;
   link_url: string | null;
   link_text: string | null;
+  link_new_tab: boolean;
+  /** #rrggbb */
+  bg_color: string;
+  text_color: string;
   starts_at: string | null;
   ends_at: string | null;
 }

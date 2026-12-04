@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { applyFields, istInputToIso, isoToIstInput, parseForm, toFormValues, type Field } from '../../src/lib/admin/fields';
 import { detectImageType, isMediaPath } from '../../src/lib/admin/media';
 import { clientIp, throttleDecision } from '../../src/lib/admin/throttle-rules';
-import { ABOUT_PAGE_FIELDS, COLLECTIONS, CONTACT_INFO_FIELDS, HERO_FIELDS } from '../../src/lib/admin/schema';
-import { aboutPage, contactInfo, heroSection, packages, places, services, vehicles, gallery } from '../../src/content/seed-data';
+import { ABOUT_PAGE_FIELDS, ANNOUNCEMENT_FIELDS, COLLECTIONS, CONTACT_INFO_FIELDS } from '../../src/lib/admin/schema';
+import { aboutPage, announcementBar, contactInfo, packages, places, services, vehicles, gallery } from '../../src/content/seed-data';
 
 /** FormData-like object from the values the form would render. */
 function formFrom(values: Record<string, string | boolean>) {
@@ -50,7 +50,7 @@ test('every seeded record survives a render → submit → parse round trip unch
 
 test('singleton and page documents round-trip unchanged', () => {
   for (const [fields, record] of [
-    [HERO_FIELDS, heroSection],
+    [ANNOUNCEMENT_FIELDS, announcementBar],
     [CONTACT_INFO_FIELDS, contactInfo],
   ] as const) {
     const { data, errors } = parseForm(fields, submit(fields, record));

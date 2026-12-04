@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/admin/auth';
-import { HERO_FIELDS, PAGE_DOCS } from '@/lib/admin/schema';
+import { PAGE_DOCS } from '@/lib/admin/schema';
 import { toFormValues } from '@/lib/admin/fields';
-import { savePageDoc, saveSingleton } from '@/lib/admin/actions';
+import { savePageDoc } from '@/lib/admin/actions';
 import { loadPageDoc, loadSingleton } from '@/lib/admin/load';
+import { normalizeHero } from '@/lib/hero';
 import { EntityForm } from '@/components/admin/EntityForm';
+import { HeroEditor } from '@/components/admin/HeroEditor';
 
 export const metadata: Metadata = { title: 'Home page' };
 
@@ -19,12 +21,12 @@ export default async function HomeEditor() {
       <div className="adm-head">
         <div>
           <h1>Home page</h1>
-          <p className="adm-muted">The hero at the top of the home page. The preview uses the real website design and updates as you type.</p>
+          <p className="adm-muted">The full-screen media at the top of the home page, and the blocks below it. The preview uses the real website design and updates as you edit.</p>
         </div>
       </div>
       <div className="adm-card">
-        <h2>Hero</h2>
-        <EntityForm fields={HERO_FIELDS} initial={toFormValues(HERO_FIELDS, hero)} action={saveSingleton.bind(null, 'hero')} submitLabel="Save hero" previewUrl="/admin/preview/home" idPrefix="hero" />
+        <h2>Home hero</h2>
+        <HeroEditor initial={normalizeHero(hero)} />
       </div>
       <div className="adm-card">
         <h2>“About us” block</h2>

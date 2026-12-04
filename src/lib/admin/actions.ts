@@ -17,7 +17,7 @@ import { requireAdmin } from './auth';
 import { isLoginBlocked, recordLoginAttempt } from './throttle';
 import { clientIp } from './throttle-rules';
 import { applyFields, parseForm, submittedValues, type Field, type FieldErrors, type FormValues } from './fields';
-import { ANNOUNCEMENT_FIELDS, CONTACT_INFO_FIELDS, HERO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from './schema';
+import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from './schema';
 import { detectImageType, MAX_UPLOAD_BYTES, isMediaPath, MEDIA_BUCKET } from './media';
 
 export interface ActionState {
@@ -137,11 +137,10 @@ export async function setPublished(key: string, id: string, value: boolean): Pro
 }
 
 // ---------------------------------------------------------------------------------------------
-// Single-row settings (hero, announcement bar, contact details)
+// Single-row settings (contact details). The hero and the announcement bar are saved through
+// /api/admin/hero and /api/admin/announcement.
 // ---------------------------------------------------------------------------------------------
 const SINGLETONS = {
-  hero: { table: 'hero_section', fields: HERO_FIELDS, path: '/admin/home' },
-  announcement: { table: 'announcement_bar', fields: ANNOUNCEMENT_FIELDS, path: '/admin/announcement' },
   contact_info: { table: 'contact_info', fields: CONTACT_INFO_FIELDS, path: '/admin/contact' },
 } as const;
 export type SingletonKey = keyof typeof SINGLETONS;
@@ -151,8 +150,6 @@ export async function saveSingleton(key: SingletonKey, _prev: ActionState, form:
   const def = SINGLETONS[key];
   if (!def) return { ok: false, message: 'Unknown settings.' };
   const { data, errors } = parseForm(def.fields, form);
-  if (key === 'announcement' && data.is_active === true && !String(data.text ?? '').trim()) errors.text = 'Write a message, or switch the bar off.';
-  if (key === 'announcement' && data.starts_at && data.ends_at && String(data.starts_at) >= String(data.ends_at)) errors.ends_at = 'Must be after the start time.';
   if (Object.keys(errors).length) return invalid(def.fields, form, errors);
 
   // contact_info.social is a JSON column edited as three fields: keep any other keys in it.

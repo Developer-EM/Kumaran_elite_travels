@@ -255,35 +255,20 @@ export function getCollection(key: string): CollectionDef | undefined {
 // ---------------------------------------------------------------------------------------------
 // Singletons
 // ---------------------------------------------------------------------------------------------
-export const HERO_FIELDS: Field[] = [
-  { kind: 'text', name: 'eyebrow', label: 'Eyebrow', max: 120 },
-  { kind: 'textarea', name: 'headline', label: 'Headline', required: true, rows: 2, max: 200, help: 'A new line becomes a line break. Wrap a word in *asterisks* for the gold accent.' },
-  { kind: 'textarea', name: 'subtext', label: 'Description', rows: 3, max: 600 },
-  { kind: 'text', name: 'cta_primary_text', label: 'Main button text', max: 60 },
-  { kind: 'url', name: 'cta_primary_link', label: 'Main button link' },
-  { kind: 'text', name: 'cta_secondary_text', label: 'Second button text', max: 60 },
-  { kind: 'url', name: 'cta_secondary_link', label: 'Second button link' },
-  {
-    kind: 'pipe',
-    name: 'slides',
-    label: 'Slideshow images',
-    required: true,
-    keys: [
-      { key: 'image', label: 'Image', pattern: '^(https://|/)', patternMessage: 'Image must be an uploaded image URL or a path starting with /.' },
-      { key: 'alt', label: 'Description' },
-    ],
-    help: 'One per line: image URL | description. Upload an image below and paste its URL here.',
-  },
-  { kind: 'url', name: 'background_video_url', label: 'Background video URL (optional)', nullable: true, help: 'An .mp4 link. Plays behind the slides; hidden for visitors who prefer reduced motion.' },
-];
+// The Home hero has its own editor (components/admin/HeroEditor.tsx); its rules are in lib/hero.ts.
 
 export const ANNOUNCEMENT_FIELDS: Field[] = [
   { kind: 'checkbox', name: 'is_active', label: 'Show the announcement bar' },
   { kind: 'textarea', name: 'text', label: 'Message', rows: 2, max: 300 },
   { kind: 'url', name: 'link_url', label: 'Link (optional)', nullable: true },
   { kind: 'text', name: 'link_text', label: 'Link text', max: 60, nullable: true, help: 'Defaults to "Learn more".' },
-  { kind: 'datetime', name: 'starts_at', label: 'Start showing at (India time, optional)' },
-  { kind: 'datetime', name: 'ends_at', label: 'Stop showing at (India time, optional)' },
+  { kind: 'checkbox', name: 'link_new_tab', label: 'Open the link in a new tab' },
+  { kind: 'section', label: 'Colours', help: 'The text must stay easy to read: the contrast must be at least 4.5 : 1.' },
+  { kind: 'color', name: 'bg_color', label: 'Background colour' },
+  { kind: 'color', name: 'text_color', label: 'Text colour' },
+  { kind: 'section', label: 'Schedule (optional)', help: 'Outside these dates the bar is hidden and the header moves up.' },
+  { kind: 'datetime', name: 'starts_at', label: 'Start showing at (India time)' },
+  { kind: 'datetime', name: 'ends_at', label: 'Stop showing at (India time)' },
 ];
 
 export const CONTACT_INFO_FIELDS: Field[] = [

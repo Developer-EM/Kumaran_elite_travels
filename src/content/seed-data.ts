@@ -50,27 +50,29 @@ export const contactInfo: ContactInfo = {
 };
 
 export const heroSection: HeroSection = {
-  eyebrow: 'SOUTH INDIA TRAVEL EXPERTS',
-  headline: 'Explore. Travel. Experience\nSouth India',
-  subtext: 'Curated tour packages, reliable taxi service and memorable travel experiences for families, groups and corporates.',
-  cta_primary_text: 'Plan Your Trip',
-  cta_primary_link: '/booking',
-  cta_secondary_text: 'Our Services',
-  cta_secondary_link: '#services',
+  media_type: 'slideshow',
+  image: '/assets/hero_bg_1.jpg',
+  image_mobile: null,
+  image_alt: '',
+  video_url: null,
+  poster: null,
   slides: [
     { image: '/assets/hero_bg_1.jpg', alt: 'South India Travel - Scenic Landscapes' },
     { image: '/assets/hero_bg_2.jpg', alt: 'South India Travel - Heritage & Destinations' },
     { image: '/assets/hero_bg_3.jpg', alt: 'South India Travel - Scenic Routes & Coastal Roads' },
     { image: '/assets/munnar.jpg', alt: 'South India Travel - Munnar Hill Station' },
   ],
-  background_video_url: null,
+  slide_interval: 5,
 };
 
 export const announcementBar: AnnouncementBar = {
-  is_active: false,
-  text: '',
+  is_active: true,
+  text: 'Discover South India with Kumaran Elite Travels',
   link_url: null,
   link_text: null,
+  link_new_tab: false,
+  bg_color: '#111113',
+  text_color: '#ffffff',
   starts_at: null,
   ends_at: null,
 };

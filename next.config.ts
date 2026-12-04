@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Admin image uploads go through a server action; the bucket limit is 5 MB (+ form overhead).
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
+  // Responsive hero images (src/lib/images.ts): /_next/image resizes and serves WebP. Remote
+  // images are allowed from this project's public "media" bucket only.
+  images: {
+    formats: ['image/webp'],
+    remotePatterns: supabaseHost
+      ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/media/**' }]
+      : [],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

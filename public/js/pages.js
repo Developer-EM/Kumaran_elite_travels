@@ -45,6 +45,24 @@
     });
   }
 
+  // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
+  (function initAnnouncement() {
+    const bar = document.getElementById('ketAnnouncement');
+    const close = document.getElementById('ketAnnouncementClose');
+    if (!bar || !close) return;
+    close.addEventListener('click', function () {
+      try {
+        sessionStorage.setItem('ket-ann-dismissed', bar.getAttribute('data-key') || '');
+      } catch (e) {
+        /* storage blocked: hide for this page view only */
+      }
+      bar.remove();
+      document.body.classList.remove('has-announcement');
+      const logo = document.querySelector('.nav-logo');
+      if (logo) logo.focus();
+    });
+  })();
+
   // --- STICKY NAV SCROLL SHADOW ---
   const homeNav = document.getElementById('homeNav');
   window.addEventListener(

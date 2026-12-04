@@ -188,7 +188,7 @@ function FieldInput({ field: f, values, error, idPrefix }: { field: Exclude<Fiel
       );
     }
     default: {
-      const type = f.kind === 'number' ? 'number' : f.kind === 'email' ? 'email' : f.kind === 'datetime' ? 'datetime-local' : f.kind === 'url' ? 'text' : 'text';
+      const type = f.kind === 'number' ? 'number' : f.kind === 'email' ? 'email' : f.kind === 'datetime' ? 'datetime-local' : f.kind === 'color' ? 'color' : 'text';
       return (
         <div className="adm-field">
           {label}

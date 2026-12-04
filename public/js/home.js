@@ -57,6 +57,24 @@
   const enquirySideTab = document.getElementById('enquirySideTab');
   if (enquirySideTab) enquirySideTab.addEventListener('click', openEnquiryModal);
 
+  // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
+  (function initAnnouncement() {
+    const bar = document.getElementById('ketAnnouncement');
+    const close = document.getElementById('ketAnnouncementClose');
+    if (!bar || !close) return;
+    close.addEventListener('click', function () {
+      try {
+        sessionStorage.setItem('ket-ann-dismissed', bar.getAttribute('data-key') || '');
+      } catch (e) {
+        /* storage blocked: hide for this page view only */
+      }
+      bar.remove();
+      document.body.classList.remove('has-announcement');
+      const logo = document.querySelector('.nav-logo');
+      if (logo) logo.focus();
+    });
+  })();
+
   // --- STICKY NAV SCROLL SHADOW ---
   const homeNav = document.getElementById('homeNav');
   window.addEventListener('scroll', function () {
@@ -130,68 +148,103 @@
     });
   }
 
-  // --- HERO BACKGROUND SLIDESHOW CAROUSEL ---
-  (function initHeroCarousel() {
-    const carousel = document.getElementById('heroCarousel');
-    if (!carousel) return;
-    const slides = carousel.querySelectorAll('.hero-slide');
-    if (slides.length <= 1) return;
+  // --- HERO SLIDESHOW (CMS: Home page → Hero, mode "Slideshow") ---
+  // Only the first slide is in the HTML with a real src; the rest load just before they show.
+  (function initHeroSlideshow() {
+    const root = document.getElementById('heroSlides');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll('.ket-hero-slide'));
+    if (slides.length < 2) return;
+    const dots = Array.from(document.querySelectorAll('.ket-hero-dot'));
+    const pauseBtn = document.getElementById('heroPause');
+    const controls = pauseBtn ? pauseBtn.parentElement : null;
+    const hero = root.closest('.home-hero');
+    const interval = Math.max(2000, parseInt(root.dataset.interval, 10) || 5000);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let timer = null;
+    let hovered = false;
+    let focused = false;
+    let userPaused = false;
 
-    let currentIndex = 0;
-    let slideTimer = null;
-    const slideInterval = 5000;
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function load(i) {
+      const img = slides[i] && slides[i].querySelector('img[data-src]');
+      if (!img) return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+      img.removeAttribute('data-srcset');
+    }
 
-    // Preload lazy slide images after initial window load so transitions are seamless
-    window.addEventListener('load', () => {
-      slides.forEach((slide) => {
-        const img = slide.querySelector('img');
-        if (img && img.loading === 'lazy') {
-          img.loading = 'eager';
-        }
+    function show(i) {
+      slides[current].classList.remove('is-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      slides[i].classList.add('is-active');
+      slides[i].removeAttribute('aria-hidden');
+      dots.forEach(function (d, n) {
+        d.classList.toggle('is-active', n === i);
+        if (n === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+      current = i;
+      load((i + 1) % slides.length); // fetch the next one ahead of time
+    }
+
+    // Switch once the slide's image has loaded, so the crossfade never fades to an empty frame.
+    function go(i) {
+      i = (i + slides.length) % slides.length;
+      if (i === current) return;
+      load(i);
+      const img = slides[i].querySelector('img');
+      if (img && !img.complete) {
+        const done = function () { show(i); };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      } else show(i);
+    }
+
+    function running() {
+      return !motion.matches && !userPaused && !hovered && !focused && !document.hidden;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = null;
+      if (running()) timer = setTimeout(function () { go(current + 1); schedule(); }, interval);
+    }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        go(parseInt(dot.dataset.index, 10) || 0);
+        schedule();
       });
     });
-
-    function showNextSlide() {
-      slides[currentIndex].classList.remove('active');
-      currentIndex = (currentIndex + 1) % slides.length;
-      slides[currentIndex].classList.add('active');
-    }
-
-    function startSlideshow() {
-      if (motionQuery.matches) return;
-      stopSlideshow();
-      slideTimer = setInterval(showNextSlide, slideInterval);
-    }
-
-    function stopSlideshow() {
-      if (slideTimer) {
-        clearInterval(slideTimer);
-        slideTimer = null;
-      }
-    }
-
-    // Pause slideshow when tab/page is hidden
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopSlideshow();
-      } else {
-        startSlideshow();
-      }
-    });
-
-    // Respect user's reduced-motion preference changes
-    if (motionQuery.addEventListener) {
-      motionQuery.addEventListener('change', () => {
-        if (motionQuery.matches) {
-          stopSlideshow();
-        } else {
-          startSlideshow();
-        }
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', function () {
+        userPaused = !userPaused;
+        pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        pauseBtn.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+        schedule();
       });
     }
+    if (hero) {
+      hero.addEventListener('mouseenter', function () { hovered = true; schedule(); });
+      hero.addEventListener('mouseleave', function () { hovered = false; schedule(); });
+    }
+    if (controls) {
+      controls.addEventListener('focusin', function () { focused = true; schedule(); });
+      controls.addEventListener('focusout', function () { focused = false; schedule(); });
+    }
+    document.addEventListener('visibilitychange', schedule);
+    if (motion.addEventListener) motion.addEventListener('change', schedule);
 
-    startSlideshow();
+    function start() {
+      if (motion.matches) return; // reduced motion: first image only
+      load(1);
+      schedule();
+    }
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
   })();
 
   // --- ANIMATED STATISTICS STRIP (Count-up on viewport enter) ---
