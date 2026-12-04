@@ -207,7 +207,7 @@ export function HeroEditor({ initial }: { initial: HeroSection }) {
           required
           error={errors.image}
           onBusy={onBusy}
-          help="JPEG, PNG or WebP, up to 5 MB, saved as WebP. Landscape, ideally 1920 px wide or more: the hero is never shown larger than the image."
+          help="JPEG, PNG or WebP, up to 5 MB, saved as WebP. Landscape, ideally 1920 px wide or more: the hero fills the full screen width."
         />
         <ImagePicker
           label="Phone image (optional)"
@@ -234,7 +234,7 @@ export function HeroEditor({ initial }: { initial: HeroSection }) {
               aria-valuetext={`${hero.image_mobile_focus}% from the left`}
             />
             <span className="adm-help" id={`${baseId}-focus-help`}>
-              Without a phone image, phones show a 4:5 portrait crop of the hero image. Slide towards the main subject (now {hero.image_mobile_focus}% from the
+              Without a phone image, phones show a portrait crop of the hero image. Slide towards the main subject (now {hero.image_mobile_focus}% from the
               left); check it with “Phone” in the preview.
             </span>
             <FieldError id={`${baseId}-focus-err`} text={errors.image_mobile_focus} />

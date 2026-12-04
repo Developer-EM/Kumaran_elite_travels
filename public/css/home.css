@@ -417,33 +417,40 @@ body.home-page section {
 }
 
 /* ===========================
-   3. HERO — one image, never larger than the image itself
-   The frame takes the image's own aspect ratio and is at most its natural width (both set by
-   src/views/hero.ts as --hero-w / --hero-h / --hero-ar), so the hero is the image's exact size
-   or smaller: never enlarged or stretched. Wider screens show the page background on both
-   sides. The bottom edge curves into the black statistics strip.
+   3. HERO — one full-bleed image that fits the first screen
+   The height follows the viewport, not the image: the screen below the sticky header and the
+   announcement bar (when shown), within 420–780 px. The image covers it (never stretched).
+   The bottom edge is a straight line; the statistics card (section 3b) straddles it, so the
+   search bar sits half a card height + 24 px above that edge.
    =========================== */
 :root {
-  --ket-curve-h: clamp(32px, 6vw, 96px);
+  --ket-nav-h: 70px; /* .home-nav height; smaller below 992 / 769 px (end of this section) */
+  --ket-ann-h: 0px;
+  --ket-stats-half: 64px; /* half of .ket-stats-list's height (section 3b) */
+}
+
+/* Announcement bar shown: it is 40px tall (site-extras.css). Dismissing it removes the class. */
+body.has-announcement {
+  --ket-ann-h: 40px;
 }
 
 .home-hero {
   position: relative;
   width: 100%;
+  height: calc(100vh - var(--ket-nav-h) - var(--ket-ann-h));
+  height: calc(100svh - var(--ket-nav-h) - var(--ket-ann-h)); /* svh: mobile browser bars */
+  min-height: 420px;
+  max-height: 780px;
   padding: 0; /* style.css pads every <section> */
   overflow: hidden;
-  background: var(--bg-white);
+  background: #111111; /* shown only while the image loads */
   isolation: isolate;
 }
 
 .ket-hero-frame {
-  position: relative;
-  width: 100%;
-  max-width: var(--hero-w, none);
-  aspect-ratio: var(--hero-ar, 16 / 9);
-  margin: 0 auto;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  background: #111111;
 }
 
 .ket-hero-frame picture {
@@ -460,16 +467,17 @@ body.home-page section {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: center;
+  /* The photo's subject (car on the road) is in its lower half: keep it above the stats card. */
+  object-position: center 65%;
 }
 
-/* Search bar: centred near the bottom of the image, always above the curved edge (which is
-   --ket-curve-h tall), with clear space below it. Absolutely positioned, so it never changes
-   the hero's size or pushes other content. */
+/* Search bar: centred near the bottom of the image, 24px clear of the statistics card that
+   overlaps the hero's bottom edge. Absolutely positioned, so it never changes the hero's size
+   or pushes other content. */
 .ket-hero-search {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--ket-curve-h) + 28px);
+  bottom: calc(var(--ket-stats-half) + 24px);
   z-index: 3;
   transform: translateX(-50%);
   display: flex;
@@ -554,7 +562,6 @@ body.home-page section {
 
 @media (max-width: 767px) {
   .ket-hero-search {
-    bottom: calc(var(--ket-curve-h) + 16px);
     gap: 6px;
     width: 90%;
     padding: 4px 4px 4px 12px;
@@ -597,35 +604,35 @@ body.home-page section {
   }
 }
 
-/* Phones: the phone image at its own ratio, or the same image cropped to 4:5 around the
-   admin-chosen focus point. Capped at the image's natural size, so it is never enlarged. */
+@media (max-width: 991px) {
+  :root {
+    --ket-nav-h: 64px;
+  }
+}
+
+/* Tablets: about 70% of the screen height. */
+@media (max-width: 1024px) {
+  .home-hero {
+    height: 70vh;
+    height: 70svh;
+  }
+}
+
+/* Phones: about 65% of the screen height; the phone image, or the same image cropped around
+   the admin-chosen focus point. The 2 × 2 statistics card is taller (section 3b). */
 @media (max-width: 767px) {
-  .ket-hero-frame {
-    aspect-ratio: var(--hero-m-ar, var(--hero-ar, 4 / 5));
-    max-width: var(--hero-m-w, var(--hero-w, none));
-    max-height: var(--hero-m-h, var(--hero-h, none));
+  :root {
+    --ket-nav-h: 62px;
+  }
+
+  .home-hero {
+    height: 65vh;
+    height: 65svh;
   }
 
   .ket-hero-img {
     object-position: var(--hero-m-pos, center);
   }
-}
-
-/* Curved bottom edge: same colour as the statistics strip below, so the two read as one. */
-.ket-hero-curve {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: var(--ket-curve-h);
-  pointer-events: none;
-}
-
-/* The strip's grey top border would draw a seam across the curve; same width, so no layout change. */
-.home-hero + .stats-strip {
-  border-top-color: #000000 !important;
 }
 
 /* ===========================

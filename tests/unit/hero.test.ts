@@ -44,42 +44,41 @@ test('parseHeroInput accepts one image (+ optional phone image) and rejects bad 
 });
 
 // ---------------------------------------------------------------------------------------------
-test('hero markup: one image — no slideshow, video, dots, pause button, text or contact links', () => {
+test('hero markup: one image — no slideshow, video, dots, pause button, text, contact links or curve', () => {
   const out = renderHero(sized).value;
   const section = out.slice(out.indexOf('<section'));
   assert.equal((section.match(/<img\b/g) ?? []).length, 1);
   assert.ok(!/<video|ket-hero-slide|ket-hero-dot|heroPause|data-src=/.test(section));
   assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[1-6]\b|<p\b/i.test(section), 'no contact element or text on the image');
-  assert.ok(out.includes('<path d="M0 0C480 133.3 960 133.3 1440 0V100H0Z" fill="#000000"></path>'), 'curve unchanged');
+  assert.ok(!/ket-hero-curve|<path d="M0 0C480/.test(out), 'straight bottom edge: no curve');
   assert.ok(/<h1 class="ket-sr-only">/.test(out), 'page keeps a (visually hidden) h1');
 });
 
-test('hero markup: sized from the real image, never enlarged; high priority; no layout shift', () => {
+test('hero markup: full-bleed responsive image, high priority, no aspect-ratio sizing', () => {
   const out = renderHero(sized).value;
-  assert.match(style(out), /--hero-w: 1376px; --hero-h: 768px; --hero-ar: 1376 \/ 768/);
+  assert.ok(!/--hero-w|--hero-ar|--hero-h/.test(out), 'height comes from the viewport (CSS), not from the image');
   assert.match(out, /width="1376" height="768" fetchpriority="high" loading="eager"/);
   assert.ok(!/loading="lazy"/.test(out));
   // No candidate claims to be wider than the file: 1920 is requested but labelled 1376w (the optimizer does not enlarge).
-  assert.match(out, /w=1200&amp;q=75 1200w, \/_next\/image\?url=%2Fassets%2Fa\.jpg&amp;w=1920&amp;q=75 1376w"/);
-  assert.ok(!/ 2048w| 1920w/.test(out));
-  assert.match(out, /sizes="\(max-width: 767px\) 224vw, \(min-width: 1376px\) 1376px, 100vw"/);
+  assert.ok(out.includes('w=1200&amp;q=75 1200w, /_next/image?url=%2Fassets%2Fa.jpg&amp;w=1920&amp;q=75 1376w"'));
+  assert.ok(out.includes('sizes="(max-width: 767px) 117vh, 100vw"'));
 });
 
-test('hero markup: phones crop to 4:5 around the focus point, or use the phone image', () => {
+test('hero markup: phones crop around the focus point, or use the phone image', () => {
   const crop = renderHero({ ...sized, image_mobile_focus: 85 }).value;
-  assert.match(style(crop), /--hero-m-ar: 4 \/ 5; --hero-m-pos: 85% 50%/);
+  assert.equal(style(crop), '--hero-m-pos: 85% 50%');
   assert.ok(!/<source/.test(crop));
 
   const phone = renderHero({ ...sized, image_mobile: '/assets/m.jpg', image_mobile_size: { width: 1080, height: 1350 }, image_alt: 'Tea hills' }).value;
-  assert.match(style(phone), /--hero-m-w: 1080px; --hero-m-h: 1350px; --hero-m-ar: 1080 \/ 1350/);
-  assert.match(phone, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg[^"]*1080w" sizes="\(min-width: 1080px\) 1080px, 100vw" width="1080" height="1350">/);
+  assert.ok(!/style=/.test(phone.slice(phone.indexOf('<section'), phone.indexOf('>', phone.indexOf('<section')))), 'no focus point with a phone image');
+  assert.match(phone, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg[^"]*1080w" sizes="100vw" width="1080" height="1350">/);
   assert.match(phone, /alt="Tea hills"/);
-  assert.match(phone, /sizes="\(min-width: 1376px\) 1376px, 100vw"/, 'desktop image no longer serves phones');
+  assert.match(phone, /sizes="100vw"/);
 });
 
 test('hero search: accessible GET form to /packages inside the image frame', () => {
   const out = renderHero(sized).value;
-  const frame = out.slice(out.indexOf('<div class="ket-hero-frame">'), out.indexOf('<svg class="ket-hero-curve"'));
+  const frame = out.slice(out.indexOf('<div class="ket-hero-frame">'), out.indexOf('</section>'));
   assert.ok(frame.includes('<form class="ket-hero-search" id="heroSearch" role="search" action="/packages" method="get">'));
   assert.match(frame, /<label class="ket-sr-only" for="heroSearchInput">[^<]+<\/label>/);
   assert.ok(frame.includes('id="heroSearchInput" type="search" name="search" placeholder="Search destinations, packages..."'));
@@ -99,7 +98,7 @@ test('hero markup: unknown size still renders; external images are not proxied',
   const out = renderHero({ ...base, image: 'https://other.test/a.jpg', image_alt: '' }).value;
   assert.match(out, /src="https:\/\/other\.test\/a\.jpg"/);
   assert.match(out, /alt=""/);
-  assert.ok(!/--hero-w/.test(style(out)));
+  assert.equal(style(out), '--hero-m-pos: 85% 50%', 'only the phone focus point');
 });
 
 // ---------------------------------------------------------------------------------------------
