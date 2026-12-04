@@ -636,6 +636,110 @@ body.has-announcement {
 }
 
 /* ===========================
+   3b. STATISTICS CARD — straddles the hero's bottom edge (Home only; the About page keeps
+   .stats-strip). The list has a fixed height so it can be pulled up by exactly half of it
+   (--ket-stats-half); the section after it starts 56px below the card.
+   =========================== */
+.ket-stats {
+  position: relative;
+  z-index: 3;
+  width: 92%;
+  max-width: 1000px;
+  margin: calc(-1 * var(--ket-stats-half)) auto -16px; /* + the next section's 72px padding = 56px */
+  padding: 0; /* style.css pads every <section> */
+}
+
+.ket-stats-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(2 * var(--ket-stats-half));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.ket-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.ket-stat + .ket-stat {
+  border-left: 1px solid #e6e6e6;
+}
+
+/* The box is sized by the (invisible) final value and the counting value starts at its left
+   edge, so counting never moves anything (no layout shift). Grid boxes are as tall as the
+   line-height, so the height does not change when the web font loads. */
+.ket-stat-num {
+  display: grid;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--black);
+  font-variant-numeric: lining-nums tabular-nums; /* Playfair defaults to old-style figures */
+  white-space: nowrap;
+}
+
+.ket-stat-final,
+.ket-stat-count {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+
+.ket-stat-final {
+  visibility: hidden;
+}
+
+.ket-stat-label {
+  display: block;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gray);
+}
+
+/* Below 900px: 2 × 2, with thin lines between rows and columns. */
+@media (max-width: 899px) {
+  :root {
+    --ket-stats-half: 88px;
+  }
+
+  .ket-stats-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--ket-stats-half);
+  }
+
+  .ket-stat + .ket-stat {
+    border-left: 0;
+  }
+
+  .ket-stat:nth-child(even) {
+    border-left: 1px solid #e6e6e6;
+  }
+
+  .ket-stat:nth-child(n + 3) {
+    border-top: 1px solid #e6e6e6;
+  }
+
+  .ket-stat-num {
+    font-size: 28px;
+  }
+}
+
+/* ===========================
    4. SECTION SHARED STYLES
    =========================== */
 .home-section {

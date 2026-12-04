@@ -76,6 +76,23 @@ test('hero markup: phones crop around the focus point, or use the phone image', 
   assert.match(phone, /sizes="100vw"/);
 });
 
+test('home stats: one card, semantic list, final values as text for screen readers and no-JS', async () => {
+  const { renderHome } = await import('../../src/views/pages/home');
+  const { seedContent } = await import('../../src/content/seed-data');
+  const out = renderHome(seedContent);
+  const card = out.slice(out.indexOf('<section class="ket-stats"'), out.indexOf('</section>', out.indexOf('<section class="ket-stats"')));
+  const flat = card.replace(/\s+/g, ' ');
+  assert.ok(flat.startsWith('<section class="ket-stats" id="statsStrip" aria-label="Our achievements"> <ul class="ket-stats-list">'));
+  assert.equal((card.match(/<li class="ket-stat">/g) ?? []).length, 4);
+  assert.ok(
+    flat.includes(
+      '<span class="ket-stat-num" aria-hidden="true"><span class="ket-stat-final">10,000+</span><span class="ket-stat-count" data-target="10000" data-suffix="+">10,000+</span></span> <span class="ket-sr-only">10,000+</span> <span class="ket-stat-label">Trips Completed</span>',
+    ),
+  );
+  assert.ok(flat.includes('>98%</span></span> <span class="ket-sr-only">98%</span> <span class="ket-stat-label">Customer Satisfaction</span>'));
+  assert.ok(!/stats-strip/.test(out), 'no black stats band on the home page');
+});
+
 test('hero search: accessible GET form to /packages inside the image frame', () => {
   const out = renderHero(sized).value;
   const frame = out.slice(out.indexOf('<div class="ket-hero-frame">'), out.indexOf('</section>'));

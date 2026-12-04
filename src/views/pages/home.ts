@@ -12,20 +12,22 @@ export function renderHome(c: SiteContent): string {
   const carousel = c.gallery.filter((g) => g.show_in_home_carousel).sort(byOrder('sort_order'));
   const reviews = [...c.testimonials].sort(byOrder('sort_order'));
   const pad2 = (n: number) => (n < 10 ? `0${n}` : String(n));
+  // Final value as text (e.g. "10,000+"): what screen readers and no-JS visitors get.
+  const statValue = (st: { value: number; suffix: string }) => `${st.value.toLocaleString('en-US')}${st.suffix}`;
 
   const main = html`
 ${renderHero(c.hero)}
-    <!-- ANIMATED STATISTICS STRIP -->
-    <section class="stats-strip" id="statsStrip" aria-label="Our achievements">
-      <div class="stats-strip-inner">
+    <!-- STATISTICS: one card straddling the hero's bottom edge (count-up: home.js) -->
+    <section class="ket-stats" id="statsStrip" aria-label="Our achievements">
+      <ul class="ket-stats-list">
 ${c.stats.map(
-  (s, i) => html`${i > 0 ? html`        <div class="stats-strip-divider"></div>
-` : ''}        <div class="stats-strip-item">
-          <div class="ss-number" data-target="${s.value}" data-suffix="${s.suffix}">0</div>
-          <div class="ss-label">${s.label}</div>
-        </div>`,
+  (s) => html`        <li class="ket-stat">
+          <span class="ket-stat-num" aria-hidden="true"><span class="ket-stat-final">${statValue(s)}</span><span class="ket-stat-count" data-target="${s.value}" data-suffix="${s.suffix}">${statValue(s)}</span></span>
+          <span class="ket-sr-only">${statValue(s)}</span>
+          <span class="ket-stat-label">${s.label}</span>
+        </li>`,
 )}
-      </div>
+      </ul>
     </section><!-- ABOUT SECTION -->
     <section class="about-section" id="about">
       <div class="about-inner">
