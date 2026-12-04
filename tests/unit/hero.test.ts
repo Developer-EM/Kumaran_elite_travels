@@ -77,6 +77,24 @@ test('hero markup: phones crop to 4:5 around the focus point, or use the phone i
   assert.match(phone, /sizes="\(min-width: 1376px\) 1376px, 100vw"/, 'desktop image no longer serves phones');
 });
 
+test('hero search: accessible GET form to /packages inside the image frame', () => {
+  const out = renderHero(sized).value;
+  const frame = out.slice(out.indexOf('<div class="ket-hero-frame">'), out.indexOf('<svg class="ket-hero-curve"'));
+  assert.ok(frame.includes('<form class="ket-hero-search" id="heroSearch" role="search" action="/packages" method="get">'));
+  assert.match(frame, /<label class="ket-sr-only" for="heroSearchInput">[^<]+<\/label>/);
+  assert.ok(frame.includes('id="heroSearchInput" type="search" name="search" placeholder="Search destinations, packages..."'));
+  assert.ok(frame.includes('<button class="ket-hero-search-btn" type="submit">Search</button>'));
+  assert.match(frame, /<svg class="ket-hero-search-icon"[^>]*aria-hidden="true"/);
+});
+
+test('packages page: cards carry search text (name, destination, tags); status hidden by default', async () => {
+  const { renderPackages } = await import('../../src/views/pages/packages');
+  const { seedContent } = await import('../../src/content/seed-data');
+  const out = renderPackages(seedContent);
+  assert.ok(out.includes('<p class="ket-search-status" id="packageSearchStatus" role="status" hidden></p>'));
+  assert.match(out, /<article class="package-editorial-card" data-category="hills" data-search="ooty getaway ooty[^"]*hill station[^"]*"/);
+});
+
 test('hero markup: unknown size still renders; external images are not proxied', () => {
   const out = renderHero({ ...base, image: 'https://other.test/a.jpg', image_alt: '' }).value;
   assert.match(out, /src="https:\/\/other\.test\/a\.jpg"/);

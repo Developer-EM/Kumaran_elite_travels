@@ -463,6 +463,140 @@ body.home-page section {
   object-position: center;
 }
 
+/* Search bar: centred near the bottom of the image, always above the curved edge (which is
+   --ket-curve-h tall), with clear space below it. Absolutely positioned, so it never changes
+   the hero's size or pushes other content. */
+.ket-hero-search {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--ket-curve-h) + 28px);
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 60%;
+  max-width: 720px;
+  margin: 0;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--black);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: var(--sans);
+}
+
+.ket-hero-search:focus-within {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 5px var(--black);
+}
+
+.ket-hero-search-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--gray);
+}
+
+.ket-hero-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--black);
+  font-family: var(--sans);
+  font-size: 16px; /* 16px or more: iOS does not zoom in on focus */
+  font-weight: 500;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ket-hero-search-input::placeholder {
+  color: var(--gray-light);
+  opacity: 1;
+}
+
+/* No native search decorations: they take room from the placeholder on small phones. */
+.ket-hero-search-input::-webkit-search-decoration,
+.ket-hero-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ket-hero-search-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--black);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ket-hero-search-btn:hover {
+  background: #000000;
+}
+
+.ket-hero-search-btn:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .ket-hero-search {
+    bottom: calc(var(--ket-curve-h) + 16px);
+    gap: 6px;
+    width: 90%;
+    padding: 4px 4px 4px 12px;
+  }
+
+  .ket-hero-search-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ket-hero-search-btn {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+
+  /* Only the placeholder shrinks, so it fits; typed text stays 16px (no iOS zoom). */
+  .ket-hero-search-input::placeholder {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ket-hero-search-input::placeholder {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ket-hero-search {
+    gap: 4px;
+    padding-left: 10px;
+  }
+
+  .ket-hero-search-btn {
+    padding: 0 13px;
+  }
+
+  .ket-hero-search-input::placeholder {
+    font-size: 13px;
+  }
+}
+
 /* Phones: the phone image at its own ratio, or the same image cropped to 4:5 around the
    admin-chosen focus point. Capped at the image's natural size, so it is never enlarged. */
 @media (max-width: 767px) {

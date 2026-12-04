@@ -12,6 +12,11 @@ export function packageChips(p: Package) {
   });
 }
 
+/** Text the home-page search matches against (/packages?search=…): name, destination, tags. */
+function searchText(p: Package): string {
+  return [p.title, p.slug.replace(/-/g, ' '), p.summary, p.category, p.category_label, ...p.meta.map((m) => m.text)].join(' ').toLowerCase();
+}
+
 export function renderPackages(c: SiteContent): string {
   const list = c.packages.filter((p) => p.is_published).sort(byOrder('sort_order'));
   const wa = c.contact.whatsapp_number;
@@ -51,9 +56,10 @@ ${filterBar('HANDPICKED PACKAGES', 'Explore Our Curated Journeys', '.package-edi
   ['temple', 'Temple & Heritage'],
   ['coastal', 'Coastal & City'],
 ])}
+        <p class="ket-search-status" id="packageSearchStatus" role="status" hidden></p>
         <div class="packages-editorial-grid">
 ${list.map(
-  (p) => html`          <article class="package-editorial-card" data-category="${p.category}">
+  (p) => html`          <article class="package-editorial-card" data-category="${p.category}" data-search="${searchText(p)}">
             <div class="package-card-media">
               <img src="${safeUrl(p.image)}" alt="${p.image_alt}" loading="lazy">
               <span class="package-category-badge">${p.category_label}</span>

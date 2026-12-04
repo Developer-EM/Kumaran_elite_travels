@@ -250,6 +250,52 @@
     });
   });
 
+  // --- PACKAGES SEARCH (from the home-page hero: /packages?search=<term>) ---
+  // Every word of the term must appear in the card's name, destination or tags (case-insensitive).
+  // Works together with the category pills above the grid.
+  (function initPackageSearch() {
+    const status = document.getElementById('packageSearchStatus');
+    const cards = Array.from(document.querySelectorAll('.package-editorial-card'));
+    if (!status || !cards.length) return;
+    let term = '';
+    try {
+      term = (new URLSearchParams(window.location.search).get('search') || '').trim().slice(0, 100);
+    } catch (e) {
+      term = '';
+    }
+    if (!term) return;
+    const words = term.toLowerCase().split(/s+/);
+    cards.forEach(function (card) {
+      const text = card.getAttribute('data-search') || card.textContent.toLowerCase();
+      const match = words.every(function (w) { return text.indexOf(w) !== -1; });
+      card.classList.toggle('is-search-hidden', !match);
+    });
+
+    function update() {
+      const shown = cards.filter(function (c) {
+        return !c.classList.contains('is-hidden') && !c.classList.contains('is-search-hidden');
+      }).length;
+      status.textContent = '';
+      status.append(
+        shown === 0
+          ? 'No packages match “' + term + '”. '
+          : 'Showing ' + shown + (shown === 1 ? ' package' : ' packages') + ' for “' + term + '”. '
+      );
+      const all = document.createElement('a');
+      all.href = '/packages';
+      all.textContent = 'Show all packages';
+      status.append(all);
+      status.classList.toggle('is-empty', shown === 0);
+      status.hidden = false;
+    }
+    update();
+    const pills = document.querySelector('[data-filter-container=".package-editorial-card"]');
+    if (pills) pills.addEventListener('click', update); // runs after the pill's own handler
+
+    const list = document.getElementById('packages-list');
+    if (list) list.scrollIntoView({ block: 'start', behavior: 'instant' }); // jump to the results
+  })();
+
   // --- CONTACT PAGE FORM VALIDATION & SUBMISSION ---
   const contactForm = document.getElementById('contactPageForm');
   if (contactForm) {

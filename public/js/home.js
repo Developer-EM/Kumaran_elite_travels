@@ -148,6 +148,23 @@
     });
   }
 
+  // --- HERO SEARCH: /packages?search=<term> (trimmed, encoded); an empty search does nothing ---
+  (function initHeroSearch() {
+    const form = document.getElementById('heroSearch');
+    const input = document.getElementById('heroSearchInput');
+    if (!form || !input) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const term = input.value.trim();
+      if (!term) {
+        input.value = '';
+        input.focus();
+        return;
+      }
+      window.location.href = '/packages?search=' + encodeURIComponent(term);
+    });
+  })();
+
   // --- ANIMATED STATISTICS STRIP (Count-up on viewport enter) ---
   const statsStrip = document.getElementById('statsStrip');
   let statsAnimated = false;

@@ -828,6 +828,32 @@ body.inner-page {
   display: none !important;
 }
 
+/* Search from the home-page hero (/packages?search=…): hidden unless a search is active. */
+.package-editorial-card.is-search-hidden {
+  display: none !important;
+}
+
+.ket-search-status {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #555555;
+}
+
+.ket-search-status a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ket-search-status.is-empty {
+  padding: 28px 20px;
+  border: 1px dashed rgba(0, 0, 0, 0.15);
+  border-radius: 16px;
+  text-align: center;
+}
+
 .package-card-media {
   position: relative;
   aspect-ratio: 16 / 10;

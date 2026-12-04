@@ -1,6 +1,6 @@
 /**
- * Home hero: one image, never drawn larger than the file itself, with a curved bottom edge that
- * flows into the black statistics strip.
+ * Home hero: one image, never drawn larger than the file itself, with the site search bar near
+ * its bottom and a curved bottom edge that flows into the black statistics strip.
  *
  * Sizing (home.css "3. HERO"): the image frame takes the image's own aspect ratio and is at most
  * as wide as the image's natural width, so the hero is exactly the image's size or smaller —
@@ -61,12 +61,26 @@ function renderPicture(h: HeroSection): SafeHtml {
         </picture>`;
 }
 
+/**
+ * Search bar: a real GET form, so it also works without JavaScript (/packages?search=…).
+ * home.js trims the term, ignores an empty search and encodes the query.
+ */
+function renderSearch(): SafeHtml {
+  return html`<form class="ket-hero-search" id="heroSearch" role="search" action="/packages" method="get">
+          <label class="ket-sr-only" for="heroSearchInput">Search destinations and tour packages</label>
+          <svg class="ket-hero-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+          <input class="ket-hero-search-input" id="heroSearchInput" type="search" name="search" placeholder="Search destinations, packages..." autocomplete="off" enterkeyhint="search" maxlength="100">
+          <button class="ket-hero-search-btn" type="submit">Search</button>
+        </form>`;
+}
+
 export function renderHero(hero: HeroSection): SafeHtml {
   return html`    <!-- HERO: one image (CMS: Home page → Hero) -->
     <h1 class="ket-sr-only">Kumaran Elite Travels — Tours and Travels</h1>
     <section class="home-hero" id="home" style="${sizeVars(hero, hero.image_size ?? null, hero.image_mobile_size ?? null)}">
       <div class="ket-hero-frame">
         ${renderPicture(hero)}
+        ${renderSearch()}
       </div>
       <svg class="ket-hero-curve" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 0C480 133.3 960 133.3 1440 0V100H0Z" fill="${CURVE_FILL}"></path>
