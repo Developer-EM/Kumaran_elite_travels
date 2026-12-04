@@ -264,7 +264,7 @@
       term = '';
     }
     if (!term) return;
-    const words = term.toLowerCase().split(/s+/);
+    const words = term.toLowerCase().split(/\s+/);
     cards.forEach(function (card) {
       const text = card.getAttribute('data-search') || card.textContent.toLowerCase();
       const match = words.every(function (w) { return text.indexOf(w) !== -1; });

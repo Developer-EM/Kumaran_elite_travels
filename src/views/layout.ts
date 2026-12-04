@@ -41,7 +41,7 @@ export const DEFAULT_ENQUIRY_SERVICES = [
 ];
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '6';
+const ASSET_VERSION = '7';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 function travelAgencyJsonLd(c: ContactInfo) {
