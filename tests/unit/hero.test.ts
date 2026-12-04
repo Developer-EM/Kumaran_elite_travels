@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contrastRatio, effectiveHero, isAnnouncementLive, normalizeAnnouncement, normalizeHero, parseHeroInput } from '../../src/lib/hero';
+import { contrastRatio, FALLBACK_HERO_IMAGE, heroImage, isAnnouncementLive, normalizeAnnouncement, normalizeHero, parseHeroInput } from '../../src/lib/hero';
 import { detectVideoType } from '../../src/lib/admin/media';
 import { parseAnnouncement } from '../../src/lib/admin/announcement';
 import { renderHero } from '../../src/views/hero';
@@ -8,100 +8,80 @@ import { renderAnnouncement } from '../../src/views/layout';
 import { announcementBar, heroSection } from '../../src/content/seed-data';
 import type { HeroSection } from '../../src/content/types';
 
-const slides = (n: number) => Array.from({ length: n }, (_, i) => ({ image: `/assets/s${i}.jpg`, alt: '' }));
 const base: HeroSection = { ...heroSection };
+const sized: HeroSection = { ...base, image: '/assets/a.jpg', image_size: { width: 1376, height: 768 } };
+const style = (out: string) => /<section class="home-hero" id="home" style="([^"]*)"/.exec(out)?.[1] ?? '';
 
 // ---------------------------------------------------------------------------------------------
-test('normalizeHero reads rows written before the media migration', () => {
-  const h = normalizeHero({ slides: slides(3), background_video_url: 'https://x.test/v.mp4', eyebrow: 'old' });
-  assert.equal(h.media_type, 'slideshow');
-  assert.equal(h.video_url, 'https://x.test/v.mp4');
-  assert.equal(h.slide_interval, 5);
-  assert.equal(h.slides.length, 3);
+test('normalizeHero: rows from the retired slideshow editor fall back to the first slide', () => {
+  const h = normalizeHero({ media_type: 'slideshow', image: null, image_alt: '', slides: [{ image: '/assets/s0.jpg', alt: 'Tea hills' }, { image: '/assets/s1.jpg', alt: '' }] });
+  assert.equal(h.image, '/assets/s0.jpg');
+  assert.equal(h.image_alt, 'Tea hills');
+  assert.equal(h.image_mobile_focus, 50, 'column missing before the migration → centre');
+  const own = normalizeHero({ image: '/assets/x.jpg', image_alt: '', slides: [{ image: '/assets/s0.jpg', alt: 'Tea hills' }] });
+  assert.equal(own.image_alt, '', "another image does not borrow the slide's description");
 });
 
-test('normalizeHero drops unsafe or malformed URLs', () => {
-  const h = normalizeHero({ media_type: 'image', image: 'javascript:alert(1)', poster: '//evil.test/x.jpg', slides: [{ image: 'data:x', alt: 'a' }] });
+test('normalizeHero drops unsafe or malformed values', () => {
+  const h = normalizeHero({ image: 'javascript:alert(1)', image_mobile: '//evil.test/x.jpg', image_mobile_focus: 140, slides: [{ image: 'data:x', alt: 'a' }] });
   assert.equal(h.image, null);
-  assert.equal(h.poster, null);
-  assert.deepEqual(h.slides, []);
+  assert.equal(h.image_mobile, null);
+  assert.equal(h.image_mobile_focus, 50);
+  assert.equal(heroImage(h), FALLBACK_HERO_IMAGE, 'the hero is never empty');
 });
 
-test('effectiveHero always renders something', () => {
-  assert.equal(effectiveHero({ ...base, media_type: 'slideshow', slides: slides(1) }).media_type, 'image');
-  assert.equal(effectiveHero({ ...base, media_type: 'video', video_url: null }).media_type, 'image');
-  const empty = effectiveHero({ ...base, media_type: 'image', image: null, slides: [], poster: null });
-  assert.equal(empty.image, '/assets/hero_bg_1.jpg');
-  assert.equal(effectiveHero({ ...base, media_type: 'video', video_url: '/v.mp4' }).media_type, 'video');
-});
-
-test('parseHeroInput: valid input for each mode', () => {
-  assert.deepEqual(parseHeroInput({ ...base, media_type: 'image', image: '/assets/a.jpg' }).errors, {});
-  assert.deepEqual(parseHeroInput({ ...base, media_type: 'video', video_url: 'https://cdn.test/v.webm' }).errors, {});
-  assert.deepEqual(parseHeroInput({ ...base, media_type: 'slideshow', slides: slides(8), slide_interval: 30 }).errors, {});
-});
-
-test('parseHeroInput: rejects incomplete or unsafe input', () => {
-  assert.ok(parseHeroInput({ ...base, media_type: 'image', image: null }).errors.image);
-  assert.ok(parseHeroInput({ ...base, media_type: 'video', video_url: null }).errors.video_url);
-  assert.ok(parseHeroInput({ ...base, media_type: 'slideshow', slides: slides(1) }).errors.slides);
-  assert.ok(parseHeroInput({ ...base, media_type: 'slideshow', slides: slides(9) }).errors.slides);
-  assert.ok(parseHeroInput({ ...base, slide_interval: 1 }).errors.slide_interval);
-  assert.ok(parseHeroInput({ ...base, slide_interval: 2.5 }).errors.slide_interval);
-  assert.ok(parseHeroInput({ ...base, media_type: 'gif' }).errors.media_type);
+test('parseHeroInput accepts one image (+ optional phone image) and rejects bad input', () => {
+  assert.deepEqual(parseHeroInput({ image: '/assets/a.jpg', image_alt: '', image_mobile_focus: 85 }).errors, {});
+  assert.deepEqual(parseHeroInput({ image: 'https://cdn.test/a.webp', image_mobile: '/assets/m.jpg', image_alt: 'x', image_mobile_focus: 0 }).errors, {});
+  assert.ok(parseHeroInput({ ...base, image: null }).errors.image);
   assert.ok(parseHeroInput({ ...base, image: 'javascript:alert(1)' }).errors.image);
-  assert.ok(parseHeroInput({ ...base, poster: '//evil.test/p.jpg' }).errors.poster);
+  assert.ok(parseHeroInput({ ...base, image_mobile: '//evil.test/p.jpg' }).errors.image_mobile);
   assert.ok(parseHeroInput({ ...base, image_alt: 'x'.repeat(201) }).errors.image_alt);
-  assert.ok(parseHeroInput({ ...base, slides: [{ image: '"><script>', alt: '' }, ...slides(2)] }).errors['slides.0.image']);
+  assert.ok(parseHeroInput({ ...base, image_mobile_focus: 101 }).errors.image_mobile_focus);
+  assert.ok(parseHeroInput({ ...base, image_mobile_focus: 2.5 }).errors.image_mobile_focus);
+  const { data } = parseHeroInput({ ...sized, slides: [], media_type: 'video' });
+  assert.deepEqual(Object.keys(data).sort(), ['image', 'image_alt', 'image_mobile', 'image_mobile_focus'], 'only stored fields; sizes are never saved');
 });
 
 // ---------------------------------------------------------------------------------------------
-test('hero markup: media only — no text, links or badge; curved edge present', () => {
-  for (const h of [
-    { ...base, media_type: 'image' as const, image: '/assets/a.jpg' },
-    { ...base, media_type: 'video' as const, video_url: '/v.mp4' },
-    { ...base, media_type: 'slideshow' as const, slides: slides(3) },
-  ]) {
-    const out = renderHero(h).value;
-    const section = out.slice(out.indexOf('<section'));
-    assert.ok(!/<a\b|<h[1-6]\b|<p\b|emblem|Ministry/i.test(section), `no text or links in ${h.media_type} hero`);
-    assert.ok(out.includes('class="ket-hero-curve"'), 'curve');
-    assert.ok(/<h1 class="ket-sr-only">/.test(out), 'page keeps a (visually hidden) h1 outside the hero');
-  }
+test('hero markup: one image — no slideshow, video, dots, pause button, text or contact links', () => {
+  const out = renderHero(sized).value;
+  const section = out.slice(out.indexOf('<section'));
+  assert.equal((section.match(/<img\b/g) ?? []).length, 1);
+  assert.ok(!/<video|ket-hero-slide|ket-hero-dot|heroPause|data-src=/.test(section));
+  assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[1-6]\b|<p\b/i.test(section), 'no contact element or text on the image');
+  assert.ok(out.includes('<path d="M0 0C480 133.3 960 133.3 1440 0V100H0Z" fill="#000000"></path>'), 'curve unchanged');
+  assert.ok(/<h1 class="ket-sr-only">/.test(out), 'page keeps a (visually hidden) h1');
 });
 
-test('hero markup: image mode is responsive, high priority, mobile source, admin alt', () => {
-  const out = renderHero({ ...base, media_type: 'image', image: '/assets/a.jpg', image_mobile: '/assets/m.jpg', image_alt: 'Tea hills' }).value;
-  assert.match(out, /fetchpriority="high" loading="eager"/);
-  assert.match(out, /srcset="\/_next\/image\?url=%2Fassets%2Fa\.jpg&amp;w=640&amp;q=75 640w/);
-  assert.match(out, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg/);
-  assert.match(out, /alt="Tea hills"/);
+test('hero markup: sized from the real image, never enlarged; high priority; no layout shift', () => {
+  const out = renderHero(sized).value;
+  assert.match(style(out), /--hero-w: 1376px; --hero-h: 768px; --hero-ar: 1376 \/ 768/);
+  assert.match(out, /width="1376" height="768" fetchpriority="high" loading="eager"/);
   assert.ok(!/loading="lazy"/.test(out));
+  // No candidate claims to be wider than the file: 1920 is requested but labelled 1376w (the optimizer does not enlarge).
+  assert.match(out, /w=1200&amp;q=75 1200w, \/_next\/image\?url=%2Fassets%2Fa\.jpg&amp;w=1920&amp;q=75 1376w"/);
+  assert.ok(!/ 2048w| 1920w/.test(out));
+  assert.match(out, /sizes="\(max-width: 767px\) 224vw, \(min-width: 1376px\) 1376px, 100vw"/);
 });
 
-test('hero markup: decorative image gets empty alt; external images are not proxied', () => {
-  const out = renderHero({ ...base, media_type: 'image', image: 'https://other.test/a.jpg', image_alt: '' }).value;
+test('hero markup: phones crop to 4:5 around the focus point, or use the phone image', () => {
+  const crop = renderHero({ ...sized, image_mobile_focus: 85 }).value;
+  assert.match(style(crop), /--hero-m-ar: 4 \/ 5; --hero-m-pos: 85% 50%/);
+  assert.ok(!/<source/.test(crop));
+
+  const phone = renderHero({ ...sized, image_mobile: '/assets/m.jpg', image_mobile_size: { width: 1080, height: 1350 }, image_alt: 'Tea hills' }).value;
+  assert.match(style(phone), /--hero-m-w: 1080px; --hero-m-h: 1350px; --hero-m-ar: 1080 \/ 1350/);
+  assert.match(phone, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg[^"]*1080w" sizes="\(min-width: 1080px\) 1080px, 100vw" width="1080" height="1350">/);
+  assert.match(phone, /alt="Tea hills"/);
+  assert.match(phone, /sizes="\(min-width: 1376px\) 1376px, 100vw"/, 'desktop image no longer serves phones');
+});
+
+test('hero markup: unknown size still renders; external images are not proxied', () => {
+  const out = renderHero({ ...base, image: 'https://other.test/a.jpg', image_alt: '' }).value;
   assert.match(out, /src="https:\/\/other\.test\/a\.jpg"/);
   assert.match(out, /alt=""/);
-});
-
-test('hero markup: slideshow fetches only the first slide; dots are buttons', () => {
-  const out = renderHero({ ...base, media_type: 'slideshow', slides: slides(4), slide_interval: 7 }).value;
-  assert.equal((out.match(/<img[^>]* src=/g) ?? []).length, 1, 'one real src');
-  assert.equal((out.match(/data-src=/g) ?? []).length, 3, 'three deferred');
-  assert.match(out, /data-interval="7000"/);
-  assert.equal((out.match(/<button type="button" class="ket-hero-dot/g) ?? []).length, 4);
-  assert.match(out, /aria-label="Show slide 2 of 4"/);
-  assert.match(out, /id="heroPause"/);
-});
-
-test('hero markup: video autoplays muted inline with poster and reduced-motion guard', () => {
-  const out = renderHero({ ...base, media_type: 'video', video_url: '/v.webm', poster: '/assets/p.jpg' }).value;
-  assert.match(out, /<video class="ket-hero-video" autoplay muted loop playsinline preload="metadata"/);
-  assert.match(out, /poster="\/_next\/image\?url=%2Fassets%2Fp\.jpg/);
-  assert.match(out, /type="video\/webm"/);
-  assert.match(out, /aria-hidden="true"/);
-  assert.match(out, /prefers-reduced-motion: reduce/);
+  assert.ok(!/--hero-w/.test(style(out)));
 });
 
 // ---------------------------------------------------------------------------------------------

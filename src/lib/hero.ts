@@ -2,119 +2,79 @@
  * Home hero + announcement bar rules, shared by the public renderer, the admin API (server-side
  * validation) and the admin editor (same limits in the browser). Pure functions: no I/O.
  */
-import type { AnnouncementBar, HeroMediaType, HeroSection, HeroSlide } from '@/content/types';
+import type { AnnouncementBar, HeroSection } from '@/content/types';
 
-export const HERO_MEDIA_TYPES: HeroMediaType[] = ['image', 'video', 'slideshow'];
-export const MIN_SLIDES = 2;
-export const MAX_SLIDES = 8;
-export const MIN_INTERVAL = 2;
-export const MAX_INTERVAL = 30;
-export const DEFAULT_INTERVAL = 5;
 export const MAX_ALT = 200;
+/** Phones without a phone image: default horizontal focus of the 4:5 crop (per cent from the left). */
+export const DEFAULT_MOBILE_FOCUS = 50;
 /** Shown so the site is never empty (also the migration's seed image). */
 export const FALLBACK_HERO_IMAGE = '/assets/hero_bg_1.jpg';
 
 const MEDIA_URL = /^(https:\/\/|\/(?!\/))[^\s"'<>]*$/;
-const VIDEO_URL = /^(https:\/\/|\/(?!\/))[^\s"'<>]*$/;
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
-const urlOrNull = (v: unknown, re = MEDIA_URL): string | null => {
+const urlOrNull = (v: unknown): string | null => {
   const s = str(v);
-  return s && re.test(s) ? s : null;
+  return s && MEDIA_URL.test(s) ? s : null;
+};
+const focusOrDefault = (v: unknown): number => {
+  const n = Number(v);
+  return v !== null && v !== '' && Number.isInteger(n) && n >= 0 && n <= 100 ? n : DEFAULT_MOBILE_FOCUS;
 };
 
-function cleanSlides(v: unknown): HeroSlide[] {
-  if (!Array.isArray(v)) return [];
-  return v
-    .map((s) => ({ image: urlOrNull((s as HeroSlide)?.image) ?? '', alt: str((s as HeroSlide)?.alt).slice(0, MAX_ALT) }))
-    .filter((s) => s.image)
-    .slice(0, MAX_SLIDES);
-}
-
 /**
- * Database row → HeroSection. Tolerates rows written before the media migration (no media_type,
- * `background_video_url`), and falls back to something that renders if a mode is incomplete.
+ * Database row → HeroSection. Rows written by the retired slideshow/video editor keep working:
+ * without an image, the first slide is used (with its description).
  */
 export function normalizeHero(row: Record<string, unknown> | null | undefined): HeroSection {
   const r = row ?? {};
-  const slides = cleanSlides(r.slides);
-  const interval = Number(r.slide_interval);
-  const hero: HeroSection = {
-    media_type: HERO_MEDIA_TYPES.includes(r.media_type as HeroMediaType) ? (r.media_type as HeroMediaType) : 'slideshow',
-    image: urlOrNull(r.image),
+  const firstSlide = Array.isArray(r.slides) ? (r.slides[0] as Record<string, unknown> | undefined) : undefined;
+  const image = urlOrNull(r.image) ?? urlOrNull(firstSlide?.image);
+  let alt = str(r.image_alt);
+  if (!alt && image && image === urlOrNull(firstSlide?.image)) alt = str(firstSlide?.alt);
+  return {
+    image,
     image_mobile: urlOrNull(r.image_mobile),
-    image_alt: str(r.image_alt).slice(0, MAX_ALT),
-    video_url: urlOrNull(r.video_url ?? r.background_video_url, VIDEO_URL),
-    poster: urlOrNull(r.poster),
-    slides,
-    slide_interval: Number.isInteger(interval) && interval >= MIN_INTERVAL && interval <= MAX_INTERVAL ? interval : DEFAULT_INTERVAL,
+    image_alt: alt.slice(0, MAX_ALT),
+    image_mobile_focus: focusOrDefault(r.image_mobile_focus),
   };
-  return hero;
 }
 
-/** What the page actually renders: an incomplete mode degrades to an image that exists. */
-export function effectiveHero(h: HeroSection): HeroSection {
-  if (h.media_type === 'video' && h.video_url) return h;
-  if (h.media_type === 'slideshow' && h.slides.length >= MIN_SLIDES) return h;
-  const image = (h.media_type === 'image' && h.image) || h.image || h.slides[0]?.image || h.poster || FALLBACK_HERO_IMAGE;
-  const alt = h.media_type === 'image' ? h.image_alt : h.image === image ? h.image_alt : (h.slides.find((s) => s.image === image)?.alt ?? '');
-  return { ...h, media_type: 'image', image, image_alt: alt };
+/** The image the page shows: the hero is never empty. */
+export function heroImage(h: HeroSection): string {
+  return h.image || FALLBACK_HERO_IMAGE;
 }
 
 export type HeroErrors = Record<string, string>;
 
-/** Validates the admin editor's JSON on the server. Keeps every mode's data, checks the chosen one. */
+/** Validates the admin editor's JSON on the server (and in the browser before saving). */
 export function parseHeroInput(input: unknown): { data: HeroSection; errors: HeroErrors } {
   const i = (input ?? {}) as Record<string, unknown>;
   const errors: HeroErrors = {};
-  const mediaType = i.media_type as HeroMediaType;
-  if (!HERO_MEDIA_TYPES.includes(mediaType)) errors.media_type = 'Choose Image, Video or Slideshow.';
 
-  const url = (name: string, re = MEDIA_URL): string | null => {
+  const url = (name: string): string | null => {
     const s = str(i[name]);
     if (!s) return null;
-    if (s.length > 2000 || !re.test(s)) {
+    if (s.length > 2000 || !MEDIA_URL.test(s)) {
       errors[name] = 'Use an uploaded file, a path starting with /, or an https:// link.';
       return null;
     }
     return s;
   };
-  const alt = (name: string): string => {
-    const s = str(i[name]);
-    if (s.length > MAX_ALT) errors[name] = `At most ${MAX_ALT} characters.`;
-    return s.slice(0, MAX_ALT);
-  };
+  const alt = str(i.image_alt);
+  if (alt.length > MAX_ALT) errors.image_alt = `At most ${MAX_ALT} characters.`;
 
-  const rawSlides = Array.isArray(i.slides) ? i.slides : [];
-  if (rawSlides.length > MAX_SLIDES) errors.slides = `At most ${MAX_SLIDES} slides.`;
-  const slides: HeroSlide[] = [];
-  rawSlides.slice(0, MAX_SLIDES).forEach((s, n) => {
-    const image = str((s as HeroSlide)?.image);
-    const a = str((s as HeroSlide)?.alt);
-    if (!image || image.length > 2000 || !MEDIA_URL.test(image)) errors[`slides.${n}.image`] = `Slide ${n + 1}: the image is missing or not a valid link.`;
-    if (a.length > MAX_ALT) errors[`slides.${n}.alt`] = `Slide ${n + 1}: description is too long (max ${MAX_ALT}).`;
-    slides.push({ image, alt: a.slice(0, MAX_ALT) });
-  });
-
-  const interval = Number(i.slide_interval);
-  if (!Number.isInteger(interval) || interval < MIN_INTERVAL || interval > MAX_INTERVAL)
-    errors.slide_interval = `Whole seconds from ${MIN_INTERVAL} to ${MAX_INTERVAL}.`;
+  const focus = Number(i.image_mobile_focus);
+  if (!Number.isInteger(focus) || focus < 0 || focus > 100) errors.image_mobile_focus = 'A whole number from 0 (left) to 100 (right).';
 
   const data: HeroSection = {
-    media_type: HERO_MEDIA_TYPES.includes(mediaType) ? mediaType : 'image',
     image: url('image'),
     image_mobile: url('image_mobile'),
-    image_alt: alt('image_alt'),
-    video_url: url('video_url', VIDEO_URL),
-    poster: url('poster'),
-    slides,
-    slide_interval: Number.isInteger(interval) ? interval : DEFAULT_INTERVAL,
+    image_alt: alt.slice(0, MAX_ALT),
+    image_mobile_focus: errors.image_mobile_focus ? DEFAULT_MOBILE_FOCUS : focus,
   };
-
-  if (mediaType === 'image' && !data.image && !errors.image) errors.image = 'Upload or choose an image.';
-  if (mediaType === 'video' && !data.video_url && !errors.video_url) errors.video_url = 'Upload a video or paste its link.';
-  if (mediaType === 'slideshow' && slides.length < MIN_SLIDES) errors.slides = `A slideshow needs ${MIN_SLIDES} to ${MAX_SLIDES} images.`;
+  if (!data.image && !errors.image) errors.image = 'Upload or choose an image.';
   return { data, errors };
 }
 

@@ -417,41 +417,42 @@ body.home-page section {
 }
 
 /* ===========================
-   3. HERO — full-screen media only (image | video | slideshow)
-   Fills the viewport below the sticky header and the announcement bar (when shown); the
-   bottom edge curves into the black statistics strip. Content comes from the CMS.
+   3. HERO — one image, never larger than the image itself
+   The frame takes the image's own aspect ratio and is at most its natural width (both set by
+   src/views/hero.ts as --hero-w / --hero-h / --hero-ar), so the hero is the image's exact size
+   or smaller: never enlarged or stretched. Wider screens show the page background on both
+   sides. The bottom edge curves into the black statistics strip.
    =========================== */
 :root {
-  --ket-nav-h: 70px;
-  --ket-ann-h: 0px;
   --ket-curve-h: clamp(32px, 6vw, 96px);
-}
-
-body.has-announcement {
-  --ket-ann-h: 40px;
 }
 
 .home-hero {
   position: relative;
   width: 100%;
-  height: calc(100vh - var(--ket-nav-h) - var(--ket-ann-h));
-  height: calc(100svh - var(--ket-nav-h) - var(--ket-ann-h));
-  min-height: 520px;
+  padding: 0; /* style.css pads every <section> */
   overflow: hidden;
-  background: #111111;
+  background: var(--bg-white);
   isolation: isolate;
 }
 
-.ket-hero-media,
-.ket-hero-media picture,
-.ket-hero-slide {
+.ket-hero-frame {
+  position: relative;
+  width: 100%;
+  max-width: var(--hero-w, none);
+  aspect-ratio: var(--hero-ar, 16 / 9);
+  margin: 0 auto;
+  overflow: hidden;
+  background: #111111;
+}
+
+.ket-hero-frame picture {
   position: absolute;
   inset: 0;
   display: block;
 }
 
-.ket-hero-img,
-.ket-hero-video {
+.ket-hero-img {
   position: absolute;
   inset: 0;
   display: block;
@@ -462,76 +463,18 @@ body.has-announcement {
   object-position: center;
 }
 
-/* Slideshow: crossfade */
-.ket-hero-slide {
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
+/* Phones: the phone image at its own ratio, or the same image cropped to 4:5 around the
+   admin-chosen focus point. Capped at the image's natural size, so it is never enlarged. */
+@media (max-width: 767px) {
+  .ket-hero-frame {
+    aspect-ratio: var(--hero-m-ar, var(--hero-ar, 4 / 5));
+    max-width: var(--hero-m-w, var(--hero-w, none));
+    max-height: var(--hero-m-h, var(--hero-h, none));
+  }
 
-.ket-hero-slide.is-active {
-  opacity: 1;
-}
-
-.ket-hero-controls {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  z-index: 3;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-}
-
-.ket-hero-dot,
-.ket-hero-pause {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  border-radius: 50%;
-}
-
-.ket-hero-dot::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  border: 1.5px solid #ffffff;
-  transition: background 0.25s ease;
-}
-
-.ket-hero-dot.is-active::before,
-.ket-hero-dot:hover::before {
-  background: #ffffff;
-}
-
-/* Pause icon (two bars); shows a play triangle while paused. */
-.ket-hero-pause span {
-  position: absolute;
-  inset: 7px 8px;
-  border-left: 3px solid #ffffff;
-  border-right: 3px solid #ffffff;
-}
-
-.ket-hero-pause[aria-pressed="true"] span {
-  inset: 7px 7px 7px 9px;
-  border: 0;
-  border-left: 9px solid #ffffff;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-}
-
-.ket-hero-dot:focus-visible,
-.ket-hero-pause:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 1px;
+  .ket-hero-img {
+    object-position: var(--hero-m-pos, center);
+  }
 }
 
 /* Curved bottom edge: same colour as the statistics strip below, so the two read as one. */
@@ -549,28 +492,6 @@ body.has-announcement {
 /* The strip's grey top border would draw a seam across the curve; same width, so no layout change. */
 .home-hero + .stats-strip {
   border-top-color: #000000 !important;
-}
-
-@media (max-width: 991px) {
-  :root {
-    --ket-nav-h: 64px;
-  }
-}
-
-@media (max-width: 768px) {
-  :root {
-    --ket-nav-h: 62px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ket-hero-slide {
-    transition: none;
-  }
-
-  .ket-hero-controls {
-    display: none;
-  }
 }
 
 /* ===========================

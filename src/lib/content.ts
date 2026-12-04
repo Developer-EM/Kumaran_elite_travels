@@ -13,6 +13,7 @@ import type {
   ContactInfo,
   ContactPageContent,
   GalleryItem,
+  HeroSection,
   HomeAboutContent,
   Package,
   Place,
@@ -25,9 +26,23 @@ import type {
 } from '@/content/types';
 import { seedContent } from '@/content/seed-data';
 import { publicDb } from './supabase/public';
-import { normalizeAnnouncement, normalizeHero } from './hero';
+import { heroImage, normalizeAnnouncement, normalizeHero } from './hero';
+import { probeImageSize } from './image-size';
+import { siteUrl } from './site';
 
 export const CONTENT_TAG = 'site-content';
+
+/**
+ * Adds the natural pixel size of the hero images: the hero is sized from them so it is never
+ * drawn larger than the image. Cached with the rest of the content.
+ */
+export async function withHeroSizes(hero: HeroSection): Promise<HeroSection> {
+  const [image_size, image_mobile_size] = await Promise.all([
+    probeImageSize(heroImage(hero), siteUrl()),
+    probeImageSize(hero.image_mobile, siteUrl()),
+  ]);
+  return { ...hero, image_size, image_mobile_size };
+}
 
 function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
   if (result.error) throw new Error(`Failed to load ${what}: ${result.error.message}`);
@@ -60,7 +75,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
 
   return {
     contact: must(contact, 'contact info') as ContactInfo,
-    hero: normalizeHero(must(hero, 'hero section') as Record<string, unknown>),
+    hero: await withHeroSizes(normalizeHero(must(hero, 'hero section') as Record<string, unknown>)),
     announcement: normalizeAnnouncement(announcement.data as Record<string, unknown> | null),
     stats: page<Stat[]>('stats'),
     homeAbout: page<HomeAboutContent>('home_about'),
@@ -76,14 +91,14 @@ async function loadFromSupabase(): Promise<SiteContent> {
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v2'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v3'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });
 
 export async function getSiteContent(): Promise<SiteContent> {
   const source = process.env.CONTENT_SOURCE ?? 'supabase';
-  if (source === 'seed') return seedContent;
+  if (source === 'seed') return { ...seedContent, hero: await withHeroSizes(seedContent.hero) };
   if (source !== 'supabase') throw new Error(`Unknown CONTENT_SOURCE "${source}"`);
   return cachedSupabaseContent();
 }

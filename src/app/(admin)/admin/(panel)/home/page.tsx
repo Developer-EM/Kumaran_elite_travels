@@ -21,7 +21,7 @@ export default async function HomeEditor() {
       <div className="adm-head">
         <div>
           <h1>Home page</h1>
-          <p className="adm-muted">The full-screen media at the top of the home page, and the blocks below it. The preview uses the real website design and updates as you edit.</p>
+          <p className="adm-muted">The image at the top of the home page (with the search bar), and the blocks below it. The preview uses the real website design and updates as you edit.</p>
         </div>
       </div>
       <div className="adm-card">

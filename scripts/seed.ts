@@ -57,7 +57,7 @@ async function replaceCollection(table: string, rows: object[]) {
 async function main() {
   console.log(`Seeding ${url}${force ? ' (force)' : ''}`);
   await check('contact_info', db.from('contact_info').upsert({ id: 1, ...contactInfo }));
-  await check('hero_section', db.from('hero_section').upsert({ id: 1, ...heroSection }));
+  await check('hero_section', db.from('hero_section').upsert({ id: 1, media_type: 'image', ...heroSection }));
   await check('announcement_bar', db.from('announcement_bar').upsert({ id: 1, ...announcementBar }));
   await check(
     'page_content',

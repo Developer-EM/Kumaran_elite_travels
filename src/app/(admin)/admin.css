@@ -139,25 +139,7 @@ textarea.adm-input { resize: vertical; min-height: 64px; }
 .adm-copy { width: 100%; font-size: 12px; }
 
 /* Home hero editor */
-.adm-modes { border: 0; padding: 0; margin: 0 0 6px; display: grid; gap: 8px; }
-.adm-modes-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.adm-mode { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface); cursor: pointer; }
-.adm-mode.is-on { border-color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-ink); }
-.adm-mode:focus-within { box-shadow: var(--a-focus); }
-.adm-mode strong { display: block; font-size: 14px; }
-.adm-mode small { display: block; color: var(--a-muted); font-size: 12px; line-height: 1.35; }
-@media (max-width: 520px) { .adm-modes-row { grid-template-columns: 1fr; } }
-.adm-thumb--video { display: block; }
-.adm-warn { display: block; margin-top: 6px; padding: 6px 10px; border-radius: 6px; background: #fff6e0; color: var(--a-gold-ink); font-size: 13px; }
-.adm-slides { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
-.adm-slide { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-surface); }
-.adm-slide .adm-thumb { width: 84px; height: 56px; }
-.adm-slide-grip { cursor: grab; color: var(--a-muted); letter-spacing: -3px; user-select: none; }
-.adm-slide-body { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
-.adm-slide-actions { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
-.adm-input--inline { flex: 1 1 160px; width: auto; }
-.adm-input--short { max-width: 120px; }
-.adm-btn.is-disabled { opacity: 0.5; pointer-events: none; }
+.adm-range { width: 100%; max-width: 420px; accent-color: var(--a-ink); }
 .adm-toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: min(420px, calc(100vw - 40px)); }
 .adm-toast { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
 .adm-toast--ok { background: var(--a-ok); }

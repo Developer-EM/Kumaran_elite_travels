@@ -1,94 +1,72 @@
 /**
- * Home hero: full-screen media only (image, video or slideshow) with a curved bottom edge that
- * flows into the black statistics strip. No text or buttons by design.
+ * Home hero: one image, never drawn larger than the file itself, with a curved bottom edge that
+ * flows into the black statistics strip.
+ *
+ * Sizing (home.css "3. HERO"): the image frame takes the image's own aspect ratio and is at most
+ * as wide as the image's natural width, so the hero is exactly the image's size or smaller —
+ * never enlarged. Wider screens show the page background on both sides. Phones (≤ 767 px) use
+ * the optional phone image, or crop the same image to 4:5 around an admin-chosen focus point.
  */
-import type { HeroSection } from '@/content/types';
-import { html, raw, safeUrl, type SafeHtml } from './html';
-import { effectiveHero } from '@/lib/hero';
-import { optimizedUrl, srcSet } from '@/lib/images';
+import type { HeroSection, ImageSize } from '@/content/types';
+import { html, safeUrl, type SafeHtml } from './html';
+import { heroImage } from '@/lib/hero';
+import { fallbackUrl, srcSet } from '@/lib/images';
 
-const MOBILE_WIDTHS = [640, 828, 1080];
-/**
- * Rendered width of a cover-fitted landscape image: on portrait screens the hero's height decides
- * (about 1.35 × the viewport height for 3:2 photos), so 100vw would pick a blurry, too-small file.
- */
-const HERO_SIZES = '(max-aspect-ratio: 4/3) 135vh, 100vw';
 /** Must match the stats strip background (home.css: .stats-strip { background: #000 }). */
 const CURVE_FILL = '#000000';
+/** Phones without a phone image: the frame is cropped to this ratio (width / height). */
+const MOBILE_RATIO = [4, 5] as const;
 
-/** alt="" marks an image decorative; admin-written alt text is used as-is. */
-function img(src: string, alt: string, extra: SafeHtml | '' = ''): SafeHtml {
-  const set = srcSet(src);
-  return html`<img class="ket-hero-img" src="${optimizedUrl(safeUrl(src), 1920)}"${set ? html` srcset="${set}" sizes="${HERO_SIZES}"` : ''} alt="${alt}"${extra}>`;
+const px = (n: number) => `${Math.round(n)}px`;
+
+/** CSS custom properties that size the frame (consumed by home.css). Numbers only: safe in style="". */
+function sizeVars(h: HeroSection, size: ImageSize | null, mobile: ImageSize | null): string {
+  const vars: string[] = [];
+  if (size) vars.push(`--hero-w: ${px(size.width)}`, `--hero-h: ${px(size.height)}`, `--hero-ar: ${size.width} / ${size.height}`);
+  if (h.image_mobile && mobile) {
+    vars.push(`--hero-m-w: ${px(mobile.width)}`, `--hero-m-h: ${px(mobile.height)}`, `--hero-m-ar: ${mobile.width} / ${mobile.height}`);
+  } else if (!h.image_mobile) {
+    vars.push(`--hero-m-ar: ${MOBILE_RATIO[0]} / ${MOBILE_RATIO[1]}`, `--hero-m-pos: ${h.image_mobile_focus}% 50%`);
+  }
+  return vars.join('; ');
 }
 
-function picture(desktop: string, mobile: string | null, alt: string): SafeHtml {
-  const first = html` fetchpriority="high" loading="eager"`;
-  if (!mobile) return img(desktop, alt, first);
-  const mobileSet = srcSet(mobile, MOBILE_WIDTHS) || safeUrl(mobile);
+/** `sizes` for the desktop image. Without a phone image it is also cropped to 4:5 on phones. */
+function desktopSizes(size: ImageSize | null, hasMobileImage: boolean): string {
+  const wide = size ? `(min-width: ${size.width}px) ${size.width}px, 100vw` : '100vw';
+  if (hasMobileImage || !size) return wide;
+  // 4:5 frame, image covers it: rendered width = frame height × image ratio = 1.25 × 100vw × w/h.
+  const vw = Math.ceil(((MOBILE_RATIO[1] / MOBILE_RATIO[0]) * 100 * size.width) / size.height);
+  return `(max-width: 767px) ${vw}vw, ${wide}`;
+}
+
+function renderPicture(h: HeroSection): SafeHtml {
+  const src = safeUrl(heroImage(h));
+  const size = h.image_size ?? null;
+  const mobile = h.image_mobile ? safeUrl(h.image_mobile) : null;
+  const mobileSize = h.image_mobile_size ?? null;
+  const set = srcSet(src, size?.width);
+  const dims = size ? html` width="${size.width}" height="${size.height}"` : '';
+
+  const source = mobile
+    ? html`<source media="(max-width: 767px)" srcset="${srcSet(mobile, mobileSize?.width) || mobile}" sizes="${
+        mobileSize ? `(min-width: ${mobileSize.width}px) ${mobileSize.width}px, 100vw` : '100vw'
+      }"${mobileSize ? html` width="${mobileSize.width}" height="${mobileSize.height}"` : ''}>
+          `
+    : '';
   return html`<picture>
-          <source media="(max-width: 767px)" srcset="${mobileSet}" sizes="100vw">
-          ${img(desktop, alt, first)}
+          ${source}<img class="ket-hero-img" src="${fallbackUrl(src, size?.width)}"${
+            set ? html` srcset="${set}" sizes="${desktopSizes(size, Boolean(mobile))}"` : ''
+          } alt="${h.image_alt}"${dims} fetchpriority="high" loading="eager">
         </picture>`;
 }
 
-function videoType(url: string): string {
-  if (/\.webm(\?|$)/i.test(url)) return 'video/webm';
-  if (/\.mp4(\?|$)/i.test(url)) return 'video/mp4';
-  return '';
-}
-
-function renderMedia(h: HeroSection): SafeHtml {
-  if (h.media_type === 'video' && h.video_url) {
-    const poster = h.poster || h.image;
-    const type = videoType(h.video_url);
-    const label = h.image_alt ? html` role="img" aria-label="${h.image_alt}"` : html` aria-hidden="true"`;
-    return html`<video class="ket-hero-video" autoplay muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1"${
-      poster ? html` poster="${optimizedUrl(safeUrl(poster), 1200)}"` : ''
-    }${label}>
-          <source src="${safeUrl(h.video_url)}"${type ? html` type="${type}"` : ''}>
-        </video>
-        ${raw(
-          // Runs before first paint: visitors who prefer reduced motion get the poster, not playback.
-          `<script>(function(v){if(v&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();}})(document.currentScript.previousElementSibling);</script>`,
-        )}`;
-  }
-
-  if (h.media_type === 'slideshow') {
-    const n = h.slides.length;
-    const slides = h.slides.map((s, i) =>
-      i === 0
-        ? html`<div class="ket-hero-slide is-active">${picture(s.image, null, s.alt)}</div>`
-        : // Later slides load on demand (home.js), so only the first image is fetched up front.
-          html`<div class="ket-hero-slide" aria-hidden="true"><img class="ket-hero-img" data-src="${optimizedUrl(safeUrl(s.image), 1920)}"${
-            srcSet(s.image) ? html` data-srcset="${srcSet(s.image)}" sizes="${HERO_SIZES}"` : ''
-          } alt="${s.alt}" decoding="async"></div>`,
-    );
-    const dots = h.slides.map(
-      (_, i) =>
-        html`<button type="button" class="ket-hero-dot${i === 0 ? ' is-active' : ''}" data-index="${i}" aria-label="Show slide ${i + 1} of ${n}"${
-          i === 0 ? html` aria-current="true"` : ''
-        }></button>`,
-    );
-    return html`<div class="ket-hero-slides" id="heroSlides" data-interval="${h.slide_interval * 1000}">
-        ${slides}
-      </div>
-      <div class="ket-hero-controls" role="group" aria-label="Slideshow controls">
-        <button type="button" class="ket-hero-pause" id="heroPause" aria-label="Pause slideshow" aria-pressed="false"><span aria-hidden="true"></span></button>
-        ${dots}
-      </div>`;
-  }
-
-  return picture(h.image ?? '', h.image_mobile, h.image_alt);
-}
-
 export function renderHero(hero: HeroSection): SafeHtml {
-  const h = effectiveHero(hero);
-  return html`    <!-- HERO: full-screen media only (CMS: Home page → Hero) -->
+  return html`    <!-- HERO: one image (CMS: Home page → Hero) -->
     <h1 class="ket-sr-only">Kumaran Elite Travels — Tours and Travels</h1>
-    <section class="home-hero home-hero--${h.media_type}" id="home">
-      <div class="ket-hero-media">
-        ${renderMedia(h)}
+    <section class="home-hero" id="home" style="${sizeVars(hero, hero.image_size ?? null, hero.image_mobile_size ?? null)}">
+      <div class="ket-hero-frame">
+        ${renderPicture(hero)}
       </div>
       <svg class="ket-hero-curve" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 0C480 133.3 960 133.3 1440 0V100H0Z" fill="${CURVE_FILL}"></path>

@@ -38,27 +38,23 @@ export interface ContactInfo {
   social: { instagram?: string; facebook?: string; tripo?: string };
 }
 
-export type HeroMediaType = 'image' | 'video' | 'slideshow';
-
-export interface HeroSlide {
-  image: string;
-  /** Empty = decorative. */
-  alt: string;
+/** Natural pixel size of an image file. */
+export interface ImageSize {
+  width: number;
+  height: number;
 }
 
-/** The Home hero: full-screen media only (no text or buttons). */
+/** The Home hero: one image (plus an optional phone image) with the site search bar. */
 export interface HeroSection {
-  media_type: HeroMediaType;
-  /** Image mode: desktop image, optional phone image, alt text (empty = decorative). */
+  /** Desktop image, optional phone image, alt text (empty = decorative). */
   image: string | null;
   image_mobile: string | null;
   image_alt: string;
-  /** Video mode: MP4/WebM URL and the still shown before/without playback. */
-  video_url: string | null;
-  poster: string | null;
-  /** Slideshow mode: 2–8 slides, seconds per slide. */
-  slides: HeroSlide[];
-  slide_interval: number;
+  /** Phones without a phone image: which part of the photo the 4:5 crop keeps (0 = left, 100 = right). */
+  image_mobile_focus: number;
+  /** Read from the files when content loads (not stored): the hero is sized from them. */
+  image_size?: ImageSize | null;
+  image_mobile_size?: ImageSize | null;
 }
 
 export interface AnnouncementBar {

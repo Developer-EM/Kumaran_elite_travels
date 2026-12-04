@@ -5,7 +5,7 @@ import { parseHeroInput } from '@/lib/hero';
 
 export const dynamic = 'force-dynamic';
 
-/** Saves the Home hero (admin only). Body: JSON HeroSection. Validated here, again by DB constraints. */
+/** Saves the Home hero image (admin only). Body: JSON HeroSection. Validated here, again by DB constraints. */
 export async function PUT(request: Request) {
   const admin = await requireAdminApi(request);
   if (admin instanceof Response) return admin;
@@ -19,10 +19,13 @@ export async function PUT(request: Request) {
   const { data, errors } = parseHeroInput(input);
   if (Object.keys(errors).length) return json({ ok: false, message: 'Please fix the highlighted fields.', errors }, 400);
 
-  const { error } = await admin.db.from('hero_section').upsert({ id: 1, ...data });
+  const { error } = await admin.db.from('hero_section').upsert({ id: 1, media_type: 'image', ...data });
   if (error) {
     console.error('[admin] hero save failed:', error.message);
-    return json({ ok: false, message: 'The hero could not be saved. Please try again.' }, 500);
+    const message = error.message.includes('image_mobile_focus')
+      ? 'The database needs an update first: run supabase/migrations/20261205000000_single_image_hero.sql in the Supabase SQL Editor.'
+      : 'The hero could not be saved. Please try again.';
+    return json({ ok: false, message }, 500);
   }
   revalidateTag(CONTENT_TAG);
   revalidatePath('/admin/home');

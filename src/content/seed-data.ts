@@ -50,19 +50,11 @@ export const contactInfo: ContactInfo = {
 };
 
 export const heroSection: HeroSection = {
-  media_type: 'slideshow',
   image: '/assets/hero_bg_1.jpg',
   image_mobile: null,
-  image_alt: '',
-  video_url: null,
-  poster: null,
-  slides: [
-    { image: '/assets/hero_bg_1.jpg', alt: 'South India Travel - Scenic Landscapes' },
-    { image: '/assets/hero_bg_2.jpg', alt: 'South India Travel - Heritage & Destinations' },
-    { image: '/assets/hero_bg_3.jpg', alt: 'South India Travel - Scenic Routes & Coastal Roads' },
-    { image: '/assets/munnar.jpg', alt: 'South India Travel - Munnar Hill Station' },
-  ],
-  slide_interval: 5,
+  image_alt: 'South India Travel - Scenic Landscapes',
+  // Phones crop this photo to 4:5: keep the car on the road (right of centre) in view.
+  image_mobile_focus: 85,
 };
 
 export const announcementBar: AnnouncementBar = {
