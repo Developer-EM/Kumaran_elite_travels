@@ -9,6 +9,8 @@ import { html, raw, safeUrl, jsonScript, type SafeHtml } from './html';
 import { waLink } from '@/lib/whatsapp';
 import { isAnnouncementLive } from '@/lib/hero';
 import { absoluteUrl } from '@/lib/site';
+import { ENQUIRY_SERVICES } from '@/lib/enquiry';
+import { renderEnquiryModal } from './enquiry';
 
 export type NavKey = 'home' | 'about' | 'services' | 'packages' | 'destinations' | 'gallery' | 'vehicles' | 'contact' | 'none';
 
@@ -22,7 +24,7 @@ export interface LayoutOptions {
   main: SafeHtml;
   /** Extra JSON-LD objects for this page (the TravelAgency block is always included). */
   jsonLd?: object[];
-  /** Enquiry modal service options; defaults to the 6 used on most pages. */
+  /** Extra enquiry services, added after the standard list (src/lib/enquiry.ts) when not already in it. */
   enquiryServices?: string[];
   /** Scripts loaded at the end of <body>. Defaults: home → /js/home.js, inner → /js/pages.js */
   scripts?: string[];
@@ -31,18 +33,15 @@ export interface LayoutOptions {
   noindex?: boolean;
 }
 
-export const DEFAULT_ENQUIRY_SERVICES = [
-  'Airport Transfer',
-  'One Way Taxi',
-  'Outstation Trip',
-  'Temple Tour',
-  'South India Tour Package',
-  'Tourist Bus Booking',
-];
+/** The enquiry form's services (one list: src/lib/enquiry.ts). */
+export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '12';
+const ASSET_VERSION = '14';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
+
+/** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
 
 function travelAgencyJsonLd(c: ContactInfo) {
   return {
@@ -100,9 +99,7 @@ ${ld.map((obj) => html`  <script type="application/ld+json">${jsonScript(obj)}</
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="${FONT_CSS}">
 ${styles.map((href) => html`  <link rel="stylesheet" href="${v(href)}">`)}
   <link rel="stylesheet" href="${v('/css/site-extras.css')}">
 </head>`;
@@ -198,43 +195,6 @@ function renderHeader(o: LayoutOptions) {
     ${mobileLink('/gallery', 'Gallery', 'gallery', a)}
     ${mobileLink('/vehicles', 'Vehicles', 'vehicles', a)}
     ${mobileLink('/contact', 'Contact', 'contact', a)}
-  </div>
-`;
-}
-
-function renderEnquiryModal(o: LayoutOptions) {
-  const services = o.enquiryServices ?? DEFAULT_ENQUIRY_SERVICES;
-  return html`
-  <!-- ENQUIRY MODAL -->
-  <div class="enquiry-modal-backdrop" id="enquiryModalBackdrop" role="dialog" aria-modal="true"
-    aria-label="Enquiry Form">
-    <div class="enquiry-modal">
-      <button class="enquiry-modal-close" id="enquiryModalClose" aria-label="Close">&#x2715;</button>
-      <div class="enquiry-modal-header">
-        <h3>Plan Your Journey</h3>
-        <p>Fill in your details and we will get back to you shortly.</p>
-      </div>
-      <form class="enquiry-form" id="enquiryForm">
-        <div class="eq-field"><label for="eq-name">Your Name</label><input type="text" id="eq-name"
-            placeholder="e.g. Rajesh Kumar" required autocomplete="name" maxlength="100"></div>
-        <div class="eq-field"><label for="eq-phone">Phone Number</label><input type="tel" id="eq-phone"
-            placeholder="+91 98765 43210" required autocomplete="tel" maxlength="20"></div>
-        <div class="eq-field"><label for="eq-service">Service Required</label>
-          <select id="eq-service">
-            <option value="">Select a service</option>
-${services.map((s) => html`            <option>${s}</option>`)}
-          </select>
-        </div>
-        <div class="eq-field"><label for="eq-msg">Message (optional)</label><textarea id="eq-msg" rows="3"
-            placeholder="Tell us about your travel plans..." maxlength="1000"></textarea></div>
-        <div class="eq-actions">
-          <button type="submit" class="eq-submit" id="eqSubmitBtn"><i class="fas fa-paper-plane"></i> Send
-            Enquiry</button>
-          <a href="${waLink(o.contact.whatsapp_number, 'Hi Kumaran Elite Travels, I would like to enquire.')}"
-            target="_blank" rel="noopener noreferrer" class="eq-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
-        </div>
-      </form>
-    </div>
   </div>
 `;
 }
@@ -347,14 +307,14 @@ ${c.phones.map(
 
 export function renderPage(o: LayoutOptions): string {
   const bodyClass = (o.variant === 'home' ? 'home-page' : 'home-page inner-page') + (isAnnouncementLive(o.announcement) ? ' has-announcement' : '');
-  const scripts = o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js'];
+  const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/enquiry.js'];
   const doc = html`<!DOCTYPE html>
 <html lang="en">
 
 ${renderHead(o)}
 
 <body class="${bodyClass}" data-whatsapp="${o.contact.whatsapp_number}" data-email="${o.contact.email}" data-phone="${o.contact.phones[0]?.display ?? ''}">
-${renderAnnouncement(o.announcement)}${renderHeader(o)}${renderEnquiryModal(o)}
+${renderAnnouncement(o.announcement)}${renderHeader(o)}${renderEnquiryModal(o.contact, o.enquiryServices)}
   <main>
 ${o.main}
   </main>

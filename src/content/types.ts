@@ -10,7 +10,7 @@ export interface Cta {
   label: string;
   href?: string;
   /** When set, the button opens the enquiry modal pre-filled instead of navigating. */
-  enquire?: { service: string; message?: string };
+  enquire?: { service: string; message?: string; /** Package, vehicle or place to preselect (added by the card, not stored). */ item?: string };
   /** Optional Font Awesome class rendered before/after the label (as on the original page). */
   icon?: string;
 }

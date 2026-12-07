@@ -74,106 +74,10 @@
     { passive: true }
   );
 
-  // --- ENQUIRY MODAL LOGIC ---
-  const enquiryModalBackdrop = document.getElementById('enquiryModalBackdrop');
-  const enquiryModalClose = document.getElementById('enquiryModalClose');
-  const enquiryForm = document.getElementById('enquiryForm');
-  const enquirySideTab = document.getElementById('enquirySideTab');
-
-  function openEnquiryModal(presetService, presetMessage) {
-    if (!enquiryModalBackdrop) return;
-    const svcSelect = document.getElementById('eq-service');
-    const msgInput = document.getElementById('eq-msg');
-
-    if (svcSelect && typeof presetService === 'string' && presetService) {
-      const match = Array.from(svcSelect.options).find(
-        (opt) => opt.text.toLowerCase() === presetService.toLowerCase() || opt.value.toLowerCase() === presetService.toLowerCase()
-      );
-      if (match) svcSelect.value = match.value || match.text;
-    }
-    if (msgInput && typeof presetMessage === 'string' && presetMessage) {
-      msgInput.value = presetMessage;
-    }
-
-    enquiryModalBackdrop.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    const nameInput = document.getElementById('eq-name');
-    if (nameInput) setTimeout(() => nameInput.focus(), 100);
-  }
-  window.openEnquiryModal = openEnquiryModal;
-
-  function closeEnquiryModal() {
-    if (!enquiryModalBackdrop) return;
-    enquiryModalBackdrop.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-  window.closeEnquiryModal = closeEnquiryModal;
-
-  if (enquirySideTab) {
-    enquirySideTab.addEventListener('click', () => openEnquiryModal());
-  }
-  if (enquiryModalClose) {
-    enquiryModalClose.addEventListener('click', closeEnquiryModal);
-  }
-  if (enquiryModalBackdrop) {
-    enquiryModalBackdrop.addEventListener('click', function (e) {
-      if (e.target === enquiryModalBackdrop) closeEnquiryModal();
-    });
-  }
+  // The enquiry popup (open, close, send, prefill) lives in /js/enquiry.js.
 
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    if (enquiryModalBackdrop && enquiryModalBackdrop.classList.contains('active')) {
-      closeEnquiryModal();
-    }
-    if (mobileMenu && mobileMenu.classList.contains('open')) {
-      closeHomeMobile();
-    }
-  });
-
-  if (enquiryForm) {
-    enquiryForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const nameEl = document.getElementById('eq-name');
-      const phoneEl = document.getElementById('eq-phone');
-      const serviceEl = document.getElementById('eq-service');
-      const msgEl = document.getElementById('eq-msg');
-
-      const name = nameEl ? nameEl.value.trim() : '';
-      const phone = phoneEl ? phoneEl.value.trim() : '';
-      const service = serviceEl ? serviceEl.value : '';
-      const msg = msgEl ? msgEl.value.trim() : '';
-
-      let waText =
-        'Hi Kumaran Elite Travels,%0A%0A' +
-        '*Enquiry Details:*%0A' +
-        '• *Name:* ' +
-        encodeURIComponent(name) +
-        '%0A' +
-        '• *Phone:* ' +
-        encodeURIComponent(phone) +
-        '%0A' +
-        '• *Service:* ' +
-        encodeURIComponent(service || 'General Enquiry');
-
-      if (msg) {
-        waText += '%0A• *Message:* ' + encodeURIComponent(msg);
-      }
-
-      window.open('https://wa.me/' + WA_NUMBER + '?text=' + waText, '_blank', 'noopener,noreferrer');
-      closeEnquiryModal();
-      enquiryForm.reset();
-    });
-  }
-
-  // Delegate enquiry trigger buttons with data-enquire-service / data-enquire-msg
-  document.addEventListener('click', function (e) {
-    const trigger = e.target.closest('[data-enquire-service], [data-enquire-msg]');
-    if (!trigger) return;
-    e.preventDefault();
-    const svc = trigger.getAttribute('data-enquire-service') || '';
-    const note = trigger.getAttribute('data-enquire-msg') || '';
-    openEnquiryModal(svc, note);
+    if (e.key === 'Escape' && mobileMenu && mobileMenu.classList.contains('open')) closeHomeMobile();
   });
 
   // --- ANIMATED STATISTICS STRIP ---

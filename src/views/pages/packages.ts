@@ -90,7 +90,7 @@ ${packageChips(p)}
               </div>
               <div class="card-action-row">
                 ${waButton(wa, p.whatsapp_message, 'Book via WhatsApp')}
-                ${ctaButton({ label: 'Enquire', enquire: { service: p.enquire_service, message: p.enquire_message } }, 'btn-pill-secondary')}
+                ${ctaButton({ label: 'Enquire', enquire: { service: p.enquire_service, message: p.enquire_message, item: p.title } }, 'btn-pill-secondary')}
               </div>
             </div>
           </article>

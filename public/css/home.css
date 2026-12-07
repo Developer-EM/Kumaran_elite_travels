@@ -21,8 +21,8 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
-  --serif: 'Playfair Display', Georgia, serif;
-  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* The site font: change this one line to swap it. Loaded in src/views/layout.ts (FONT_CSS). */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
@@ -41,9 +41,24 @@ html {
 body.home-page {
   background: var(--bg-white);
   color: var(--black);
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   overflow-x: hidden;
   line-height: 1.6;
+}
+
+/* One font everywhere (--font-sans), weights 400/500/600. Zero specificity: section rules still win. */
+:where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+:where(strong, b) {
+  font-weight: 600;
+}
+
+:where(button, input, select, textarea, optgroup) {
+  font-family: inherit;
 }
 
 body.home-page::before {
@@ -180,11 +195,11 @@ body.home-page section {
 }
 
 .home-nav .nav-logo-text .brand {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: 15.5px;
   color: var(--black);
-  letter-spacing: -0.2px;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -193,7 +208,7 @@ body.home-page section {
   font-size: 9.5px;
   color: #71717a !important;
   text-transform: uppercase;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.08em;
   font-weight: 600;
   line-height: 1.2;
   margin-top: 2px;
@@ -390,7 +405,7 @@ body.home-page section {
 }
 
 .home-mobile-menu a {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 600;
   color: #171717;
@@ -507,21 +522,21 @@ body.has-announcement {
   max-width: 18ch;
   margin: 0;
   color: #ffffff;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(1.75rem, 0.9rem + 3.6vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   overflow-wrap: anywhere;
 }
 
 /* Tagline: about 12 px on phones, 16 px on desktops */
 .ket-hero-sub {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: clamp(0.72rem, 0.62rem + 0.35vw, 1rem);
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.08em;
   line-height: 1.4;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.92);
@@ -542,7 +557,7 @@ body.has-announcement {
   background: #ffffff;
   color: var(--black);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-  font-family: var(--sans);
+  font-family: var(--font-sans);
 }
 
 /* Focus: one gold ring around the whole bar (visible on the dark photo) */
@@ -567,7 +582,7 @@ body.has-announcement {
   outline: none; /* the bar's ring shows focus */
   background: transparent;
   color: var(--black);
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 16px; /* 16px or more: iOS does not zoom in on focus */
   font-weight: 500;
   text-overflow: ellipsis;
@@ -596,7 +611,7 @@ body.has-announcement {
   border-radius: 999px;
   background: var(--black);
   color: #ffffff;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -705,9 +720,9 @@ body.has-announcement {
 }
 
 .section-heading {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, 3.2vw, 38px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   color: var(--black);
   margin: 0;
@@ -813,9 +828,9 @@ body.has-announcement {
 }
 
 .dest-item .dest-info h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin-bottom: 2px;
   line-height: 1.2;
@@ -920,9 +935,9 @@ body.has-announcement {
 }
 
 .fleet-item h4 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 4px;
 }
@@ -1008,9 +1023,9 @@ body.has-announcement {
 }
 
 .pkg-card .pkg-info h4 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin-bottom: 3px;
   line-height: 1.25;
@@ -1049,7 +1064,7 @@ body.has-announcement {
   color: var(--black);
   border: 1.5px solid rgba(0, 0, 0, 0.15);
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1095,9 +1110,9 @@ body.has-announcement {
 }
 
 .review-left h2 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(28px, 3.5vw, 40px);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -1127,12 +1142,12 @@ body.has-announcement {
 }
 
 .review-quote-icon {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 44px;
   line-height: 1;
   color: var(--gold);
   margin-bottom: 4px;
-  font-weight: 700;
+  font-weight: 600;
   display: block;
 }
 
@@ -1140,7 +1155,7 @@ body.has-announcement {
   font-size: 15.5px;
   color: #333333;
   line-height: 1.8;
-  font-style: italic;
+  font-style: normal;
   margin-bottom: 20px;
 }
 
@@ -1153,9 +1168,9 @@ body.has-announcement {
 }
 
 .review-author-name {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
 }
 
@@ -1235,7 +1250,7 @@ body.home-page .seo-content {
 }
 
 body.home-page .seo-content h2 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   color: var(--black);
   margin-bottom: 20px;
@@ -1665,7 +1680,7 @@ body.home-page #backToTop {
   gap: 8px;
   box-shadow: -2px 0 14px rgba(0, 0, 0, 0.25);
   transition: all 0.25s ease;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -1691,7 +1706,7 @@ body.home-page #backToTop {
   color: #ffffff;
 }
 
-/* Modal Backdrop & Container */
+/* Modal Backdrop & Container ("Plan Your Journey": src/views/enquiry.ts, /js/enquiry.js) */
 .enquiry-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1704,31 +1719,45 @@ body.home-page #backToTop {
   justify-content: center;
   padding: 20px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .enquiry-modal-backdrop.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.3s ease, visibility 0s;
 }
 
+/* Header and buttons stay put; the fields scroll between them */
 .enquiry-modal {
   background: #171717;
   color: #ffffff;
   border: 1px solid #333333;
   border-radius: 16px;
-  max-width: 480px;
+  max-width: 640px;
   width: 100%;
-  padding: 32px;
+  max-height: 90vh;
+  max-height: 90svh;
+  display: flex;
+  flex-direction: column;
   position: relative;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   transform: translateY(20px) scale(0.96);
   transition: transform 0.3s ease;
+  overflow: hidden;
 }
 
 .enquiry-modal-backdrop.active .enquiry-modal {
   transform: translateY(0) scale(1);
+}
+
+.enquiry-modal-header {
+  position: relative;
+  flex-shrink: 0;
+  padding: 28px 64px 16px 32px;
 }
 
 .enquiry-modal-close {
@@ -1737,11 +1766,11 @@ body.home-page #backToTop {
   right: 18px;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 20px;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1754,8 +1783,15 @@ body.home-page #backToTop {
   background: rgba(255, 255, 255, 0.1);
 }
 
+.enquiry-modal-close:focus-visible,
+.eq-submit:focus-visible,
+.eq-whatsapp:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .enquiry-modal-header h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 24px;
   color: #ffffff;
   margin-bottom: 6px;
@@ -1763,37 +1799,77 @@ body.home-page #backToTop {
 
 .enquiry-modal-header p {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.65);
-  margin-bottom: 22px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+.enquiry-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.eq-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 32px 8px;
+}
+
+.eq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 16px;
 }
 
 .enquiry-form .eq-field {
-  margin-bottom: 16px;
+  margin: 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   text-align: left;
+  min-width: 0;
 }
 
-.enquiry-form label {
+.enquiry-form .eq-field[hidden] {
+  display: none;
+}
+
+.enquiry-form label,
+.enquiry-form legend {
   font-size: 12px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.3px;
 }
 
+.eq-optional {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 .enquiry-form input,
 .enquiry-form select,
 .enquiry-form textarea {
+  width: 100%;
+  min-height: 44px;
   background: #222222;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 10px 14px;
   color: #ffffff;
-  font-family: var(--sans);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 16px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+  color-scheme: dark;
+}
+
+.enquiry-form input::placeholder,
+.enquiry-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .enquiry-form input:focus,
@@ -1803,25 +1879,122 @@ body.home-page #backToTop {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
 }
 
+.enquiry-form [aria-invalid='true'] {
+  border-color: #f87171;
+}
+
 .enquiry-form textarea {
   resize: vertical;
+}
+
+.eq-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #fca5a5;
+}
+
+/* Preferred contact method: two large radio choices */
+.eq-contact {
+  border: 0;
+  padding: 0;
+}
+
+.eq-contact legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.eq-choices {
+  display: flex;
+  gap: 12px;
+}
+
+.enquiry-form .eq-choice {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #222222;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.enquiry-form .eq-choice input {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: #ffffff;
+}
+
+.eq-choice:has(input:checked) {
+  border-color: #ffffff;
+}
+
+.eq-choice:has(input:focus-visible) {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Spam trap: off screen, never shown or announced */
+.eq-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.eq-footer {
+  flex-shrink: 0;
+  padding: 14px 32px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #171717;
+}
+
+.eq-status {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.eq-status:empty {
+  display: none;
+}
+
+.eq-status--ok {
+  color: #86efac;
+  margin-bottom: 12px;
+}
+
+.eq-status--error {
+  color: #fca5a5;
+  margin-bottom: 12px;
 }
 
 .eq-actions {
   display: flex;
   gap: 12px;
-  margin-top: 20px;
 }
 
 .eq-submit {
   flex: 1;
+  min-height: 48px;
   background: #ffffff;
   color: #000000;
   border: none;
   border-radius: 8px;
   padding: 12px 20px;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 15px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1834,15 +2007,21 @@ body.home-page #backToTop {
   background: #e4e4e7;
 }
 
+.eq-submit:disabled {
+  cursor: progress;
+  background: #d4d4d8;
+}
+
 .eq-whatsapp {
   flex: 1;
+  min-height: 48px;
   background: #27272a;
   color: #ffffff;
   border: 1px solid #3f3f46;
   border-radius: 8px;
   padding: 12px 20px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1854,6 +2033,79 @@ body.home-page #backToTop {
 .eq-whatsapp:hover {
   background: #3f3f46;
   border-color: #52525b;
+}
+
+/* Two columns from 600px: paired fields side by side */
+@media (min-width: 600px) {
+  .eq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eq-field--full,
+  .enquiry-form[data-kind='local'] .eq-f-pickup,
+  .enquiry-form[data-kind='roundtrip'] .eq-f-return_date,
+  .enquiry-form[data-kind='airport'] .eq-f-flight_number,
+  .enquiry-form[data-kind='tour'] .eq-f-vehicle {
+    grid-column: 1 / -1;
+  }
+
+  .enquiry-form[data-kind='group'] .eq-f-passengers {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phones: a bottom sheet */
+@media (max-width: 599px) {
+  .enquiry-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .enquiry-modal {
+    max-height: 94vh;
+    max-height: 94svh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+    transform: translateY(40px);
+  }
+
+  .enquiry-modal-header {
+    padding: 22px 60px 12px 20px;
+  }
+
+  .enquiry-modal-close {
+    top: 12px;
+    right: 10px;
+  }
+
+  .enquiry-modal-header h3 {
+    font-size: 22px;
+  }
+
+  .eq-body {
+    padding: 4px 20px 8px;
+  }
+
+  .eq-footer {
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .eq-actions {
+    gap: 10px;
+  }
+
+  .eq-submit,
+  .eq-whatsapp {
+    padding: 12px 10px;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-modal-backdrop,
+  .enquiry-modal {
+    transition: none;
+  }
 }
 
 /* ========================================================
@@ -1884,11 +2136,11 @@ body.home-page #backToTop {
 }
 
 .ss-number {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: clamp(38px, 4.4vw, 56px);
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -1926,8 +2178,8 @@ body.home-page #backToTop {
 
 .section-eyebrow .eyebrow-text {
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #71717a;
 }
@@ -1978,9 +2230,9 @@ body.home-page #backToTop {
 }
 
 .about-heading {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(28px, 1.6vw + 12px, 32px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   color: var(--black);
   margin-bottom: 8px;
@@ -2143,7 +2395,7 @@ body.home-page #backToTop {
   outline: none;
   padding: 8px 22px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 600;
   color: #666;
@@ -2206,9 +2458,9 @@ body.home-page #backToTop {
 }
 
 .svc-card-name {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -2254,9 +2506,9 @@ body.home-page #backToTop {
 }
 
 .gallery-heading {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, 3.2vw, 38px);
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin: 4px 0 0;
 }
@@ -2340,7 +2592,7 @@ body.home-page #backToTop {
   align-items: center;
   justify-content: center;
   padding: 0 6px;
-  font: italic 500 15px/1.1 var(--serif);
+  font: 500 15px/1.1 var(--font-sans);
   color: #2b2823;
   white-space: nowrap;
   overflow: hidden;
@@ -2390,7 +2642,7 @@ body.home-page #backToTop {
 }
 
 .pol-cap-title {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(18px, 2.2vw, 24px);
   font-weight: 600;
   color: #ffffff;
@@ -2555,16 +2807,16 @@ body.home-page #backToTop {
   flex: none;
   background: var(--black);
   color: var(--gold-light);
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
 .reviews-title {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, 3.2vw, 38px);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
 }
 
@@ -2613,9 +2865,9 @@ body.home-page #backToTop {
 }
 
 .review-card-name {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
 }
 
@@ -2632,7 +2884,7 @@ body.home-page #backToTop {
 }
 
 .review-card-quote {
-  font-family: Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 32px;
   line-height: 1;
   color: var(--gold);
@@ -2644,7 +2896,7 @@ body.home-page #backToTop {
   font-size: 14.5px;
   color: #444;
   line-height: 1.65;
-  font-style: italic;
+  font-style: normal;
   flex: 1;
 }
 
@@ -2814,7 +3066,7 @@ body.home-page #backToTop {
   justify-content: center;
   box-shadow: -2px 2px 14px rgba(0, 0, 0, 0.25);
   text-decoration: none !important;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -2955,9 +3207,9 @@ body.home-page #backToTop {
 }
 
 .svc-card-name {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   color: #000000 !important;
   margin: 18px 20px 6px;
@@ -2975,7 +3227,7 @@ body.home-page #backToTop {
   align-self: flex-start;
   margin: 0 20px 20px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: #000000 !important;
   display: inline-flex;
   align-items: center;
@@ -3092,11 +3344,11 @@ body.home-page #backToTop {
 }
 
 .ss-number {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: clamp(34px, 4vw, 50px) !important;
-  font-weight: 800;
+  font-weight: 600;
   color: #ffffff !important;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   white-space: nowrap;
 }

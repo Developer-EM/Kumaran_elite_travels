@@ -51,7 +51,7 @@ test('parseAboutBannerInput: validates mode, images, slide count and interval', 
 // ---------------------------------------------------------------------------------------------
 test('About page: compact banner with one image area, no arch/inset images, no stats strip', async () => {
   const out = await render(seedContent);
-  const banner = out.slice(out.indexOf('<section class="about-banner">'), out.indexOf('<section class="about-intro">'));
+  const banner = out.slice(out.indexOf('<section class="about-banner">'), out.indexOf('about-story"'));
   assert.equal((banner.match(/<img class="about-banner-img"/g) ?? []).length, 1);
   assert.match(banner, /fetchpriority="high" loading="eager"/);
   assert.match(banner, /srcset="\/_next\/image\?url=%2Fassets%2Fabout_hero\.jpg&amp;w=640&amp;q=75 640w/);

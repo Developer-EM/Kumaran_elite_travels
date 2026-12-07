@@ -68,6 +68,9 @@ export function renderAbout(c: SiteContent): string {
   const a = c.about;
   const banner = a.banner ?? normalizeAboutBanner(a);
   const phone = c.contact.phones[0]?.display ?? '';
+  const storySrc = safeUrl(a.story.image);
+  const storySet = srcSet(storySrc);
+  const storyFallback = storySet ? fallbackUrl(storySrc, 1200) : storySrc;
 
   const main = html`    <!-- BANNER: one image or a slideshow (CMS: About page → Banner) -->
     <section class="about-banner">
@@ -89,32 +92,12 @@ export function renderAbout(c: SiteContent): string {
       </div>
     </section>
 
-    <!-- INTRO: description, buttons and highlights -->
-    <section class="about-intro">
-      <div class="inner-container">
-        <div class="about-intro-box">
-          <p class="page-hero-desc">${a.hero.description}</p>
-          <div class="page-hero-actions">
-            ${ctaButton(a.hero.actions[0], 'btn-pill-primary')}
-            ${ctaButton(a.hero.actions[1], 'btn-pill-secondary')}
-          </div>
-${
-  a.hero.meta.length
-    ? html`          <div class="page-hero-meta">
-${a.hero.meta.map((m) => html`            <span class="hero-meta-item"><i class="${m.icon}"></i> ${m.text}</span>`)}
-          </div>
-`
-    : ''
-}        </div>
-      </div>
-    </section>
-
-    <!-- BRAND STORY: image on top, text below -->
+    <!-- STORY: image on the left, text on the right (one column on phones) -->
     <section class="page-section about-section about-story">
-      <div class="inner-container">
+      <div class="inner-container about-story-split">
         <div class="story-image-stack about-story-media">
           <div class="story-image-curved">
-            <img src="${safeUrl(a.story.image)}" alt="${a.story.image_alt}" loading="lazy">
+            <img src="${storyFallback}"${storySet ? html` srcset="${storySet}" sizes="(min-width: 1024px) 560px, 90vw"` : ''} alt="${a.story.image_alt}" width="1200" height="900" loading="lazy" decoding="async">
           </div>
           <div class="story-since-pill">
             <strong>${a.story.pill_title}</strong>
@@ -128,17 +111,69 @@ ${a.hero.meta.map((m) => html`            <span class="hero-meta-item"><i class=
             <span class="eyebrow-text">${a.story.eyebrow}</span>
           </div>
           <h2 class="section-title-serif">${a.story.title}</h2>
-${a.story.paragraphs.map((p) => html`          <p>${p}</p>`)}
+          <div class="about-story-text">
+${a.story.paragraphs.map((p) => html`            <p>${p}</p>`)}
+          </div>
           <div class="page-hero-actions about-story-actions">
             ${ctaButton(a.story.actions[0], 'btn-pill-primary')}
             ${ctaButton(a.story.actions[1], 'btn-pill-secondary')}
           </div>
         </div>
+
+        <!-- Intro text and buttons (CMS: About → Hero). Kept for the editor; hidden because the
+             story above says the same and the closing call to action has the same two links. -->
+        <div class="about-intro-box">
+          <p class="page-hero-desc">${a.hero.description}</p>
+          <div class="page-hero-actions">
+            ${ctaButton(a.hero.actions[0], 'btn-pill-primary')}
+            ${ctaButton(a.hero.actions[1], 'btn-pill-secondary')}
+          </div>
+        </div>
+      </div>
+    </section>
+${
+  a.hero.meta.length
+    ? html`
+    <!-- TRUST STRIP: the hero highlights in one slim row -->
+    <section class="about-trust">
+      <div class="inner-container">
+        <ul class="page-hero-meta about-trust-list">
+${a.hero.meta.map((m) => html`          <li class="hero-meta-item"><i class="${m.icon}" aria-hidden="true"></i> ${m.text}</li>`)}
+        </ul>
+      </div>
+    </section>
+`
+    : ''
+}
+    <!-- WHY CHOOSE US: centred intro, four numbered cards -->
+    <section class="page-section page-section--cream about-section about-why">
+      <div class="inner-container">
+        <div class="section-intro section-intro--center about-why-intro">
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">${a.why.eyebrow}</span>
+          </div>
+          <h2 class="section-title-serif">${a.why.title}</h2>
+          <p class="section-lead">${a.why.lead}</p>
+        </div>
+
+        <ol class="why-list">
+${a.why.pillars.map(
+  (p, i) => html`          <li class="why-row">
+            <span class="why-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+            <div class="panel-icon-circle"><i class="${p.icon}"></i></div>
+            <div class="why-text">
+              <h3>${p.title}</h3>
+              <p>${p.text}</p>
+            </div>
+          </li>`,
+)}
+        </ol>
       </div>
     </section>
 
-    <!-- MISSION & VISION: one panel, two halves -->
-    <section class="page-section page-section--cream about-section">
+    <!-- VISION & MISSION: dark band, two white cards -->
+    <section class="page-section page-section--dark about-section about-purpose">
       <div class="inner-container">
         <div class="section-intro section-intro--center">
           <div class="section-eyebrow eyebrow-gold">
@@ -149,7 +184,7 @@ ${a.story.paragraphs.map((p) => html`          <p>${p}</p>`)}
           <p class="section-lead">${a.purpose.lead}</p>
         </div>
 
-        <div class="about-panel mv-panel">
+        <div class="mv-panel">
 ${a.purpose.panels.map(
   (p) => html`          <div class="mv-half">
             <div class="mv-head">
@@ -163,41 +198,14 @@ ${a.purpose.panels.map(
       </div>
     </section>
 
-    <!-- WHY CHOOSE KUMARAN ELITE TRAVELS: sticky intro, numbered list -->
-    <section class="page-section about-section about-why">
+    <!-- OUR STANDARDS: three cards (a sideways row on tablets and phones) -->
+    <section class="page-section page-section--cream about-section about-standards">
       <div class="inner-container">
-        <div class="why-layout">
-          <div class="why-aside">
-            <div class="section-intro">
-              <div class="section-eyebrow eyebrow-gold">
-                <span class="eyebrow-line"></span>
-                <span class="eyebrow-text">${a.why.eyebrow}</span>
-              </div>
-              <h2 class="section-title-serif">${a.why.title}</h2>
-              <p class="section-lead">${a.why.lead}</p>
-            </div>
-          </div>
-
-          <ol class="why-list">
-${a.why.pillars.map(
-  (p, i) => html`            <li class="why-row">
-              <span class="why-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-              <div class="panel-icon-circle"><i class="${p.icon}"></i></div>
-              <div class="why-text">
-                <h3>${p.title}</h3>
-                <p>${p.text}</p>
-              </div>
-            </li>`,
-)}
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMMITMENTS -->
-    <section class="page-section page-section--cream about-section">
-      <div class="inner-container">
-        <div class="about-commit-grid">
+        <h2 class="section-eyebrow eyebrow-gold about-standards-label" id="aboutStandardsLabel">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">Our Standards</span>
+        </h2>
+        <div class="about-commit-grid" role="region" aria-labelledby="aboutStandardsLabel" tabindex="0">
 ${a.why.commitments.map(
   (i) => html`          <div class="about-panel about-commit-card">
             <span>${i.kicker}</span>
@@ -211,10 +219,11 @@ ${a.why.commitments.map(
 
     <!-- CURVED TRANSITION: CREAM TO DARK CTA -->
 ${curve('cream-to-dark', 'M0,40 C460,0 980,54 1440,12 L1440,54 L0,54 Z', '#111113')}
+    <div class="about-cta">
 ${ctaBand(a.cta.eyebrow, a.cta.title, a.cta.text.replace('{phone}', phone), [
   ctaButton(a.cta.actions[0], 'btn-pill-gold'),
   ctaButton(a.cta.actions[1], 'btn-pill-light-outline'),
-])}`;
+])}    </div>`;
 
   return renderPage({
     variant: 'inner',

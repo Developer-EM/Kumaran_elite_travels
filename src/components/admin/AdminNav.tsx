@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const GROUPS: { title: string; links: [string, string][] }[] = [
-  { title: 'Overview', links: [['/admin', 'Dashboard']] },
+  {
+    title: 'Overview',
+    links: [
+      ['/admin', 'Dashboard'],
+      ['/admin/enquiries', 'Enquiries'],
+    ],
+  },
   {
     title: 'Home page',
     links: [

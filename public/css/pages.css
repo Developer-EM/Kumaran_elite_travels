@@ -57,11 +57,11 @@ body.inner-page {
 }
 
 .section-title-serif {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(28px, 3.4vw, 42px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.18;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.02em;
   color: var(--black);
   margin-bottom: 14px;
 }
@@ -146,7 +146,7 @@ body.inner-page {
   color: #ffffff !important;
   padding: 13px 28px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
   border: 1.5px solid #000000;
@@ -173,7 +173,7 @@ body.inner-page {
   color: #171717 !important;
   padding: 12px 26px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
   border: 1.5px solid rgba(23, 23, 23, 0.28);
@@ -199,9 +199,9 @@ body.inner-page {
   color: #111113 !important;
   padding: 13px 28px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   border: 1.5px solid var(--gold);
   display: inline-flex;
   align-items: center;
@@ -225,7 +225,7 @@ body.inner-page {
   color: #ffffff !important;
   padding: 12px 26px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
   border: 1.5px solid rgba(255, 255, 255, 0.35);
@@ -296,12 +296,12 @@ body.inner-page {
 }
 
 .page-hero-title {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(32px, 4vw, 52px);
-  font-weight: 800;
-  line-height: 1.12;
+  font-weight: 600;
+  line-height: 1.15;
   color: var(--black);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
   margin-bottom: 18px;
 }
 
@@ -437,7 +437,7 @@ body.inner-page {
 
 .arch-badge-pill span {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   line-height: 1.25;
 }
@@ -489,7 +489,7 @@ body.inner-page {
 
 .story-since-pill strong {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 22px;
   color: var(--gold-light);
   line-height: 1.1;
@@ -552,9 +552,9 @@ body.inner-page {
 }
 
 .editorial-panel h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
@@ -590,9 +590,9 @@ body.inner-page {
 }
 
 .pillar-card h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -618,17 +618,17 @@ body.inner-page {
 .commitment-item span {
   display: inline-block;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--gold-dark);
   text-transform: uppercase;
   margin-bottom: 8px;
 }
 
 .commitment-item h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -665,7 +665,7 @@ body.inner-page {
   border: none;
   padding: 9px 20px;
   border-radius: 999px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 600;
   color: #555555;
@@ -737,8 +737,8 @@ body.inner-page {
   padding: 5px 12px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -750,9 +750,9 @@ body.inner-page {
 }
 
 .service-card-body h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 21px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 10px;
 }
@@ -894,9 +894,9 @@ body.inner-page {
   padding: 5px 12px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.08em;
 }
 
 .package-card-body {
@@ -907,9 +907,9 @@ body.inner-page {
 }
 
 .package-card-body h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -992,7 +992,7 @@ body.inner-page {
 
 .package-price-note strong {
   color: var(--black);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ============================================
@@ -1060,16 +1060,16 @@ body.inner-page {
   display: block;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold-light);
   margin-bottom: 2px;
 }
 
 .dest-card-caption h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
 }
 
@@ -1154,17 +1154,17 @@ body.inner-page {
 
 .vehicle-category-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.4px;
+  letter-spacing: 0.08em;
   color: var(--gold-dark);
   margin-bottom: 6px;
 }
 
 .vehicle-editorial-card h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
@@ -1264,9 +1264,9 @@ body.inner-page {
 }
 
 .contact-detail-body h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 4px;
 }
@@ -1292,9 +1292,9 @@ body.inner-page {
 }
 
 .contact-form-panel h2 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 6px;
 }
@@ -1336,7 +1336,7 @@ body.inner-page {
   border: 1px solid rgba(23, 23, 23, 0.14);
   border-radius: 12px;
   padding: 12px 15px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   color: var(--black);
   outline: none;
@@ -1432,9 +1432,9 @@ body.inner-page {
 }
 
 .cta-band-copy h2 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, 3.2vw, 38px);
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin-bottom: 10px;
 }
@@ -1558,7 +1558,7 @@ body.inner-page {
 }
 
 /* ============================================
-   ABOUT US PAGE — compact banner, intro, single-column story, panels
+   ABOUT US PAGE — compact banner, story split, trust strip, card sections
    (classes used only by src/views/pages/about.ts; last in the file so they win over the
    shared responsive rules above)
    ============================================ */
@@ -1673,11 +1673,11 @@ body.inner-page {
 }
 
 .about-banner-title {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, calc(2.2vw + 16px), 48px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.02em;
   color: #ffffff;
   margin: 0;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
@@ -1751,33 +1751,14 @@ body.inner-page {
   }
 }
 
-/* --- Intro below the banner --- */
-.about-intro {
-  padding: 48px 0;
-  background: var(--cream);
-}
-
-.about-intro-box {
-  max-width: 820px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.about-intro .page-hero-desc {
-  max-width: none;
-}
-
-.about-intro .page-hero-actions,
-.about-intro .page-hero-meta {
-  justify-content: center;
-}
-
-/* --- Shared About section rhythm and panel look --- */
+/* --- Section rhythm (mobile first: 48 / 64 / 80px) and the shared card look --- */
 .about-section {
-  padding: 88px 0;
+  padding: 48px 0;
 }
 
-.about-panel {
+.about-panel,
+.about-why .why-row,
+.about-purpose .mv-half {
   position: relative;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
@@ -1786,7 +1767,9 @@ body.inner-page {
   overflow: hidden;
 }
 
-.about-panel::before {
+.about-panel::before,
+.about-why .why-row::before,
+.about-purpose .mv-half::before {
   content: '';
   position: absolute;
   top: 0;
@@ -1796,56 +1779,172 @@ body.inner-page {
   background: var(--gold);
 }
 
-/* --- Our story: image on top, text below --- */
-.about-story-media {
-  max-width: 1000px;
-  margin: 0 auto;
+/* --- Story: image left, text right (stacked below 1024px) --- */
+.about-story-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
 }
 
 .about-story-media .story-image-curved {
-  aspect-ratio: 16 / 8;
+  aspect-ratio: 4 / 3;
+  max-height: 460px;
+  border-radius: 24px;
 }
 
+.about-story-media .story-image-curved img {
+  display: block;
+}
+
+/* "Since 2012" badge over the image's bottom-left corner */
 .about-story-media .story-since-pill {
+  left: 16px;
   right: auto;
-  left: 24px;
-}
-
-.about-story-copy {
-  max-width: 820px;
-  margin: 56px auto 0;
-}
-
-.about-story-copy .section-eyebrow {
-  display: flex;
-  justify-content: center;
+  bottom: -18px;
+  padding: 12px 18px;
 }
 
 .about-story-copy .section-title-serif {
-  text-align: center;
+  font-size: clamp(26px, calc(1.6vw + 18px), 38px);
 }
 
-.about-story-copy p {
-  text-align: left;
+/* Story text: at most 5 lines */
+.about-story-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
 }
 
+.about-story-text p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #444444;
+  margin: 0 0 12px;
+}
+
+/* Buttons side by side; each takes a full row when two do not fit */
 .about-story-actions {
+  margin-top: 24px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.about-story-actions a,
+.about-story-actions button {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 44px;
   justify-content: center;
-  margin-top: 26px;
 }
 
-/* --- Vision & mission: one panel, two halves --- */
-.mv-panel {
+/* Intro text and its two buttons: in the markup for the CMS, not shown (see about.ts) */
+.about-intro-box {
+  display: none;
+}
+
+/* --- Trust strip: one slim row between thin lines --- */
+.about-trust {
+  background: #ffffff;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-trust-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 0;
+}
+
+.about-trust-list .hero-meta-item {
+  font-size: 14px;
+}
+
+/* --- Why choose us: centred intro, four numbered cards --- */
+.about-why-intro {
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+
+.about-why .why-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-.mv-half {
-  padding: 40px 40px 38px;
+.about-why .why-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon num'
+    'text text';
+  align-content: start;
+  row-gap: 18px;
+  padding: 28px 24px 26px;
 }
 
-.mv-half + .mv-half {
-  border-left: 1px solid var(--border-subtle);
+.about-why .why-row .panel-icon-circle {
+  grid-area: icon;
+  margin-bottom: 0;
+}
+
+.about-why .why-num {
+  grid-area: num;
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 48px;
+  color: var(--gold-dark);
+  font-variant-numeric: lining-nums;
+}
+
+.about-why .why-text {
+  grid-area: text;
+}
+
+.about-why .why-text h3 {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--black);
+  margin: 0 0 8px;
+}
+
+.about-why .why-text p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--gray);
+}
+
+/* --- Vision & mission: dark band, two white cards --- */
+.about-purpose .section-intro {
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+
+.about-purpose .mv-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.about-purpose .mv-half {
+  padding: 30px 24px 28px;
 }
 
 .mv-head {
@@ -1861,127 +1960,170 @@ body.inner-page {
 }
 
 .mv-head h3 {
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
   color: var(--black);
 }
 
-.mv-half p {
+.about-purpose .mv-half p {
   font-size: 15px;
-  line-height: 1.75;
+  line-height: 1.6;
   color: var(--gray);
 }
 
-/* --- Why choose us: sticky intro beside a numbered list --- */
-/* The shared section rule clips with overflow: hidden, which turns off position: sticky. */
-.about-why {
-  overflow: clip;
+/* --- Our standards: three cards; a snapping sideways row below 1024px --- */
+.about-standards-label {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 24px;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.2;
 }
 
-.why-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 64px;
-  align-items: start;
-}
-
-.why-aside {
-  position: sticky;
-  top: calc(var(--ket-nav-h, 70px) + 24px);
-}
-
-.why-aside .section-intro {
-  margin-bottom: 0;
-}
-
-.why-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.why-row {
-  display: grid;
-  grid-template-columns: 44px 48px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  padding: 26px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  transition: background var(--transition);
-}
-
-.why-num {
-  font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 48px;
-  color: var(--gold-dark);
-  font-variant-numeric: lining-nums;
-}
-
-.why-row .panel-icon-circle {
-  margin-bottom: 0;
-}
-
-.why-text h3 {
-  font-family: var(--serif);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--black);
-  margin: 10px 0 6px;
-}
-
-.why-text p {
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--gray);
-}
-
-@media (hover: hover) and (min-width: 1025px) {
-  .why-row:hover {
-    background: var(--cream);
-  }
-}
-
-/* --- Commitments: three cards --- */
 .about-commit-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-auto-flow: column;
+  grid-auto-columns: 80%;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* room for the card shadows inside the scroll box */
+  padding: 4px 2px 20px;
+  margin-bottom: -20px;
+}
+
+.about-commit-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.about-commit-grid:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 24px;
 }
 
 .about-commit-card {
-  padding: 32px 28px 30px;
+  scroll-snap-align: start;
+  padding: 30px 24px 28px;
 }
 
 .about-commit-card span {
   display: inline-block;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--gold-dark);
   text-transform: uppercase;
   margin-bottom: 10px;
 }
 
 .about-commit-card h3 {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 8px;
 }
 
 .about-commit-card p {
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--gray);
 }
 
-/* --- Tablet --- */
+/* --- Call to action: stacked, full-width buttons on phones --- */
+@media (max-width: 767px) {
+  .about-cta .cta-band-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .about-cta .cta-band-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-cta .cta-band-actions a,
+  .about-cta .cta-band-actions button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* --- Tablet and up --- */
+@media (min-width: 768px) {
+  .about-section {
+    padding: 64px 0;
+  }
+
+  .about-trust-list {
+    justify-content: space-evenly;
+    padding: 18px 0;
+  }
+
+  .about-why .why-list,
+  .about-purpose .mv-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-purpose .mv-half {
+    padding: 36px 32px 34px;
+  }
+
+  .about-commit-grid {
+    grid-auto-columns: calc((100% - 16px) / 2.2);
+  }
+}
+
+/* --- Desktop --- */
+@media (min-width: 1024px) {
+  .about-section {
+    padding: 80px 0;
+  }
+
+  .about-story-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+
+  .about-story-actions a,
+  .about-story-actions button {
+    flex: 0 0 auto;
+  }
+
+  .about-why .why-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .about-purpose .mv-half {
+    padding: 40px 40px 38px;
+  }
+
+  .about-commit-grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow: visible;
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .about-cta .cta-band-box {
+    flex-wrap: nowrap;
+  }
+
+  .about-cta .cta-band-actions {
+    flex-shrink: 0;
+  }
+}
+
+/* --- Banner: tablet --- */
 @media (max-width: 1024px) {
   .about-banner {
     height: 34vh;
@@ -1989,24 +2131,9 @@ body.inner-page {
     min-height: 280px;
     max-height: 360px;
   }
-
-  .why-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .why-aside {
-    position: static;
-  }
 }
 
-@media (max-width: 899px) {
-  .about-commit-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* --- Phones --- */
+/* --- Banner: phones --- */
 @media (max-width: 767px) {
   .about-banner {
     height: clamp(244px, calc(52vw + 64px), 260px); /* room for the title and the badge down to 320px */
@@ -2054,72 +2181,6 @@ body.inner-page {
   /* Dots sit just above the badge */
   .about-banner-dots {
     bottom: 58px;
-  }
-
-  .about-intro {
-    padding: 40px 0;
-  }
-
-  .about-section {
-    padding: 60px 0;
-  }
-
-  .about-story-media .story-image-curved {
-    aspect-ratio: 4 / 3;
-  }
-
-  .about-story-media .story-since-pill {
-    left: 12px;
-  }
-
-  .about-story-copy {
-    margin-top: 44px;
-  }
-
-  .about-story-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .about-story-actions a,
-  .about-story-actions button {
-    width: auto;
-  }
-
-  .mv-panel {
-    grid-template-columns: 1fr;
-  }
-
-  .mv-half {
-    padding: 30px 24px 28px;
-  }
-
-  .mv-half + .mv-half {
-    border-left: 0;
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .why-row {
-    grid-template-columns: 34px 44px minmax(0, 1fr);
-    gap: 14px;
-    padding: 22px 4px;
-  }
-
-  .why-num {
-    font-size: 22px;
-    line-height: 44px;
-  }
-
-  .why-row .panel-icon-circle {
-    width: 44px;
-    height: 44px;
-    font-size: 18px;
-  }
-
-  .why-text h3 {
-    font-size: 18px;
-    margin-top: 8px;
   }
 }
 
@@ -2211,11 +2272,11 @@ body.inner-page {
 .kb-title {
   max-width: 760px;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(28px, calc(2.4vw + 16px), 52px);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.4px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: #ffffff;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
@@ -2384,16 +2445,16 @@ body.inner-page {
 
 .ds-card-kicker {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold-light);
 }
 
 .ds-card-name {
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(20px, calc(0.8vw + 12px), 24px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -2512,9 +2573,9 @@ body.inner-page {
 .sv-tile-title {
   flex: 1 1 auto;
   min-width: 0;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(16px, calc(0.4vw + 13px), 19px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--black);
 }
@@ -2652,7 +2713,7 @@ body.inner-page {
   align-items: center;
   min-height: 44px;
   margin: -10px 0;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--gold-dark);
   white-space: nowrap;
 }
@@ -2694,11 +2755,11 @@ body.inner-page {
 
 .ct-title {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(26px, calc(1.2vw + 18px), 34px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.02em;
   color: var(--black);
 }
 
@@ -2959,11 +3020,11 @@ body.inner-page {
 
 .gl-title {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-sans);
   font-size: clamp(28px, calc(2.2vw + 14px), 48px);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.4px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 

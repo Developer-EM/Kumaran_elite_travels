@@ -15,10 +15,15 @@ export function ctaButton(cta: Cta | null | undefined, className: string): SafeH
   if (cta.enquire) {
     return html`<button type="button" class="${className}" data-enquire-service="${cta.enquire.service}"${
       cta.enquire.message ? html` data-enquire-msg="${cta.enquire.message}"` : ''
-    }>${iconWrap(cta)}</button>`;
+    }${cta.enquire.item ? html` data-enquire-item="${cta.enquire.item}"` : ''}>${iconWrap(cta)}</button>`;
   }
   const external = /^https?:/i.test(cta.href ?? '');
   return html`<a href="${safeUrl(cta.href)}" class="${className}"${external ? html` target="_blank" rel="noopener noreferrer"` : ''}>${iconWrap(cta)}</a>`;
+}
+
+/** The same button, telling the enquiry popup which package, vehicle or place it is for. */
+export function withEnquireItem(cta: Cta | null | undefined, item: string): Cta | null | undefined {
+  return cta?.enquire ? { ...cta, enquire: { ...cta.enquire, item } } : cta;
 }
 
 export function waButton(number: string, message: string, label: string, className = 'btn-pill-primary'): SafeHtml {

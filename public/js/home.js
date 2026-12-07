@@ -54,9 +54,6 @@
     });
   }
 
-  const enquirySideTab = document.getElementById('enquirySideTab');
-  if (enquirySideTab) enquirySideTab.addEventListener('click', openEnquiryModal);
-
   // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
   (function initAnnouncement() {
     const bar = document.getElementById('ketAnnouncement');
@@ -86,67 +83,7 @@
     }
   }, { passive: true });
 
-  // --- ENQUIRY MODAL LOGIC ---
-  const enquiryModalBackdrop = document.getElementById('enquiryModalBackdrop');
-  const enquiryModalClose = document.getElementById('enquiryModalClose');
-  const enquiryForm = document.getElementById('enquiryForm');
-
-  function openEnquiryModal() {
-    if (enquiryModalBackdrop) {
-      enquiryModalBackdrop.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      const nameInput = document.getElementById('eq-name');
-      if (nameInput) setTimeout(() => nameInput.focus(), 100);
-    }
-  }
-  window.openEnquiryModal = openEnquiryModal;
-
-  function closeEnquiryModal() {
-    if (enquiryModalBackdrop) {
-      enquiryModalBackdrop.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-  }
-  window.closeEnquiryModal = closeEnquiryModal;
-
-  if (enquiryModalClose) enquiryModalClose.addEventListener('click', closeEnquiryModal);
-
-  if (enquiryModalBackdrop) {
-    enquiryModalBackdrop.addEventListener('click', function (e) {
-      if (e.target === enquiryModalBackdrop) closeEnquiryModal();
-    });
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && enquiryModalBackdrop && enquiryModalBackdrop.classList.contains('active')) {
-      closeEnquiryModal();
-    }
-  });
-
-  if (enquiryForm) {
-    enquiryForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const name = document.getElementById('eq-name') ? document.getElementById('eq-name').value.trim() : '';
-      const phone = document.getElementById('eq-phone') ? document.getElementById('eq-phone').value.trim() : '';
-      const service = document.getElementById('eq-service') ? document.getElementById('eq-service').value : '';
-      const msg = document.getElementById('eq-msg') ? document.getElementById('eq-msg').value.trim() : '';
-
-      let waText = 'Hi Kumaran Elite Travels,%0A%0A' +
-        '*Enquiry Details:*%0A' +
-        '• *Name:* ' + encodeURIComponent(name) + '%0A' +
-        '• *Phone:* ' + encodeURIComponent(phone) + '%0A' +
-        '• *Service:* ' + encodeURIComponent(service || 'General Enquiry');
-
-      if (msg) {
-        waText += '%0A• *Message:* ' + encodeURIComponent(msg);
-      }
-
-      const waUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + waText;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      closeEnquiryModal();
-      enquiryForm.reset();
-    });
-  }
+  // The enquiry popup (open, close, send, prefill) lives in /js/enquiry.js.
 
   // --- HERO SEARCH: /packages?search=<term> (trimmed, encoded); an empty search does nothing ---
   (function initHeroSearch() {

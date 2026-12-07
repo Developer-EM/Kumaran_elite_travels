@@ -3,7 +3,7 @@
    Rules for markup introduced by the rebuild. Every selector here is a NEW class
    prefixed `ket-`, so nothing in home.css / pages.css / style.css is overridden and
    the 7 preserved pages render exactly as approved.
-   Design tokens (--gold, --serif, --radius-*, …) come from home.css / pages.css.
+   Design tokens (--gold, --font-sans, --radius-*, …) come from home.css / pages.css.
    ========================================================================== */
 
 /* --- Replacements for the original inline style="" attributes (same effect:
@@ -47,7 +47,7 @@
   padding: 8px 48px;
   background: var(--ann-bg, #111113);
   color: var(--ann-fg, #ffffff);
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 0.2px;
@@ -56,7 +56,7 @@
   overflow-wrap: anywhere;
 }
 .ket-announcement p { margin: 0; max-width: 1200px; }
-.ket-announcement a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ket-announcement a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ket-announcement a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .ket-announcement-close {
   position: absolute;

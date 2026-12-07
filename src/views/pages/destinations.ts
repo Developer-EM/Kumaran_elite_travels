@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
+import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
 import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
@@ -69,7 +69,7 @@ ${list.map(
               <p>${p.summary}</p>
               <div class="card-action-row">
                 ${ctaButton(p.primary_cta, 'btn-pill-primary')}
-                ${ctaButton(p.secondary_cta, 'btn-pill-secondary')}
+                ${ctaButton(withEnquireItem(p.secondary_cta, p.name), 'btn-pill-secondary')}
               </div>
             </div>
           </article>

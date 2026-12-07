@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, pageHero, phoneButton, sectionIntro, waButton } from '../partials';
+import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, pageHero, phoneButton, sectionIntro, waButton, withEnquireItem } from '../partials';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
 
@@ -60,7 +60,7 @@ ${v.features.map((f) => html`              <li><i class="fas fa-check"></i> ${f}
             </ul>
             <div class="card-action-row">
               ${waButton(wa, v.whatsapp_message, v.book_label)}
-              ${ctaButton(v.secondary_cta, 'btn-pill-secondary')}
+              ${ctaButton(withEnquireItem(v.secondary_cta, v.name), 'btn-pill-secondary')}
             </div>
           </article>
 `,
