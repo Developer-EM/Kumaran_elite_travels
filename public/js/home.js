@@ -301,10 +301,8 @@
     const container = document.getElementById('polaroidCards');
     const pathEl = document.getElementById('polaroidStringPath');
     const capEl = document.getElementById('polaroidCaption');
-    const countEl = document.getElementById('polCount');
-    const prevBtn = document.getElementById('polPrevBtn');
-    const nextBtn = document.getElementById('polNextBtn');
     const ariaLive = document.getElementById('polAriaLive');
+    const bgEl = document.getElementById('galleryBg');
 
     if (!stage || !container || !pathEl) return;
 
@@ -347,10 +345,6 @@
 
     function nearestAt(off, spacing, count) {
       return clamp(Math.round(off / spacing), 0, Math.max(0, count - 1));
-    }
-
-    function pad2(num) {
-      return num < 10 ? '0' + num : String(num);
     }
 
     // Build DOM elements for each card
@@ -413,13 +407,43 @@
           '<div class="pol-cap-title">' + esc(s.title) + '</div>' +
           '<div class="pol-cap-sub">' + esc(s.caption) + '</div>';
       }
-      if (countEl) {
-        countEl.innerHTML = '<b>' + pad2(idx + 1) + '</b> / ' + pad2(n);
-      }
       if (ariaLive) {
         ariaLive.textContent = 'Slide ' + (idx + 1) + ' of ' + n + ': ' + (s.title || '');
       }
+      updateBackground(idx);
     }
+
+    // Blurred background (admin setting): two stacked layers; the hidden one loads the new
+    // photo's small resized copy, then the two swap with a CSS crossfade.
+    const bgLayers = bgEl ? Array.from(bgEl.querySelectorAll('.gallery-bg-img')) : [];
+    let bgIdx = 0;
+    let bgFront = 0;
+    function updateBackground(idx) {
+      if (bgLayers.length < 2 || idx === bgIdx) return;
+      const s = slides[idx] || {};
+      if (!s.bg) return;
+      bgIdx = idx;
+      const next = bgLayers[1 - bgFront];
+      let done = false;
+      const show = () => {
+        if (done || bgIdx !== idx) return; // shown already, or a newer photo was chosen meanwhile
+        done = true;
+        next.onload = null;
+        next.classList.add('is-on');
+        bgLayers[bgFront].classList.remove('is-on');
+        bgFront = 1 - bgFront;
+      };
+      next.onload = show;
+      if (s.bgSet) {
+        next.sizes = '100vw';
+        next.srcset = s.bgSet;
+      } else {
+        next.removeAttribute('srcset');
+      }
+      next.src = s.bg;
+      if (next.complete && next.naturalWidth) show();
+    }
+
     updateCaption(0);
 
     function goTo(i) {
@@ -430,9 +454,6 @@
       lastTouch = performance.now();
       goTo(clamp(activeIdx + dir, 0, n - 1));
     }
-
-    if (prevBtn) prevBtn.addEventListener('click', () => stepDir(-1));
-    if (nextBtn) nextBtn.addEventListener('click', () => stepDir(1));
 
     stage.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') {
@@ -577,6 +598,45 @@
       io.observe(stage);
     }
     requestAnimationFrame(renderFrame);
+  })();
+
+  // --- OUR FLEET: mouse drag-to-scroll (the row has no visible scrollbar; touch and trackpads
+  // scroll it natively, so this only handles a mouse) ---
+  (function initFleetDrag() {
+    const row = document.querySelector('.fleet-grid-new');
+    if (!row) return;
+    let start = null;
+    let dragged = false;
+    row.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || row.scrollWidth <= row.clientWidth) return;
+      start = { x: e.clientX, left: row.scrollLeft };
+      dragged = false;
+    });
+    row.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        row.classList.add('is-dragging');
+        try { row.setPointerCapture(e.pointerId); } catch (_) { }
+      }
+      if (dragged) row.scrollLeft = start.left - dx;
+    });
+    function end() {
+      if (!start) return;
+      start = null;
+      row.classList.remove('is-dragging');
+    }
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+    // A drag must not also open the card's link.
+    row.addEventListener('click', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        dragged = false;
+      }
+    }, true);
+    row.addEventListener('dragstart', (e) => e.preventDefault());
   })();
 
   // --- CUSTOMER REVIEWS SLIDING CAROUSEL ---

@@ -29,6 +29,7 @@ import { publicDb } from './supabase/public';
 import { heroImage, normalizeAnnouncement, normalizeHero } from './hero';
 import { probeImageSize } from './image-size';
 import { normalizeAboutBanner } from './about-banner';
+import { normalizeHomeSections } from './home-sections';
 import { siteUrl } from './site';
 
 export const CONTENT_TAG = 'site-content';
@@ -104,10 +105,12 @@ async function loadFromSupabase(): Promise<SiteContent> {
     places: must(places, 'destinations') as Place[],
     gallery: must(gallery, 'gallery') as GalleryItem[],
     testimonials: must(testimonials, 'testimonials') as Testimonial[],
+    // Optional: until it is first saved in the admin, the defaults (the current look) apply.
+    homeSections: normalizeHomeSections(pageRows.find((r) => r.key === 'home_sections')?.data),
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v4'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v5'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });

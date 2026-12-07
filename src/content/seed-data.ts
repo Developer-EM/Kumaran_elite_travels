@@ -25,6 +25,7 @@ import type {
   Testimonial,
   Vehicle,
 } from './types';
+import { normalizeHomeSections } from '../lib/home-sections';
 
 export const contactInfo: ContactInfo = {
   phones: [
@@ -1137,4 +1138,5 @@ export const seedContent: SiteContent = {
   places,
   gallery,
   testimonials,
+  homeSections: normalizeHomeSections(undefined),
 };

@@ -1,4 +1,5 @@
 /** Row shapes — identical to the Supabase tables (see supabase/migrations). */
+import type { HomeSections } from '../lib/home-sections';
 
 export interface Phone {
   display: string;
@@ -326,4 +327,6 @@ export interface SiteContent {
   places: Place[];
   gallery: GalleryItem[];
   testimonials: Testimonial[];
+  /** Home Gallery background and Google review link (page_content "home_sections"). */
+  homeSections: HomeSections;
 }

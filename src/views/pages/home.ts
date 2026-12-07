@@ -4,6 +4,11 @@ import { renderPage } from '../layout';
 import { renderHero } from '../hero';
 import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
+import { fallbackUrl, srcSet } from '@/lib/images';
+import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
+
+/** Width cap for the blurred Gallery background: blur hides detail, so a small copy is enough. */
+const BLUR_BG_WIDTH = 828;
 
 export function renderHome(c: SiteContent): string {
   const homeServices = c.services.filter((s) => s.show_on_home).sort(byOrder('home_sort_order'));
@@ -12,7 +17,21 @@ export function renderHome(c: SiteContent): string {
   const pkgs = c.packages.filter((p) => p.show_on_home).sort(byOrder('sort_order'));
   const carousel = c.gallery.filter((g) => g.show_in_home_carousel).sort(byOrder('sort_order'));
   const reviews = [...c.testimonials].sort(byOrder('sort_order'));
-  const pad2 = (n: number) => (n < 10 ? `0${n}` : String(n));
+
+  // Gallery background (admin: Home page → Gallery section). Default: the #171719 colour.
+  const galleryBg = c.homeSections.gallery_background;
+  const galleryStyle = galleryBg.color !== DEFAULT_GALLERY_COLOR ? html` style="--gallery-bg:${galleryBg.color}"` : '';
+  // Blurred mode: each photo also gets a small resized copy (max 828 px wide) for its background.
+  const blurSlides = carousel.map((g) => {
+    const src = safeUrl(g.image);
+    return { bg: fallbackUrl(src, BLUR_BG_WIDTH), bgSet: srcSet(src, BLUR_BG_WIDTH) };
+  });
+  const blurBg = galleryBg.mode === 'blur' && blurSlides.length > 0;
+
+  // "Write a Google review" (admin: Home page → Testimonials section). Empty link = no button.
+  const reviewUrl = c.homeSections.google_review_url;
+  const googleBtn = html`<a href="${safeUrl(reviewUrl)}" class="btn-pkg-toggle reviews-google-btn" target="_blank" rel="noopener noreferrer"><svg class="reviews-google-star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.86-4.8 4.6 1.2 6.54L12 17.4l-5.9 3.2 1.2-6.54-4.8-4.6 6.56-.86z"/></svg><span>Write a Google review</span><span class="ket-sr-only"> (opens in a new tab)</span></a>`;
+  const initial = (name: string) => (name.trim().charAt(0) || '?').toUpperCase();
 
   const main = html`
 ${renderHero(c.hero)}
@@ -137,7 +156,13 @@ ${pkgs.map(
         </button>
       </div>
     </section><!-- GALLERY SECTION - Polaroid Carousel -->
-    <section class="gallery-section" id="gallery">
+    <section class="gallery-section${blurBg ? ' gallery-section--blur' : ''}" id="gallery"${galleryStyle}>
+${blurBg
+  ? html`      <div class="gallery-bg" id="galleryBg" aria-hidden="true">
+        <img class="gallery-bg-img is-on" src="${blurSlides[0].bg}"${blurSlides[0].bgSet ? html` srcset="${blurSlides[0].bgSet}" sizes="100vw"` : ''} alt="" loading="lazy" decoding="async">
+        <img class="gallery-bg-img" alt="" decoding="async">
+      </div>`
+  : ''}
       <div class="gallery-header">
         <div class="section-eyebrow centered"><span class="eyebrow-line"></span><span class="eyebrow-text">OUR
             GALLERY</span><span class="eyebrow-line"></span></div>
@@ -150,19 +175,6 @@ ${pkgs.map(
         <div class="polaroid-cards" id="polaroidCards"></div>
         <div class="polaroid-bar">
           <div class="polaroid-caption" id="polaroidCaption" aria-live="polite"></div>
-          <div class="polaroid-controls">
-            <button type="button" class="pol-btn" id="polPrevBtn" aria-label="Previous photo">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.4" />
-              </svg>
-            </button>
-            <span class="pol-count" id="polCount" aria-hidden="true"><b>01</b> / ${pad2(carousel.length)}</span>
-            <button type="button" class="pol-btn" id="polNextBtn" aria-label="Next photo">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.4" />
-              </svg>
-            </button>
-          </div>
         </div>
         <div class="pol-sr-only" aria-live="polite" id="polAriaLive"></div>
       </div>
@@ -171,18 +183,23 @@ ${pkgs.map(
     <!-- CUSTOMER REVIEWS -->
     <section class="reviews-section" id="reviews">
       <div class="reviews-container">
-        <div class="reviews-header-row">
+        <div class="reviews-header-row${reviewUrl ? ' has-google' : ''}">
+          <div class="reviews-header-text">
           <div class="section-eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">TESTIMONIALS</span>
           </div>
           <h2 class="reviews-title">What Our Customers Say</h2>
+          </div>
+${reviewUrl ? googleBtn : ''}
         </div>
         <div class="reviews-carousel-wrap">
           <div class="reviews-track" id="reviewsTrack">
 ${reviews.map(
   (r) => html`            <div class="review-slide">
               <div class="review-card">
-                <div class="review-card-top"><img src="${safeUrl(r.avatar)}" alt="${r.name}"
-                    class="review-card-avatar" loading="lazy">
+                <div class="review-card-top">${r.avatar
+                  ? html`<img src="${safeUrl(r.avatar)}" alt="${r.name}"
+                    class="review-card-avatar" loading="lazy">`
+                  : html`<span class="review-card-avatar review-card-avatar--initial" aria-hidden="true">${initial(r.name)}</span>`}
                   <div>
                     <div class="review-card-name">${r.name}</div>
                     <div class="review-card-city">${r.city}</div>
@@ -208,6 +225,7 @@ ${reviews.map(
               <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
             </svg></button>
         </div>
+${reviewUrl ? html`        <div class="reviews-google-row">${googleBtn}</div>` : ''}
       </div>
     </section>
 
@@ -215,7 +233,7 @@ ${reviews.map(
 
 `;
 
-  const slides = carousel.map((g) => ({ image: g.image, title: g.title, caption: g.caption }));
+  const slides = carousel.map((g, i) => ({ image: g.image, title: g.title, caption: g.caption, ...(blurBg ? blurSlides[i] : {}) }));
   return renderPage({
     variant: 'home',
     active: 'home',

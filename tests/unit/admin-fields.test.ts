@@ -4,7 +4,7 @@ import { applyFields, istInputToIso, isoToIstInput, parseForm, toFormValues, typ
 import { detectImageType, isMediaPath } from '../../src/lib/admin/media';
 import { clientIp, throttleDecision } from '../../src/lib/admin/throttle-rules';
 import { ABOUT_PAGE_FIELDS, ANNOUNCEMENT_FIELDS, COLLECTIONS, CONTACT_INFO_FIELDS } from '../../src/lib/admin/schema';
-import { aboutPage, announcementBar, contactInfo, packages, places, services, vehicles, gallery } from '../../src/content/seed-data';
+import { aboutPage, announcementBar, contactInfo, packages, places, services, vehicles, gallery, testimonials } from '../../src/content/seed-data';
 
 /** FormData-like object from the values the form would render. */
 function formFrom(values: Record<string, string | boolean>) {
@@ -37,7 +37,7 @@ const pick = (obj: Record<string, unknown>, fields: Field[]) =>
   Object.fromEntries(fields.filter((f) => f.kind !== 'section').map((f) => [f.name.split('.')[0], obj[f.name.split('.')[0]]]));
 
 test('every seeded record survives a render → submit → parse round trip unchanged', () => {
-  const data: Record<string, unknown[]> = { vehicles, packages, services, destinations: places, gallery };
+  const data: Record<string, unknown[]> = { vehicles, packages, services, destinations: places, gallery, testimonials };
   for (const def of COLLECTIONS) {
     for (const row of data[def.key] as Record<string, unknown>[]) {
       const { data: parsed, errors } = parseForm(def.fields, submit(def.fields, row));
@@ -66,7 +66,7 @@ test('new items: every required number has a default, so an untouched "new" form
   for (const def of COLLECTIONS) {
     const values = toFormValues(def.fields, def.defaults);
     for (const f of def.fields) {
-      if (f.kind === 'text' && f.required) values[f.name] = f.name === 'slug' ? 'new-item' : 'New item';
+      if ((f.kind === 'text' || f.kind === 'textarea') && f.required) values[f.name] = f.name === 'slug' ? 'new-item' : 'New item';
       if (f.kind === 'image' && f.required) values[f.name] = '/assets/ooty.jpg';
       if (f.kind === 'tags') values[f.name] = false; // nothing ticked = field absent from the submission
     }

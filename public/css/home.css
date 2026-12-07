@@ -854,23 +854,21 @@ body.has-announcement {
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   padding: 6px 4px 18px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold) rgba(0, 0, 0, 0.06);
+  /* Still scrolls sideways (swipe, trackpad, drag); only the visible bar is hidden. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   overscroll-behavior-x: contain;
 }
 
 .fleet-grid-new::-webkit-scrollbar {
-  height: 6px;
+  display: none;
 }
 
-.fleet-grid-new::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 999px;
-}
-
-.fleet-grid-new::-webkit-scrollbar-thumb {
-  background: var(--gold);
-  border-radius: 999px;
+/* Mouse drag-to-scroll (home.js): no snapping mid-drag, it snaps again on release. */
+.fleet-grid-new.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
 }
 
 .fleet-item {
@@ -1952,7 +1950,7 @@ body.home-page #backToTop {
 .about-section .about-hero-img {
   display: block;
   width: 100%;
-  height: clamp(260px, 20vw + 40px, 340px); /* desktop: about 300 px */
+  height: clamp(480px, 19vw + 325px, 620px); /* desktop: about 520 px at 1024, 600 px at 1440 */
   max-width: none;
   object-fit: cover;
   object-position: center 55%;
@@ -2067,14 +2065,14 @@ body.home-page #backToTop {
 /* Tablet */
 @media (min-width: 768px) and (max-width: 1023px) {
   .about-section .about-hero-img {
-    height: 260px;
+    height: 400px;
   }
 }
 
 /* Phones */
 @media (max-width: 767px) {
   .about-section .about-hero-img {
-    height: clamp(180px, 50vw, 220px);
+    height: clamp(280px, 75vw, 320px);
   }
 
   .about-section .about-inner {
@@ -2242,7 +2240,7 @@ body.home-page #backToTop {
    ======================================================== */
 .gallery-section {
   padding: 64px 0 48px;
-  background: #171719;
+  background: var(--gallery-bg, #171719); /* admin: Home page → Gallery section */
   color: #ffffff;
   overflow: hidden;
   position: relative;
@@ -2407,50 +2405,80 @@ body.home-page #backToTop {
   margin-top: 3px;
 }
 
-.polaroid-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pol-btn {
-  appearance: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.pol-btn:hover {
-  background: var(--gold);
-  color: #171717;
-  border-color: var(--gold);
-}
-
-.pol-count {
-  font-family: monospace;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.pol-count b {
-  color: var(--gold-light);
-  font-weight: 700;
-}
-
 .pol-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+/* Keyboard users move the carousel with the arrow keys: show where the focus is. */
+.polaroid-stage:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: -4px;
+}
+
+/* Blurred-photo background (admin setting): the centred photo, blurred, behind the section. */
+.gallery-section--blur .gallery-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gallery-section--blur .gallery-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(30px);
+  transform: scale(1.15); /* hides the soft, see-through edges the blur creates */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.gallery-section--blur .gallery-bg-img.is-on {
+  opacity: 1;
+}
+
+/* Darkens any photo enough for the white heading and captions (4.5 : 1 or more). */
+.gallery-section--blur .gallery-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.gallery-section--blur .gallery-header,
+.gallery-section--blur .polaroid-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.gallery-section--blur .gallery-header,
+.gallery-section--blur .polaroid-caption {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.gallery-section--blur .pol-cap-sub,
+.gallery-section--blur .gallery-header .eyebrow-text {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@media (max-width: 767px) {
+  .gallery-section--blur .gallery-bg-img {
+    filter: blur(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-section--blur .gallery-bg-img {
+    transition: none;
+  }
 }
 
 /* ========================================================
@@ -2470,6 +2498,67 @@ body.home-page #backToTop {
 
 .reviews-header-row {
   margin-bottom: 28px;
+}
+
+/* "Write a Google review" (admin: Home page → Testimonials section). Same look as the
+   "View More Packages" button; beside the heading on tablet/desktop, below the cards on phones. */
+.reviews-header-row.has-google {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.reviews-header-text {
+  min-width: 0;
+}
+
+.reviews-google-btn {
+  flex: none;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reviews-google-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.reviews-google-star {
+  color: var(--gold);
+  flex: none;
+}
+
+.reviews-google-row {
+  display: none;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 767px) {
+  .reviews-header-row.has-google > .reviews-google-btn {
+    display: none;
+  }
+
+  .reviews-google-row {
+    display: flex;
+  }
+}
+
+/* Review without a photo: the customer's initial in the same circle. */
+.review-card-avatar--initial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: var(--black);
+  color: var(--gold-light);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .reviews-title {
@@ -3305,11 +3394,6 @@ body.home-page #backToTop {
     text-align: center;
   }
 
-  .polaroid-controls {
-    order: -1;
-    gap: 14px;
-  }
-
   .polaroid-caption {
     flex: none;
     width: 100%;
@@ -3321,16 +3405,6 @@ body.home-page #backToTop {
 
   .pol-cap-sub {
     font-size: 12.5px;
-  }
-
-  .pol-btn {
-    width: 34px;
-    height: 34px;
-  }
-
-  .pol-btn svg {
-    width: 14px;
-    height: 14px;
   }
 }
 
