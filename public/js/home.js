@@ -165,43 +165,6 @@
     });
   })();
 
-  // --- STATISTICS CARD: count up once when it first scrolls into view ---
-  // The HTML already holds the final values (screen readers read a hidden copy of them), so
-  // with reduced motion or without IntersectionObserver nothing changes.
-  (function initStats() {
-    const card = document.getElementById('statsStrip');
-    if (!card || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const numbers = Array.from(card.querySelectorAll('.ket-stat-count[data-target]'));
-    const format = function (el, value) {
-      el.textContent = value.toLocaleString('en-US') + (el.getAttribute('data-suffix') || '');
-    };
-    numbers.forEach(function (el) { format(el, 0); });
-
-    function run() {
-      const duration = 1200;
-      const start = performance.now();
-      function step(now) {
-        const t = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - t, 3); // ease-out
-        numbers.forEach(function (el) {
-          const target = parseInt(el.getAttribute('data-target'), 10) || 0;
-          format(el, t < 1 ? Math.floor(ease * target) : target);
-        });
-        if (t < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    const obs = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) {
-        obs.disconnect();
-        run();
-      }
-    }, { threshold: 0.3 });
-    obs.observe(card);
-  })();
-
   // --- OUR SERVICES 3-TAB FILTER (All, Travels, Tours) ---
   const svcTabs = Array.from(document.querySelectorAll('.svc-tab'));
   const svcCards = Array.from(document.querySelectorAll('#services-grid .svc-card'));

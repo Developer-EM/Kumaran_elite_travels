@@ -1,35 +1,59 @@
 import type { SiteContent } from '@/content/types';
-import { html, safeUrl } from '../html';
+import { html, richTitle, safeUrl } from '../html';
 import { DEFAULT_ENQUIRY_SERVICES, renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, pageHero, sectionIntro } from '../partials';
+import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
+import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
+
+/**
+ * Hero tiles: the four main services. `slug` is the service card on this page the tile jumps
+ * to; `fallback` is used when that service is not listed (and for the Tempo Traveller, which is
+ * a vehicle on the Vehicles page, as in the Services menu's "Tempo & Bus Booking").
+ */
+const SERVICE_TILES = [
+  { label: 'Taxi', icon: 'fas fa-taxi', slug: 'one-way-outstation-taxi', fallback: '#all-services' },
+  { label: 'Tempo Traveller', icon: 'fas fa-shuttle-van', slug: null, fallback: '/vehicles#fleet-listing' },
+  { label: 'Tourist Bus', icon: 'fas fa-bus', slug: 'corporate-travel-vehicle-rentals', fallback: '/vehicles#fleet-listing' },
+  { label: 'Tour Packages', icon: 'fas fa-route', slug: 'tour-packages-customized-trips', fallback: '/packages' },
+] as const;
 
 export function renderServices(c: SiteContent): string {
   const list = c.services.filter((s) => s.show_on_services_page).sort(byOrder('sort_order'));
   const phone = c.contact.phones[0]?.display ?? '';
 
-  const main = html`${pageHero({
-    breadcrumb: breadcrumb('Services'),
-    eyebrow: 'WHAT WE OFFER',
-    title: 'Complete Travel & *Taxi Services* in Trichy',
-    description:
-      'From punctual Trichy International Airport transfers and fixed-rate one-way drops to customized South India tour packages, hotel assistance, corporate transport, and group vehicle rentals.',
-    actions: [
-      ctaButton({ label: 'Book a Taxi Now', href: '/booking', icon: 'fas fa-arrow-right' }, 'btn-pill-primary'),
-      ctaButton({ label: 'Request Custom Quote', enquire: { service: 'South India Tour Package' } }, 'btn-pill-secondary'),
-    ],
-    meta: [
-      { icon: 'fas fa-plane-arrival', text: 'Trichy Airport Pickups' },
-      { icon: 'fas fa-route', text: '120+ Cities Covered' },
-      { icon: 'fas fa-clock', text: '24/7 Dispatch' },
-    ],
-    image: '/assets/hero_vehicle.jpg',
-    imageAlt: 'Kumaran Elite Travels Chauffeur Driven Taxi',
-    insetImage: '/assets/munnar.jpg',
-    insetAlt: 'South India Customized Tour',
-  })}
-    <!-- CURVED TRANSITION: HERO TO SERVICES CATALOG -->
-${curve('warm-to-white', 'M0,16 C400,54 1040,0 1440,32 L1440,54 L0,54 Z', '#FFFFFF')}
+  // Hero tiles: a jump to the service's card below when it is listed, otherwise its page.
+  const tileHref = (t: (typeof SERVICE_TILES)[number]) => (t.slug && list.some((s) => s.slug === t.slug) ? `#svc-${t.slug}` : t.fallback);
+
+  const main = html`    <!-- HERO: slim banner + four service tiles -->
+    <section class="sv-hero kb-hero">
+      <div class="kb-banner">
+        ${heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264, eager: true })}
+        <div class="kb-banner-shade" aria-hidden="true"></div>
+        <div class="inner-container kb-banner-inner">
+          ${breadcrumb('Services')}
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">WHAT WE OFFER</span>
+          </div>
+          <h1 class="kb-title">${richTitle('Complete Travel & *Taxi Services* in Trichy')}</h1>
+          <p class="kb-lead">From punctual Trichy International Airport transfers and fixed-rate one-way drops to customized South India tour packages, hotel assistance, corporate transport, and group vehicle rentals.</p>
+        </div>
+      </div>
+      <div class="inner-container">
+        <ul class="sv-tiles" aria-label="Our main services">
+${SERVICE_TILES.map(
+  (t) => html`          <li>
+            <a href="${tileHref(t)}" class="sv-tile">
+              <span class="sv-tile-icon" aria-hidden="true"><i class="${t.icon}"></i></span>
+              <span class="sv-tile-title">${t.label}</span>
+              <i class="fas fa-arrow-right sv-tile-arrow" aria-hidden="true"></i>
+            </a>
+          </li>`,
+)}
+        </ul>
+      </div>
+    </section>
+
     <!-- ALL SERVICES SECTION -->
     <section class="page-section" id="all-services">
       <div class="inner-container">
@@ -41,7 +65,7 @@ ${filterBar('TAILORED SOLUTIONS', 'Services Designed for Every Journey', '.servi
 ])}
         <div class="services-detail-grid">
 ${list.map(
-  (s) => html`          <article class="service-editorial-card" data-category="${s.categories.join(' ')}">
+  (s) => html`          <article class="service-editorial-card" id="svc-${s.slug}" data-category="${s.categories.join(' ')}">
             <div class="service-card-media">
               <img src="${safeUrl(s.image)}" alt="${s.image_alt}" loading="lazy">
               <span class="service-card-tag">${s.tag_label}</span>

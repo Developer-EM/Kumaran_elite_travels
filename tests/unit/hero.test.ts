@@ -44,14 +44,16 @@ test('parseHeroInput accepts one image (+ optional phone image) and rejects bad 
 });
 
 // ---------------------------------------------------------------------------------------------
-test('hero markup: one image — no slideshow, video, dots, pause button, text, contact links or curve', () => {
+test('hero markup: one image with a visible title — no slideshow, video, dots, pause button, contact links or curve', () => {
   const out = renderHero(sized).value;
   const section = out.slice(out.indexOf('<section'));
   assert.equal((section.match(/<img\b/g) ?? []).length, 1);
   assert.ok(!/<video|ket-hero-slide|ket-hero-dot|heroPause|data-src=/.test(section));
-  assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[1-6]\b|<p\b/i.test(section), 'no contact element or text on the image');
+  assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[2-6]\b|<p\b/i.test(section), 'no contact element or other text on the image');
   assert.ok(!/ket-hero-curve|<path d="M0 0C480/.test(out), 'straight bottom edge: no curve');
-  assert.ok(/<h1 class="ket-sr-only">/.test(out), 'page keeps a (visually hidden) h1');
+  assert.equal((out.match(/<h1\b/g) ?? []).length, 1, 'exactly one h1');
+  assert.ok(/<h1 class="ket-hero-title" id="homeHeroTitle">Kumaran Elite Travels/.test(section), 'the h1 is visible, inside the hero');
+  assert.ok(section.indexOf('ket-hero-shade') < section.indexOf('<h1'), 'the dark overlay sits under the title');
 });
 
 test('hero markup: full-bleed responsive image, high priority, no aspect-ratio sizing', () => {
@@ -61,7 +63,8 @@ test('hero markup: full-bleed responsive image, high priority, no aspect-ratio s
   assert.ok(!/loading="lazy"/.test(out));
   // No candidate claims to be wider than the file: 1920 is requested but labelled 1376w (the optimizer does not enlarge).
   assert.ok(out.includes('w=1200&amp;q=75 1200w, /_next/image?url=%2Fassets%2Fa.jpg&amp;w=1920&amp;q=75 1376w"'));
-  assert.ok(out.includes('sizes="(max-width: 767px) 117vh, 100vw"'));
+  // Height-led crop: phones (72svh hero) 72vh × 1376/768 wide; 601–767 px (full-height hero) 100vh × 1376/768.
+  assert.ok(out.includes('sizes="(max-width: 600px) 129vh, (max-width: 767px) 180vh, 100vw"'));
 });
 
 test('hero markup: phones crop around the focus point, or use the phone image', () => {
@@ -76,21 +79,13 @@ test('hero markup: phones crop around the focus point, or use the phone image', 
   assert.match(phone, /sizes="100vw"/);
 });
 
-test('home stats: one card, semantic list, final values as text for screen readers and no-JS', async () => {
+test('home: no statistics card — the about section follows the hero directly', async () => {
   const { renderHome } = await import('../../src/views/pages/home');
   const { seedContent } = await import('../../src/content/seed-data');
   const out = renderHome(seedContent);
-  const card = out.slice(out.indexOf('<section class="ket-stats"'), out.indexOf('</section>', out.indexOf('<section class="ket-stats"')));
-  const flat = card.replace(/\s+/g, ' ');
-  assert.ok(flat.startsWith('<section class="ket-stats" id="statsStrip" aria-label="Our achievements"> <ul class="ket-stats-list">'));
-  assert.equal((card.match(/<li class="ket-stat">/g) ?? []).length, 4);
-  assert.ok(
-    flat.includes(
-      '<span class="ket-stat-num" aria-hidden="true"><span class="ket-stat-final">10,000+</span><span class="ket-stat-count" data-target="10000" data-suffix="+">10,000+</span></span> <span class="ket-sr-only">10,000+</span> <span class="ket-stat-label">Trips Completed</span>',
-    ),
-  );
-  assert.ok(flat.includes('>98%</span></span> <span class="ket-sr-only">98%</span> <span class="ket-stat-label">Customer Satisfaction</span>'));
-  assert.ok(!/stats-strip/.test(out), 'no black stats band on the home page');
+  assert.ok(!/ket-stats|statsStrip|stats-strip|Trips Completed|Customer Satisfaction/.test(out), 'no stats card or band');
+  const afterHero = out.slice(out.indexOf('</section>', out.indexOf('<section class="home-hero"')) + '</section>'.length);
+  assert.match(afterHero, /^\s*<!-- ABOUT SECTION -->\s*<section class="about-section" id="about">/);
 });
 
 test('hero search: accessible GET form to /packages inside the image frame', () => {

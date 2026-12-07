@@ -1,34 +1,50 @@
 import type { SiteContent } from '@/content/types';
-import { html, safeUrl } from '../html';
+import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, pageHero, sectionIntro } from '../partials';
+import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
+import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
 export function renderDestinations(c: SiteContent): string {
   const list = c.places.filter((p) => p.is_published).sort(byOrder('sort_order'));
 
-  const main = html`${pageHero({
-    breadcrumb: breadcrumb('Destinations'),
-    eyebrow: 'EXPLORE SOUTH INDIA',
-    title: 'Scenic Hills, Sacred Cities & *Coastal* Gateways',
-    description:
-      'Travel comfortably from Trichy across more than 120 South Indian cities — from misty tea sanctuaries in the Western Ghats to timeless temple corridors and ocean horizons.',
-    actions: [
-      ctaButton({ label: 'Explore Tour Packages', href: '/packages', icon: 'fas fa-arrow-right' }, 'btn-pill-primary'),
-      ctaButton({ label: 'Book Outstation Cab', href: '/booking?service=outstation' }, 'btn-pill-secondary'),
-    ],
-    meta: [
-      { icon: 'fas fa-map-marked-alt', text: '120+ Cities Covered' },
-      { icon: 'fas fa-mountain', text: 'Nilgiris & Western Ghats' },
-      { icon: 'fas fa-gopuram', text: 'Tamil Nadu Temple Circuits' },
-    ],
-    image: '/assets/munnar.jpg',
-    imageAlt: 'Munnar Hill Station Tea Valleys',
-    insetImage: '/assets/rameswaram.jpg',
-    insetAlt: 'Rameswaram Spiritual Gateway',
-  })}
-    <!-- CURVED TRANSITION -->
-${curve('warm-to-white', 'M0,18 C400,54 1040,0 1440,34 L1440,54 L0,54 Z', '#FFFFFF')}
+  // Hero cards: the featured destinations (as on the home page), topped up from the full list.
+  const featured = list.filter((p) => p.is_featured).sort(byOrder('featured_sort_order'));
+  const heroCards = [...featured, ...list.filter((p) => !p.is_featured)].slice(0, 4);
+
+  const main = html`    <!-- HERO: slim banner + destination cards overlapping its bottom edge -->
+    <section class="ds-hero kb-hero">
+      <div class="kb-banner">
+        ${heroImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200, eager: true })}
+        <div class="kb-banner-shade" aria-hidden="true"></div>
+        <div class="inner-container kb-banner-inner">
+          ${breadcrumb('Destinations')}
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">EXPLORE SOUTH INDIA</span>
+          </div>
+          <h1 class="kb-title">${richTitle('Scenic Hills, Sacred Cities & *Coastal* Gateways')}</h1>
+          <p class="kb-lead">Travel comfortably from Trichy across more than 120 South Indian cities — from misty tea sanctuaries in the Western Ghats to timeless temple corridors and ocean horizons.</p>
+        </div>
+      </div>
+      <div class="inner-container">
+        <ul class="ds-cards" aria-label="Featured destinations">
+${heroCards.map(
+  (p) => html`          <li class="ds-card">
+            <a href="#dest-${p.slug}" class="ds-card-link">
+              ${heroImg({ src: p.image, alt: p.image_alt, className: 'ds-card-img', sizes: '(max-width: 600px) 80vw, (max-width: 1024px) 45vw, 300px', width: 600, height: 750 })}
+              <span class="ds-card-shade" aria-hidden="true"></span>
+              <span class="ds-card-text">
+                <span class="ds-card-kicker">${p.kicker}</span>
+                <span class="ds-card-name">${p.name}</span>
+              </span>
+            </a>
+          </li>`,
+)}
+        </ul>
+      </div>
+    </section>
+
     <!-- DESTINATION COLLECTIONS -->
     <section class="page-section" id="destination-collections">
       <div class="inner-container">
@@ -40,7 +56,7 @@ ${filterBar('REGIONAL HIGHLIGHTS', 'Destinations Across Tamil Nadu & Beyond', '.
 ])}
         <div class="dest-feature-grid">
 ${list.map(
-  (p) => html`          <article class="dest-editorial-card" data-category="${p.categories.join(' ')}">
+  (p) => html`          <article class="dest-editorial-card" id="dest-${p.slug}" data-category="${p.categories.join(' ')}">
             <div class="dest-card-media">
               <img src="${safeUrl(p.image)}" alt="${p.image_alt}" loading="lazy">
               <div class="dest-card-overlay"></div>

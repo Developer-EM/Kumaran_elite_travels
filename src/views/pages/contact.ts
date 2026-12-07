@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
-import { html, safeUrl } from '../html';
+import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, ctaBand, ctaButton, curve, pageHero } from '../partials';
+import { breadcrumb, ctaBand, ctaButton, curve } from '../partials';
 import { waLink } from '@/lib/whatsapp';
 
 export function renderContact(c: SiteContent): string {
@@ -9,141 +9,124 @@ export function renderContact(c: SiteContent): string {
   const info = c.contact;
   const phone = info.phones[0];
 
-  const main = html`${pageHero({
-    compact: true,
-    breadcrumb: breadcrumb('Contact'),
-    eyebrow: p.hero.eyebrow,
-    title: p.hero.title,
-    description: p.hero.description,
-    actions: [
-      phone ? html`<a href="tel:${phone.tel}" class="btn-pill-primary"><i class="fas fa-phone-alt"></i> Call ${phone.display}</a>` : '',
-      html`<a href="${waLink(info.whatsapp_number, 'Hi Kumaran Elite Travels, I would like to enquire.')}"
-                target="_blank" rel="noopener noreferrer" class="btn-pill-secondary"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>`,
-    ],
-    image: p.hero.image,
-    imageAlt: p.hero.image_alt,
-    insetImage: p.hero.inset_image,
-    insetAlt: p.hero.inset_image_alt,
-    wideMain: true,
-  })}
-    <!-- CURVED TRANSITION -->
-${curve('warm-to-white', 'M0,18 C400,54 1040,0 1440,34 L1440,54 L0,54 Z', '#FFFFFF')}
-    <!-- CONTACT DETAILS & ENQUIRY FORM -->
-    <section class="page-section" id="contact-form-section">
-      <div class="inner-container">
-        <div class="contact-layout">
-          <!-- Left: Verified Contact Info -->
-          <div>
-            <div class="section-intro ket-mb-24">
-              <div class="section-eyebrow eyebrow-gold">
-                <span class="eyebrow-line"></span>
-                <span class="eyebrow-text">${p.info.eyebrow}</span>
-              </div>
-              <h2 class="section-title-serif">${p.info.title}</h2>
-              <p class="section-lead">${p.info.lead}</p>
-            </div>
+  const main = html`    <!-- HERO: the office map full width, the enquiry form card floating over it (below it on phones) -->
+    <section class="ct-hero" id="contact-form-section">
+      <div class="ct-map">
+        <iframe
+          title="${p.map.map_title}"
+          src="${safeUrl(info.map_embed_url)}"
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <p class="ct-map-caption">
+          <span class="ct-map-caption-text"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${p.map.title}</span>
+          <a href="${safeUrl(info.map_link_url)}" target="_blank" rel="noopener noreferrer">Open in Google Maps &#x2192;<span class="ket-sr-only"> (opens in a new tab)</span></a>
+        </p>
+      </div>
 
-            <div class="contact-info-stack">
-              <div class="contact-detail-card">
-                <div class="contact-detail-icon"><i class="fas fa-phone-alt"></i></div>
-                <div class="contact-detail-body">
-                  <h3>Phone Numbers</h3>
-${info.phones.map((ph) => html`                  <a href="tel:${ph.tel}">${ph.display}</a>`)}
-                </div>
-              </div>
-              <div class="contact-detail-card">
-                <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
-                <div class="contact-detail-body">
-                  <h3>Email Address</h3>
-                  <a href="mailto:${info.email}">${info.email}</a>
-                </div>
-              </div>
-              <div class="contact-detail-card">
-                <div class="contact-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
-                <div class="contact-detail-body">
-                  <h3>Office Address</h3>
-                  <p>${info.address_line1}, ${info.address_line2},<br>${info.address_line3}</p>
-                </div>
-              </div>
-              <div class="contact-detail-card">
-                <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
-                <div class="contact-detail-body">
-                  <h3>Working Hours</h3>
-                  <p>${info.hours_text}</p>
-                </div>
-              </div>
-            </div>
+      <div class="inner-container ct-hero-inner">
+        <div class="ct-card contact-form-panel">
+          ${breadcrumb('Contact')}
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">${p.hero.eyebrow}</span>
+          </div>
+          <h1 class="ct-title">${richTitle(p.hero.title)}</h1>
+          <p class="ct-lead">${p.hero.description}</p>
+          <div class="ct-quick">
+${
+  phone
+    ? html`            <a href="tel:${phone.tel}" class="ct-quick-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> Call ${phone.display}</a>
+`
+    : ''
+}            <a href="${waLink(info.whatsapp_number, 'Hi Kumaran Elite Travels, I would like to enquire.')}"
+              target="_blank" rel="noopener noreferrer" class="ct-quick-link ct-quick-link--wa"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp Us<span class="ket-sr-only"> (opens in a new tab)</span></a>
           </div>
 
-          <!-- Right: Validated Enquiry Form -->
-          <div class="contact-form-panel">
-            <h2>${p.form.title}</h2>
-            <p class="form-sub">${p.form.subtitle}</p>
-            <form id="contactPageForm" novalidate>
-              <div class="cf-grid">
-                <div class="cf-field">
-                  <label for="cf-name">Full Name *</label>
-                  <input type="text" id="cf-name" name="name" placeholder="e.g. Rajesh Kumar" required autocomplete="name" maxlength="100">
-                  <span class="cf-error" id="cf-name-error" aria-live="polite"></span>
-                </div>
-                <div class="cf-field">
-                  <label for="cf-phone">Phone Number *</label>
-                  <input type="tel" id="cf-phone" name="phone" placeholder="+91 98765 43210" required autocomplete="tel" maxlength="20">
-                  <span class="cf-error" id="cf-phone-error" aria-live="polite"></span>
-                </div>
-                <div class="cf-field">
-                  <label for="cf-email">Email Address (Optional)</label>
-                  <input type="email" id="cf-email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="200">
-                  <span class="cf-error" id="cf-email-error" aria-live="polite"></span>
-                </div>
-                <div class="cf-field">
-                  <label for="cf-service">Service Required *</label>
-                  <select id="cf-service" name="service" required>
-                    <option value="">Select a service</option>
-${p.form.services.map((s) => html`                    <option value="${s}">${s}</option>`)}
-                  </select>
-                  <span class="cf-error" id="cf-service-error" aria-live="polite"></span>
-                </div>
-                <div class="cf-field cf-field--full">
-                  <label for="cf-message">Trip Details / Message *</label>
-                  <textarea id="cf-message" name="message" rows="4"
-                    placeholder="Share your pickup location, destination, preferred dates, and passenger count..." required maxlength="2000"></textarea>
-                  <span class="cf-error" id="cf-message-error" aria-live="polite"></span>
-                </div>
+          <h2>${p.form.title}</h2>
+          <p class="form-sub">${p.form.subtitle}</p>
+          <form id="contactPageForm" novalidate>
+            <div class="cf-grid">
+              <div class="cf-field">
+                <label for="cf-name">Full Name *</label>
+                <input type="text" id="cf-name" name="name" placeholder="e.g. Rajesh Kumar" required autocomplete="name" maxlength="100">
+                <span class="cf-error" id="cf-name-error" aria-live="polite"></span>
               </div>
+              <div class="cf-field">
+                <label for="cf-phone">Phone Number *</label>
+                <input type="tel" id="cf-phone" name="phone" placeholder="+91 98765 43210" required autocomplete="tel" maxlength="20">
+                <span class="cf-error" id="cf-phone-error" aria-live="polite"></span>
+              </div>
+              <div class="cf-field">
+                <label for="cf-email">Email Address (Optional)</label>
+                <input type="email" id="cf-email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="200">
+                <span class="cf-error" id="cf-email-error" aria-live="polite"></span>
+              </div>
+              <div class="cf-field">
+                <label for="cf-service">Service Required *</label>
+                <select id="cf-service" name="service" required>
+                  <option value="">Select a service</option>
+${p.form.services.map((s) => html`                  <option value="${s}">${s}</option>`)}
+                </select>
+                <span class="cf-error" id="cf-service-error" aria-live="polite"></span>
+              </div>
+              <div class="cf-field cf-field--full">
+                <label for="cf-message">Trip Details / Message *</label>
+                <textarea id="cf-message" name="message" rows="4"
+                  placeholder="Share your pickup location, destination, preferred dates, and passenger count..." required maxlength="2000"></textarea>
+                <span class="cf-error" id="cf-message-error" aria-live="polite"></span>
+              </div>
+            </div>
 
-              <div class="cf-actions">
-                <button type="submit" class="btn-pill-primary"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
-                <button type="button" id="contactEmailBtn" class="btn-pill-secondary"><i class="fas fa-envelope"></i> Send via Email</button>
-              </div>
-              <div id="contactFormStatus" class="cf-status" role="status" aria-live="polite"></div>
-            </form>
-          </div>
+            <div class="cf-actions">
+              <button type="submit" class="btn-pill-primary"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
+              <button type="button" id="contactEmailBtn" class="btn-pill-secondary"><i class="fas fa-envelope"></i> Send via Email</button>
+            </div>
+            <div id="contactFormStatus" class="cf-status" role="status" aria-live="polite"></div>
+          </form>
         </div>
       </div>
     </section>
 
-    <!-- CURVED TRANSITION: WHITE TO CREAM MAP -->
-${curve('cream', 'M0,34 C460,0 980,54 1440,14 L1440,54 L0,54 Z', '#FBFAF7')}
-    <!-- VERIFIED OFFICE MAP -->
-    <section class="page-section page-section--cream">
+    <!-- CONTACT DETAILS: phone, email, address, hours -->
+    <section class="page-section page-section--cream ct-details">
       <div class="inner-container">
-        <div class="section-header-row ket-mb-24">
-          <div>
-            <div class="section-eyebrow eyebrow-gold">
-              <span class="eyebrow-line"></span>
-              <span class="eyebrow-text">${p.map.eyebrow}</span>
-            </div>
-            <h2 class="section-title-serif ket-mb-4">${p.map.title}</h2>
+        <div class="section-intro">
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">${p.info.eyebrow}</span>
           </div>
-          <a href="${safeUrl(info.map_link_url)}"
-            target="_blank" rel="noopener noreferrer" class="view-all-link">Open in Google Maps &#x2192;</a>
+          <h2 class="section-title-serif">${p.info.title}</h2>
+          <p class="section-lead">${p.info.lead}</p>
         </div>
-        <div class="map-frame-wrap">
-          <iframe
-            title="${p.map.map_title}"
-            src="${safeUrl(info.map_embed_url)}"
-            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+        <div class="contact-info-stack">
+          <div class="contact-detail-card">
+            <div class="contact-detail-icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="contact-detail-body">
+              <h3>Phone Numbers</h3>
+${info.phones.map((ph) => html`              <a href="tel:${ph.tel}">${ph.display}</a>`)}
+            </div>
+          </div>
+          <div class="contact-detail-card">
+            <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
+            <div class="contact-detail-body">
+              <h3>Email Address</h3>
+              <a href="mailto:${info.email}">${info.email}</a>
+            </div>
+          </div>
+          <div class="contact-detail-card">
+            <div class="contact-detail-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="contact-detail-body">
+              <h3>Office Address</h3>
+              <p>${info.address_line1}, ${info.address_line2},<br>${info.address_line3}</p>
+            </div>
+          </div>
+          <div class="contact-detail-card">
+            <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
+            <div class="contact-detail-body">
+              <h3>Working Hours</h3>
+              <p>${info.hours_text}</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

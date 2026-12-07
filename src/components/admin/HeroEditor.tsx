@@ -56,7 +56,7 @@ function useImageSize(url: string | null): string {
 }
 
 /** URL field with upload, preview and remove. */
-function ImagePicker(props: {
+export function ImagePicker(props: {
   label: string;
   value: string | null;
   onChange: (url: string | null) => void;

@@ -250,6 +250,36 @@
     });
   });
 
+  // --- HERO CATEGORY TABS: keyboard support (only tab lists marked data-tabs-keys) ---
+  // Left/Right (and Up/Down) move to the previous/next tab and select it, Home/End jump to the
+  // first/last; only the selected tab is in the Tab order (roving tabindex). Selecting a tab is
+  // a click, so the filter above (and the package search status) run exactly as for a mouse.
+  document.querySelectorAll('[data-tabs-keys]').forEach(function (list) {
+    const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    function syncTabIndex() {
+      tabs.forEach(function (t) {
+        t.setAttribute('tabindex', t.getAttribute('aria-selected') === 'true' ? '0' : '-1');
+      });
+    }
+    list.addEventListener('click', syncTabIndex); // runs after the tab's own click handler
+    list.addEventListener('keydown', function (e) {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let to = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = tabs.length - 1;
+      if (to < 0) return;
+      e.preventDefault();
+      tabs[to].focus();
+      tabs[to].click();
+      tabs[to].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    syncTabIndex();
+  });
+
   // --- PACKAGES SEARCH (from the home-page hero: /packages?search=<term>) ---
   // Every word of the term must appear in the card's name, destination or tags (case-insensitive).
   // Works together with the category pills above the grid.
@@ -294,6 +324,88 @@
 
     const list = document.getElementById('packages-list');
     if (list) list.scrollIntoView({ block: 'start', behavior: 'instant' }); // jump to the results
+  })();
+
+  // --- ABOUT BANNER SLIDESHOW ---
+  // Crossfades every data-interval seconds, pauses on hover/focus and while the tab is hidden.
+  // Slides after the first load only after the page has loaded. With reduced motion only the
+  // first image shows (pages.css hides the rest) and nothing runs.
+  (function initAboutSlideshow() {
+    const media = document.getElementById('aboutBannerSlides');
+    if (!media) return;
+    const slides = Array.from(media.querySelectorAll('.about-banner-slide'));
+    const dotsBox = media.parentElement.querySelector('.about-banner-dots');
+    if (slides.length < 2 || !dotsBox) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const dots = Array.from(dotsBox.querySelectorAll('.about-banner-dot'));
+    const delay = Math.min(10, Math.max(3, Number(media.getAttribute('data-interval')) || 5)) * 1000;
+    const banner = media.parentElement;
+    let current = 0;
+    let timer = null;
+    let paused = false;
+
+    function loadSlide(slide) {
+      const img = slide.querySelector('img[data-src]');
+      if (!img) return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+      img.removeAttribute('data-srcset');
+    }
+    function loadAll() {
+      slides.forEach(loadSlide);
+    }
+    if (document.readyState === 'complete') loadAll();
+    else window.addEventListener('load', loadAll, { once: true });
+
+    function show(index) {
+      const next = (index + slides.length) % slides.length;
+      if (next === current) return;
+      loadSlide(slides[next]);
+      slides[current].classList.remove('is-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      slides[next].classList.add('is-active');
+      slides[next].removeAttribute('aria-hidden');
+      dots[current].setAttribute('aria-pressed', 'false');
+      dots[next].setAttribute('aria-pressed', 'true');
+      current = next;
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+    }
+    function start() {
+      stop();
+      if (!paused && !document.hidden) timer = setInterval(function () { show(current + 1); }, delay);
+    }
+
+    dots.forEach(function (dot, i) {
+      dot.addEventListener('click', function () {
+        show(i);
+        start();
+      });
+    });
+    // Arrow keys move between the dots (and slides).
+    dotsBox.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const to = (current + (e.key === 'ArrowRight' ? 1 : -1) + slides.length) % slides.length;
+      show(to);
+      dots[to].focus();
+    });
+    banner.addEventListener('mouseenter', function () { paused = true; stop(); });
+    banner.addEventListener('mouseleave', function () { paused = false; start(); });
+    banner.addEventListener('focusin', function () { paused = true; stop(); });
+    banner.addEventListener('focusout', function (e) {
+      if (banner.contains(e.relatedTarget)) return;
+      paused = false;
+      start();
+    });
+    document.addEventListener('visibilitychange', start);
+
+    dotsBox.hidden = false;
+    start();
   })();
 
   // --- CONTACT PAGE FORM VALIDATION & SUBMISSION ---

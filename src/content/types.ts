@@ -96,7 +96,30 @@ export interface HomeAboutContent {
   link_label: string;
 }
 
+/** One About banner slide. `size` is read from the file when content loads (not stored). */
+export interface AboutBannerSlide {
+  image: string;
+  alt: string;
+  size?: ImageSize | null;
+}
+
+/** About page banner (admin: About page → Banner). Stored in the "about" page document. */
+export interface AboutBanner {
+  mode: 'single' | 'slideshow';
+  /** Single image mode: image, optional phone image (≤ 767 px), alt text (empty = decorative). */
+  image: string;
+  image_mobile: string | null;
+  image_alt: string;
+  /** Slideshow mode: 2–6 slides, auto-advance every `interval` seconds (3–10). */
+  slides: AboutBannerSlide[];
+  interval: number;
+  image_size?: ImageSize | null;
+  image_mobile_size?: ImageSize | null;
+}
+
 export interface AboutPageContent {
+  /** Missing in documents saved before the banner existed: normalizeAboutBanner() fills it in. */
+  banner?: AboutBanner;
   hero: {
     eyebrow: string;
     title: string;

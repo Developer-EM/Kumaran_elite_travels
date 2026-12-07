@@ -317,10 +317,6 @@ export const CONTACT_PAGE_FIELDS: Field[] = [
   { kind: 'text', name: 'hero.eyebrow', label: 'Eyebrow', max: 120 },
   { kind: 'text', name: 'hero.title', label: 'Title', max: 200, help: 'Wrap words in *asterisks* for the gold accent.' },
   { kind: 'textarea', name: 'hero.description', label: 'Description', rows: 3, max: 800 },
-  { kind: 'image', name: 'hero.image', label: 'Main image' },
-  { kind: 'text', name: 'hero.image_alt', label: 'Main image description', max: 200 },
-  { kind: 'image', name: 'hero.inset_image', label: 'Small image' },
-  { kind: 'text', name: 'hero.inset_image_alt', label: 'Small image description', max: 200 },
   { kind: 'section', label: 'Contact details block' },
   { kind: 'text', name: 'info.eyebrow', label: 'Eyebrow', max: 120 },
   { kind: 'text', name: 'info.title', label: 'Title', max: 200 },
@@ -347,7 +343,7 @@ const titled: PipeKey[] = [
 ];
 
 export const ABOUT_PAGE_FIELDS: Field[] = [
-  { kind: 'section', label: 'About page — top section' },
+  { kind: 'section', label: 'About page — banner texts and intro (the banner image is edited above)' },
   { kind: 'text', name: 'hero.eyebrow', label: 'Eyebrow', max: 120 },
   { kind: 'text', name: 'hero.title', label: 'Title', max: 200, help: 'Wrap words in *asterisks* for the gold accent.' },
   { kind: 'textarea', name: 'hero.description', label: 'Description', rows: 3, max: 800 },

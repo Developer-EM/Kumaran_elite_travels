@@ -10,7 +10,7 @@ import { waLink } from '@/lib/whatsapp';
 import { isAnnouncementLive } from '@/lib/hero';
 import { absoluteUrl } from '@/lib/site';
 
-export type NavKey = 'home' | 'about' | 'services' | 'packages' | 'destinations' | 'vehicles' | 'contact' | 'none';
+export type NavKey = 'home' | 'about' | 'services' | 'packages' | 'destinations' | 'gallery' | 'vehicles' | 'contact' | 'none';
 
 export interface LayoutOptions {
   variant: 'home' | 'inner';
@@ -41,7 +41,7 @@ export const DEFAULT_ENQUIRY_SERVICES = [
 ];
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '7';
+const ASSET_VERSION = '9';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 function travelAgencyJsonLd(c: ContactInfo) {
@@ -179,6 +179,7 @@ function renderHeader(o: LayoutOptions) {
       </div>
       ${navLink('/packages', 'Packages', 'packages', a)}
       ${navLink('/destinations', 'Destinations', 'destinations', a)}
+      ${navLink('/gallery', 'Gallery', 'gallery', a)}
       ${navLink('/vehicles', 'Vehicles', 'vehicles', a)}
       ${navLink('/contact', 'Contact', 'contact', a)}
     </div>
@@ -194,6 +195,7 @@ function renderHeader(o: LayoutOptions) {
     ${mobileLink('/services', 'Services', 'services', a)}
     ${mobileLink('/packages', 'Packages', 'packages', a)}
     ${mobileLink('/destinations', 'Destinations', 'destinations', a)}
+    ${mobileLink('/gallery', 'Gallery', 'gallery', a)}
     ${mobileLink('/vehicles', 'Vehicles', 'vehicles', a)}
     ${mobileLink('/contact', 'Contact', 'contact', a)}
   </div>

@@ -28,6 +28,7 @@ import { seedContent } from '@/content/seed-data';
 import { publicDb } from './supabase/public';
 import { heroImage, normalizeAnnouncement, normalizeHero } from './hero';
 import { probeImageSize } from './image-size';
+import { normalizeAboutBanner } from './about-banner';
 import { siteUrl } from './site';
 
 export const CONTENT_TAG = 'site-content';
@@ -42,6 +43,21 @@ export async function withHeroSizes(hero: HeroSection): Promise<HeroSection> {
     probeImageSize(hero.image_mobile, siteUrl()),
   ]);
   return { ...hero, image_size, image_mobile_size };
+}
+
+/**
+ * Resolves the About banner (defaults for documents saved before it existed) and adds the
+ * natural pixel size of its images, for width/height attributes. Cached with the rest of the content.
+ */
+export async function withAboutBanner(about: AboutPageContent): Promise<AboutPageContent> {
+  const b = normalizeAboutBanner(about);
+  const origin = siteUrl();
+  const [image_size, image_mobile_size, ...slideSizes] = await Promise.all([
+    b.mode === 'single' ? probeImageSize(b.image, origin) : null,
+    b.mode === 'single' ? probeImageSize(b.image_mobile, origin) : null,
+    ...b.slides.map((s) => (b.mode === 'slideshow' ? probeImageSize(s.image, origin) : null)),
+  ]);
+  return { ...about, banner: { ...b, image_size, image_mobile_size, slides: b.slides.map((s, i) => ({ ...s, size: slideSizes[i] ?? null })) } };
 }
 
 function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
@@ -79,7 +95,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
     announcement: normalizeAnnouncement(announcement.data as Record<string, unknown> | null),
     stats: page<Stat[]>('stats'),
     homeAbout: page<HomeAboutContent>('home_about'),
-    about: page<AboutPageContent>('about'),
+    about: await withAboutBanner(page<AboutPageContent>('about')),
     contactPage: page<ContactPageContent>('contact'),
     seo: Object.fromEntries((must(seo, 'SEO meta') as SeoMeta[]).map((s) => [s.page_key, s])),
     services: must(services, 'services') as Service[],
@@ -91,14 +107,14 @@ async function loadFromSupabase(): Promise<SiteContent> {
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v3'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v4'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });
 
 export async function getSiteContent(): Promise<SiteContent> {
   const source = process.env.CONTENT_SOURCE ?? 'supabase';
-  if (source === 'seed') return { ...seedContent, hero: await withHeroSizes(seedContent.hero) };
+  if (source === 'seed') return { ...seedContent, hero: await withHeroSizes(seedContent.hero), about: await withAboutBanner(seedContent.about) };
   if (source !== 'supabase') throw new Error(`Unknown CONTENT_SOURCE "${source}"`);
   return cachedSupabaseContent();
 }

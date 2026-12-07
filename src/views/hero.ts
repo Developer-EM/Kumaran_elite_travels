@@ -1,10 +1,11 @@
 /**
- * Home hero: one full-bleed image with the site search bar near its bottom edge. The statistics
- * card (src/views/pages/home.ts) straddles that edge.
+ * Home hero: one image under a dark overlay, with the visible page title and the site search bar
+ * centred on it. The next section starts right below its straight bottom edge.
  *
- * Sizing (home.css "3. HERO"): the height follows the viewport, not the image — the first
- * screen below the header and announcement bar, within 420–780 px — so the image and the search
- * bar are always visible without scrolling. The image covers the hero (object-fit: cover).
+ * Sizing (home.css "3. HERO"): the height follows the viewport, not the image — the first screen
+ * below the header and announcement bar (within 520–960 px); on phones (≤ 600 px) about 72svh,
+ * within 460–620 px — so the title and the search bar are always visible without scrolling.
+ * The image covers the hero (object-fit: cover).
  * Phones (≤ 767 px) use the optional phone image, or the same image cropped around an
  * admin-chosen focus point.
  */
@@ -13,8 +14,9 @@ import { html, safeUrl, type SafeHtml } from './html';
 import { heroImage } from '@/lib/hero';
 import { fallbackUrl, srcSet } from '@/lib/images';
 
-/** Phone hero height (home.css: 65svh) — used to estimate the rendered image width for `sizes`. */
-const MOBILE_HERO_VH = 65;
+/** Hero heights (home.css): ≤ 600 px about 72svh, 601–767 px the first screen — used to estimate the rendered image width for `sizes`. */
+const PHONE_HERO_VH = 72;
+const SMALL_TABLET_HERO_VH = 100;
 
 /** Phones without a phone image: horizontal focus of the crop. A number only: safe in style="". */
 function focusVar(h: HeroSection): string {
@@ -24,8 +26,9 @@ function focusVar(h: HeroSection): string {
 /** `sizes` for the desktop image: full width; on phones (no phone image) the crop is height-led. */
 function desktopSizes(size: ImageSize | null, hasMobileImage: boolean): string {
   if (hasMobileImage || !size) return '100vw';
-  // Image covers a 65svh-tall hero: rendered width = 65vh × image ratio (wider than a portrait phone).
-  return `(max-width: 767px) ${Math.ceil((MOBILE_HERO_VH * size.width) / size.height)}vh, 100vw`;
+  // Image covers a height-led hero: rendered width = hero height × image ratio (wider than a portrait phone).
+  const vh = (heroVh: number) => Math.ceil((heroVh * size.width) / size.height);
+  return `(max-width: 600px) ${vh(PHONE_HERO_VH)}vh, (max-width: 767px) ${vh(SMALL_TABLET_HERO_VH)}vh, 100vw`;
 }
 
 function renderPicture(h: HeroSection): SafeHtml {
@@ -64,11 +67,14 @@ function renderSearch(): SafeHtml {
 
 export function renderHero(hero: HeroSection): SafeHtml {
   const style = focusVar(hero);
-  return html`    <!-- HERO: one image (CMS: Home page → Hero) -->
-    <h1 class="ket-sr-only">Kumaran Elite Travels — Tours and Travels</h1>
+  return html`    <!-- HERO: one full-screen image (CMS: Home page → Hero), visible title and search -->
     <section class="home-hero" id="home"${style ? html` style="${style}"` : ''}>
       <div class="ket-hero-frame">
         ${renderPicture(hero)}
+      </div>
+      <div class="ket-hero-shade" aria-hidden="true"></div>
+      <div class="ket-hero-content">
+        <h1 class="ket-hero-title" id="homeHeroTitle">Kumaran Elite Travels<span class="ket-sr-only"> — </span><span class="ket-hero-sub">Tours and Travels</span></h1>
         ${renderSearch()}
       </div>
     </section>

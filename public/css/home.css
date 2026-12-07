@@ -417,16 +417,16 @@ body.home-page section {
 }
 
 /* ===========================
-   3. HERO — one full-bleed image that fits the first screen
+   3. HERO — one image with a centred title and search bar
    The height follows the viewport, not the image: the screen below the sticky header and the
-   announcement bar (when shown), within 420–780 px. The image covers it (never stretched).
-   The bottom edge is a straight line; the statistics card (section 3b) straddles it, so the
-   search bar sits half a card height + 24 px above that edge.
+   announcement bar (when shown), within 520–960 px; on phones (≤ 600 px) about 72% of the
+   screen, within 460–620 px, so the image, title and search bar fit without scrolling. The
+   image covers it (never stretched) under a dark overlay that keeps the white title readable.
+   The bottom edge is a straight line; the next section starts right below it.
    =========================== */
 :root {
-  --ket-nav-h: 70px; /* .home-nav height; smaller below 992 / 769 px (end of this section) */
+  --ket-nav-h: 70px; /* .home-nav height; smaller below 992 / 768 px (end of this section) */
   --ket-ann-h: 0px;
-  --ket-stats-half: 64px; /* half of .ket-stats-list's height (section 3b) */
 }
 
 /* Announcement bar shown: it is 40px tall (site-extras.css). Dismissing it removes the class. */
@@ -439,8 +439,8 @@ body.has-announcement {
   width: 100%;
   height: calc(100vh - var(--ket-nav-h) - var(--ket-ann-h));
   height: calc(100svh - var(--ket-nav-h) - var(--ket-ann-h)); /* svh: mobile browser bars */
-  min-height: 420px;
-  max-height: 780px;
+  min-height: 520px;
+  max-height: 960px;
   padding: 0; /* style.css pads every <section> */
   overflow: hidden;
   background: #111111; /* shown only while the image loads */
@@ -459,6 +459,8 @@ body.has-announcement {
   display: block;
 }
 
+/* The image covers the hero like background-size: cover; the car on the road sits in the
+   photo's lower half. */
 .ket-hero-img {
   position: absolute;
   inset: 0;
@@ -467,35 +469,85 @@ body.has-announcement {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  /* The photo's subject (car on the road) is in its lower half: keep it above the stats card. */
-  object-position: center 65%;
+  object-position: center 60%;
 }
 
-/* Search bar: centred near the bottom of the image, 24px clear of the statistics card that
-   overlaps the hero's bottom edge. Absolutely positioned, so it never changes the hero's size
-   or pushes other content. */
-.ket-hero-search {
+/* Dark overlay: at least 55% black behind the centre text, so white text stays above 4.5:1 even
+   on a white photo; lighter at the top so the photo still reads. */
+.ket-hero-shade {
   position: absolute;
-  left: 50%;
-  bottom: calc(var(--ket-stats-half) + 24px);
-  z-index: 3;
-  transform: translateX(-50%);
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+}
+
+/* Title and search, centred; the absolute box never changes the hero's size. */
+.ket-hero-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 32px);
+  padding: 24px 4%;
+  text-align: center;
+}
+
+/* About 28 px on a 375 px phone, 30 px at 430, 42 at 768, 66 at 1440. */
+.ket-hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 18ch;
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 0.9rem + 3.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+/* Tagline: about 12 px on phones, 16 px on desktops */
+.ket-hero-sub {
+  font-family: var(--sans);
+  font-size: clamp(0.72rem, 0.62rem + 0.35vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Search bar: one white rounded bar — magnifier, input, Search button. */
+.ket-hero-search {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 60%;
-  max-width: 720px;
+  width: 100%;
+  max-width: 680px;
   margin: 0;
-  padding: 6px 6px 6px 20px;
+  padding: 5px 5px 5px 20px;
+  border: 0;
   border-radius: 999px;
   background: #ffffff;
   color: var(--black);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   font-family: var(--sans);
 }
 
+/* Focus: one gold ring around the whole bar (visible on the dark photo) */
 .ket-hero-search:focus-within {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 5px var(--black);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25), 0 0 0 3px var(--gold-light);
 }
 
 .ket-hero-search-icon {
@@ -508,11 +560,11 @@ body.has-announcement {
 .ket-hero-search-input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
+  height: 46px;
   margin: 0;
   padding: 0;
   border: 0;
-  outline: none;
+  outline: none; /* the bar's ring shows focus */
   background: transparent;
   color: var(--black);
   font-family: var(--sans);
@@ -524,7 +576,7 @@ body.has-announcement {
 }
 
 .ket-hero-search-input::placeholder {
-  color: var(--gray-light);
+  color: #6b6b6b; /* 5.3:1 on white */
   opacity: 1;
 }
 
@@ -537,9 +589,9 @@ body.has-announcement {
 
 .ket-hero-search-btn {
   flex: none;
+  height: 46px;
   min-width: 44px;
-  min-height: 44px;
-  padding: 0 28px;
+  padding: 0 26px;
   border: 0;
   border-radius: 999px;
   background: var(--black);
@@ -556,52 +608,8 @@ body.has-announcement {
 }
 
 .ket-hero-search-btn:focus-visible {
-  outline: 2px solid var(--black);
-  outline-offset: 3px;
-}
-
-@media (max-width: 767px) {
-  .ket-hero-search {
-    gap: 6px;
-    width: 90%;
-    padding: 4px 4px 4px 12px;
-  }
-
-  .ket-hero-search-icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .ket-hero-search-btn {
-    padding: 0 16px;
-    font-size: 14px;
-  }
-
-  /* Only the placeholder shrinks, so it fits; typed text stays 16px (no iOS zoom). */
-  .ket-hero-search-input::placeholder {
-    font-size: 15px;
-  }
-}
-
-@media (max-width: 400px) {
-  .ket-hero-search-input::placeholder {
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 380px) {
-  .ket-hero-search {
-    gap: 4px;
-    padding-left: 10px;
-  }
-
-  .ket-hero-search-btn {
-    padding: 0 13px;
-  }
-
-  .ket-hero-search-input::placeholder {
-    font-size: 13px;
-  }
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 @media (max-width: 991px) {
@@ -610,24 +618,10 @@ body.has-announcement {
   }
 }
 
-/* Tablets: about 70% of the screen height. */
-@media (max-width: 1024px) {
-  .home-hero {
-    height: 70vh;
-    height: 70svh;
-  }
-}
-
-/* Phones: about 65% of the screen height; the phone image, or the same image cropped around
-   the admin-chosen focus point. The 2 × 2 statistics card is taller (section 3b). */
+/* Phones: the phone image, or the same image cropped around the admin-chosen focus point. */
 @media (max-width: 767px) {
   :root {
     --ket-nav-h: 62px;
-  }
-
-  .home-hero {
-    height: 65vh;
-    height: 65svh;
   }
 
   .ket-hero-img {
@@ -635,107 +629,104 @@ body.has-announcement {
   }
 }
 
-/* ===========================
-   3b. STATISTICS CARD — straddles the hero's bottom edge (Home only; the About page keeps
-   .stats-strip). The list has a fixed height so it can be pulled up by exactly half of it
-   (--ket-stats-half); the section after it starts 56px below the card.
-   =========================== */
-.ket-stats {
-  position: relative;
-  z-index: 3;
-  width: 92%;
-  max-width: 1000px;
-  margin: calc(-1 * var(--ket-stats-half)) auto -16px; /* + the next section's 72px padding = 56px */
-  padding: 0; /* style.css pads every <section> */
-}
-
-.ket-stats-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: calc(2 * var(--ket-stats-half));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e6e6e6;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.ket-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 12px;
-  text-align: center;
-}
-
-.ket-stat + .ket-stat {
-  border-left: 1px solid #e6e6e6;
-}
-
-/* The box is sized by the (invisible) final value and the counting value starts at its left
-   edge, so counting never moves anything (no layout shift). Grid boxes are as tall as the
-   line-height, so the height does not change when the web font loads. */
-.ket-stat-num {
-  display: grid;
-  font-family: var(--serif);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--black);
-  font-variant-numeric: lining-nums tabular-nums; /* Playfair defaults to old-style figures */
-  white-space: nowrap;
-}
-
-.ket-stat-final,
-.ket-stat-count {
-  grid-area: 1 / 1;
-  justify-self: start;
-}
-
-.ket-stat-final {
-  visibility: hidden;
-}
-
-.ket-stat-label {
-  display: block;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--gray);
-}
-
-/* Below 900px: 2 × 2, with thin lines between rows and columns. */
-@media (max-width: 899px) {
-  :root {
-    --ket-stats-half: 88px;
+/* Phones: a shorter hero and a compact one-row bar (max 480 px). The fixed "Enquiry Now" tab is
+   a 31 px strip on the right edge at mid-screen: the content keeps 40 px clear of that edge, so
+   the bar is about 85% of the width and never runs under the tab. */
+@media (max-width: 600px) {
+  .home-hero {
+    height: 72vh;
+    height: 72svh;
+    min-height: 460px;
+    max-height: 620px;
   }
 
-  .ket-stats-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: var(--ket-stats-half);
+  .ket-hero-content {
+    padding-left: 4%;
+    padding-right: 40px;
   }
 
-  .ket-stat + .ket-stat {
-    border-left: 0;
+  .ket-hero-search {
+    gap: 8px;
+    max-width: 480px;
+    padding: 4px 4px 4px 14px;
   }
 
-  .ket-stat:nth-child(even) {
-    border-left: 1px solid #e6e6e6;
+  .ket-hero-search-icon {
+    width: 18px;
+    height: 18px;
   }
 
-  .ket-stat:nth-child(n + 3) {
-    border-top: 1px solid #e6e6e6;
+  .ket-hero-search-input,
+  .ket-hero-search-btn {
+    height: 44px;
   }
 
-  .ket-stat-num {
-    font-size: 28px;
+  .ket-hero-search-btn {
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  /* Only the placeholder shrinks, so it fits; typed text stays 16px (no iOS zoom). */
+  .ket-hero-search-input::placeholder {
+    font-size: 14px;
+  }
+}
+
+/* Narrow phones (under 400 px): too tight for one row without cutting off the placeholder, so two
+   equal 46 px pills — the field (magnifier inside it) above the button. No white frame around
+   the button. */
+@media (max-width: 399px) {
+  .ket-hero-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ket-hero-search:focus-within {
+    box-shadow: none;
+  }
+
+  .ket-hero-search-icon {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    z-index: 1;
+  }
+
+  .ket-hero-search-input,
+  .ket-hero-search-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 999px;
+  }
+
+  .ket-hero-search-input {
+    padding: 0 16px 0 42px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  }
+
+  .ket-hero-search-input:focus {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25), 0 0 0 3px var(--gold-light);
+  }
+
+  .ket-hero-search-btn:focus-visible {
+    outline-color: var(--gold-light);
+  }
+}
+
+/* 320–339 px: the placeholder alone shrinks so it fits; typed text stays 16px. */
+@media (max-width: 339px) {
+  .ket-hero-search-input {
+    padding-right: 12px;
+  }
+
+  .ket-hero-search-input::placeholder {
+    font-size: 13px;
   }
 }
 
