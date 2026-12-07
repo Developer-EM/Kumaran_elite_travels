@@ -3,8 +3,8 @@
  * centred on it. The next section starts right below its straight bottom edge.
  *
  * Sizing (home.css "3. HERO"): the height follows the viewport, not the image — the first screen
- * below the header and announcement bar (within 520–960 px); on phones (≤ 600 px) about 72svh,
- * within 460–620 px — so the title and the search bar are always visible without scrolling.
+ * below the header and announcement bar (within 520–960 px); on phones (≤ 767 px) about 62svh,
+ * within 380–520 px — so the title and the search bar are always visible without scrolling.
  * The image covers the hero (object-fit: cover).
  * Phones (≤ 767 px) use the optional phone image, or the same image cropped around an
  * admin-chosen focus point.
@@ -14,9 +14,8 @@ import { html, safeUrl, type SafeHtml } from './html';
 import { heroImage } from '@/lib/hero';
 import { fallbackUrl, srcSet } from '@/lib/images';
 
-/** Hero heights (home.css): ≤ 600 px about 72svh, 601–767 px the first screen — used to estimate the rendered image width for `sizes`. */
-const PHONE_HERO_VH = 72;
-const SMALL_TABLET_HERO_VH = 100;
+/** Hero height on phones (home.css, ≤ 767 px: about 62svh) — used to estimate the rendered image width for `sizes`. */
+const PHONE_HERO_VH = 62;
 
 /** Phones without a phone image: horizontal focus of the crop. A number only: safe in style="". */
 function focusVar(h: HeroSection): string {
@@ -28,7 +27,7 @@ function desktopSizes(size: ImageSize | null, hasMobileImage: boolean): string {
   if (hasMobileImage || !size) return '100vw';
   // Image covers a height-led hero: rendered width = hero height × image ratio (wider than a portrait phone).
   const vh = (heroVh: number) => Math.ceil((heroVh * size.width) / size.height);
-  return `(max-width: 600px) ${vh(PHONE_HERO_VH)}vh, (max-width: 767px) ${vh(SMALL_TABLET_HERO_VH)}vh, 100vw`;
+  return `(max-width: 767px) ${vh(PHONE_HERO_VH)}vh, 100vw`;
 }
 
 function renderPicture(h: HeroSection): SafeHtml {

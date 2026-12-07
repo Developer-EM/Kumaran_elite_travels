@@ -2,6 +2,7 @@ import type { SiteContent } from '@/content/types';
 import { html, raw, richTitle, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
 import { renderHero } from '../hero';
+import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
 export function renderHome(c: SiteContent): string {
@@ -17,11 +18,10 @@ export function renderHome(c: SiteContent): string {
 ${renderHero(c.hero)}
     <!-- ABOUT SECTION -->
     <section class="about-section" id="about">
+      <div class="about-image-col">
+        ${heroImg({ src: c.homeAbout.image, alt: c.homeAbout.image_alt, className: 'about-hero-img', sizes: '100vw', width: 1920, height: 400 })}
+      </div>
       <div class="about-inner">
-        <div class="about-image-col">
-          <img src="${safeUrl(c.homeAbout.image)}" alt="${c.homeAbout.image_alt}"
-            class="about-hero-img" loading="lazy">
-        </div>
         <div class="about-content-col">
           <div class="section-eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${c.homeAbout.eyebrow}</span>
           </div>
@@ -30,7 +30,7 @@ ${c.homeAbout.paragraphs.map((p) => html`          <p class="about-text">${p}</p
           <div class="about-pillars">
 ${c.homeAbout.pillars.map((p) => html`            <div class="about-pillar"><i class="${p.icon}"></i><span>${p.text}</span></div>`)}
           </div>
-          <a href="/about" class="about-learn-more">${c.homeAbout.link_label} <svg viewBox="0 0 24 24" fill="none">
+          <a href="/about" class="about-learn-more"><span class="about-lm-full">${c.homeAbout.link_label}</span><span class="about-lm-short">Read more<span class="ket-sr-only"> about us</span></span> <svg viewBox="0 0 24 24" fill="none">
               <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg></a>
         </div>

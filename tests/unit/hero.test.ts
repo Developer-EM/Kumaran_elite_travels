@@ -63,8 +63,8 @@ test('hero markup: full-bleed responsive image, high priority, no aspect-ratio s
   assert.ok(!/loading="lazy"/.test(out));
   // No candidate claims to be wider than the file: 1920 is requested but labelled 1376w (the optimizer does not enlarge).
   assert.ok(out.includes('w=1200&amp;q=75 1200w, /_next/image?url=%2Fassets%2Fa.jpg&amp;w=1920&amp;q=75 1376w"'));
-  // Height-led crop: phones (72svh hero) 72vh × 1376/768 wide; 601–767 px (full-height hero) 100vh × 1376/768.
-  assert.ok(out.includes('sizes="(max-width: 600px) 129vh, (max-width: 767px) 180vh, 100vw"'));
+  // Height-led crop on phones (≤ 767 px, 62svh hero): 62vh × 1376/768 wide.
+  assert.ok(out.includes('sizes="(max-width: 767px) 112vh, 100vw"'));
 });
 
 test('hero markup: phones crop around the focus point, or use the phone image', () => {

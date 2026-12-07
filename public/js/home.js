@@ -216,6 +216,9 @@
     tab.addEventListener('click', () => {
       const filter = tab.getAttribute('data-filter');
       filterServices(filter);
+      // Phones: the cards are a sideways scroller — start the new set from its first card.
+      const grid = document.getElementById('services-grid');
+      if (grid) grid.scrollLeft = 0;
     });
   });
   // Initial state: 'all' filter with max 3 cards
