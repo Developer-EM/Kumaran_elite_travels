@@ -37,7 +37,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '17';
+const ASSET_VERSION = '19';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
@@ -267,7 +267,7 @@ ${c.phones.map(
         </div>
       </div>
       <div class="footer-bottom">
-        <div class="footer-copy">&copy; <span id="year">${new Date().getFullYear()}</span> <span>Kumaran Elite Travels</span>. All rights reserved. Made with MID Technologies</div>
+        <div class="footer-copy">&copy; <span id="year">${new Date().getFullYear()}</span> <span>Kumaran Elite Travels</span>. All rights reserved. Made with <a href="https://madeby-mid.com/" target="_blank" rel="noopener noreferrer" class="footer-credit-link">MID Technologies</a></div>
       </div>
     </div>
   </footer>

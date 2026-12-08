@@ -271,6 +271,22 @@
   color: var(--gold-light);
 }
 
+/* "MID Technologies" credit: the line's muted colour with a thin underline; gold on hover/focus */
+.site-footer .footer-credit-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.site-footer .footer-credit-link:hover,
+.site-footer .footer-credit-link:focus-visible {
+  color: var(--gold-light);
+  text-decoration-color: currentColor;
+}
+
 /* Touch screens (below 1024px): every link row is at least 44px tall */
 @media (max-width: 1023px) {
   .site-footer .footer-col ul li {
