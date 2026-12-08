@@ -261,71 +261,6 @@ body.home-page section {
   width: 100%;
 }
 
-/* Services dropdown */
-.nav-dropdown {
-  position: relative;
-}
-
-.nav-dropdown>a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav-dropdown .dropdown-arrow {
-  width: 10px;
-  height: 10px;
-  vertical-align: middle;
-  fill: currentColor;
-  transition: transform var(--transition);
-}
-
-.nav-dropdown:hover .dropdown-arrow {
-  transform: rotate(180deg);
-}
-
-.nav-dropdown .dropdown-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: #ffffff;
-  min-width: 210px;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  border: 1px solid var(--border-light);
-  padding: 8px 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition: all 0.25s ease;
-  z-index: 100;
-}
-
-.nav-dropdown:hover .dropdown-menu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.nav-dropdown .dropdown-menu a {
-  display: block;
-  padding: 9px 20px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--black);
-  transition: background 0.2s, color 0.2s;
-  position: relative;
-}
-
-.nav-dropdown .dropdown-menu a::after {
-  display: none;
-}
-
-.nav-dropdown .dropdown-menu a:hover {
-  background: #f4f4f5;
-  color: #000000;
-}
-
 .nav-search-btn {
   background: none;
   border: none;
@@ -1271,53 +1206,6 @@ body.home-page .seo-content strong {
 }
 
 /* ===========================
-   10. FOOTER (home-page override)
-   =========================== */
-body.home-page footer {
-  background: var(--black);
-  border-top: none;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-body.home-page .footer-logo-text .brand,
-body.home-page .footer-col h4 {
-  color: #fff;
-}
-
-body.home-page .footer-col ul li a {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-body.home-page .footer-col ul li a:hover {
-  color: var(--gold-light);
-}
-
-body.home-page .footer-desc,
-body.home-page .contact-text {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-body.home-page .footer-copy {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-body.home-page .footer-copy span {
-  color: var(--gold-light);
-}
-
-body.home-page .footer-bottom {
-  border-top-color: rgba(255, 255, 255, 0.1);
-}
-
-body.home-page .footer-grid {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-body.home-page .footer-logo-text .sub {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-/* ===========================
    11. FLOATING BUTTONS (override)
    =========================== */
 body.home-page .float-btn.whatsapp {
@@ -1887,6 +1775,18 @@ body.home-page #backToTop {
   resize: vertical;
 }
 
+/* "Other / not sure": the text box shown right under the destination list */
+.eq-other {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.eq-other[hidden] {
+  display: none;
+}
+
 .eq-error {
   margin: 0;
   font-size: 13px;
@@ -2218,11 +2118,16 @@ body.home-page #backToTop {
   padding: 28px 5% 36px;
 }
 
+/* The content block: up to about 80 characters wide, centred in the section's container.
+   Label, heading, trust items and button stay left-aligned inside it. */
 .about-content-col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+  width: 100%;
+  max-width: 80ch;
+  margin: 0 auto;
 }
 
 .about-content-col .section-eyebrow {
@@ -2244,7 +2149,11 @@ body.home-page #backToTop {
   color: #4a4a4a;
   line-height: 1.6;
   margin-bottom: 10px;
-  max-width: 760px;
+  width: 100%;
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -2347,11 +2256,12 @@ body.home-page #backToTop {
   }
 
   .about-pillars {
-    display: none;
+    gap: 8px 16px;
+    margin-bottom: 16px;
   }
 
   .about-learn-more {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 20px;
   }
 
@@ -2361,6 +2271,23 @@ body.home-page #backToTop {
 
   .about-lm-short {
     display: inline;
+  }
+}
+
+/* Small phones: the button takes the full width */
+@media (max-width: 599px) {
+  .about-content-col {
+    align-items: stretch;
+  }
+
+  .about-content-col .section-eyebrow,
+  .about-pillars {
+    align-self: flex-start;
+  }
+
+  .about-learn-more {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -3014,12 +2941,6 @@ body.home-page #backToTop {
 }
 
 /* 2. Navigation: keyboard access and the off-canvas menu */
-.nav-dropdown:focus-within .dropdown-menu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
 .home-nav a:focus-visible,
 .home-hamburger:focus-visible,
 .home-mobile-menu a:focus-visible,
@@ -3507,52 +3428,6 @@ body.home-page #backToTop {
   }
 }
 
-/* ===========================
-   FOOTER SOCIAL MEDIA ICONS (Monochrome White, Black & Grey)
-   =========================== */
-.footer-social {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  flex-wrap: wrap;
-}
-
-.footer-social-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #18181b;
-  border: 1px solid #3f3f46;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #f4f4f5 !important;
-  font-size: 15px;
-  text-decoration: none !important;
-  transition: all 0.25s ease;
-  box-sizing: border-box;
-}
-
-.footer-social-btn:hover {
-  background: #ffffff;
-  color: #000000 !important;
-  border-color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
-}
-
-.footer-social-btn i {
-  line-height: 1;
-}
-
-.footer-social-img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  border-radius: 50%;
-  display: block;
-}
 /* ========================================================
    HOME — MOBILE LAYOUT (≤ 767 px): Services and Gallery.
    ======================================================== */

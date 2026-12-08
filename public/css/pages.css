@@ -801,10 +801,24 @@ body.inner-page {
 /* ============================================
    PACKAGES PAGE STYLES
    ============================================ */
+/* Short package cards: 1 column, 2 from 600px, 3 from 1024px; cards in a row share one height */
 .packages-editorial-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 600px) {
+  .packages-editorial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .packages-editorial-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
 }
 
 .package-editorial-card {
@@ -921,19 +935,51 @@ body.inner-page {
   margin-bottom: 16px;
 }
 
+/* Short card: one image link, a 2-line description, one meta row, the price and two buttons */
+.package-card-media .package-category-badge,
+.package-card-media .package-duration-badge {
+  pointer-events: none; /* clicks go to the image link underneath */
+}
+
+.pk-card-img-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-card-img-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+.pk-card-title-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.pk-card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
 .package-meta-list {
+  list-style: none;
+  margin: 0 0 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: 8px 16px;
   padding: 12px 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 16px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: #3f3f46;
 }
 
-.package-meta-list span {
+.package-meta-list li {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -943,56 +989,22 @@ body.inner-page {
   color: var(--gold-dark);
 }
 
-.package-inclusions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.inc-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--black);
-  border: 1px solid var(--border-subtle);
-}
-
-.inc-chip i {
-  color: var(--gold-dark);
-  font-size: 11px;
-}
-
-.inc-chip--muted {
-  color: var(--gray-light);
-  background: #fafafa;
-}
-
-.inc-chip--muted i {
-  color: var(--gray-light);
-}
-
-.package-price-note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-
-.package-price-note span {
-  color: var(--gray);
-}
-
-.package-price-note strong {
-  color: var(--black);
+.pk-card-price {
+  margin: auto 0 16px; /* pushed down: price and buttons line up across a row */
+  font-size: 15px;
   font-weight: 600;
+  color: var(--black);
+}
+
+.pk-card-actions {
+  margin-top: 0;
+}
+
+.pk-card-actions .btn-pill-primary,
+.pk-card-actions .btn-pill-secondary {
+  flex: 1 1 auto;
+  min-height: 44px;
+  justify-content: center;
 }
 
 /* ============================================
@@ -1477,7 +1489,6 @@ body.inner-page {
   }
 
   .services-detail-grid,
-  .packages-editorial-grid,
   .dest-feature-grid,
   .vehicle-showcase-grid,
   .commitment-list {
@@ -1500,7 +1511,6 @@ body.inner-page {
 
   .mission-vision-grid,
   .services-detail-grid,
-  .packages-editorial-grid,
   .dest-feature-grid,
   .vehicle-showcase-grid,
   .commitment-list,
@@ -1558,19 +1568,58 @@ body.inner-page {
 }
 
 /* ============================================
-   ABOUT US PAGE — compact banner, story split, trust strip, card sections
+   ABOUT US PAGE — compact banner, full-width story image, trust strip, open sections
    (classes used only by src/views/pages/about.ts; last in the file so they win over the
    shared responsive rules above)
    ============================================ */
 
+/* --- About page tokens ---
+   --about-hero-*: the banner's height (mobile first rules below), also used by the full-width
+   story image right under it, so the two always match. Change the height here only. */
+:root {
+  --about-hero-h: 38vh;
+  --about-hero-min: 320px;
+  --about-hero-max: 480px;
+  --about-hairline: rgba(23, 23, 23, 0.12);
+  --about-hairline-dark: rgba(255, 255, 255, 0.16);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --about-hero-h: 38svh;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  :root {
+    --about-hero-h: 34vh;
+    --about-hero-min: 280px;
+    --about-hero-max: 360px;
+  }
+
+  @supports (height: 1svh) {
+    :root {
+      --about-hero-h: 34svh;
+    }
+  }
+}
+
+/* Phones: room for the title down to 320px */
+@media (max-width: 767px) {
+  :root {
+    --about-hero-h: clamp(244px, calc(52vw + 64px), 260px);
+    --about-hero-min: 0px;
+    --about-hero-max: none;
+  }
+}
+
 /* --- Banner: one image area (or a crossfading slideshow) under a dark gradient --- */
 .about-banner {
   position: relative;
-  /* Desktop: about 38% of the screen height, never too short for the title and badge */
-  height: 38vh;
-  height: 38svh;
-  min-height: 320px;
-  max-height: 480px;
+  height: var(--about-hero-h);
+  min-height: var(--about-hero-min);
+  max-height: var(--about-hero-max);
   overflow: hidden;
   background: var(--charcoal);
   color: #ffffff;
@@ -1687,12 +1736,6 @@ body.inner-page {
   color: var(--gold-light);
 }
 
-.about-banner-badge {
-  right: 5%;
-  bottom: 22px;
-  padding: 8px 14px;
-}
-
 /* Slide dots: 24px tap targets around an 8px dot */
 .about-banner-dots {
   position: absolute;
@@ -1751,58 +1794,77 @@ body.inner-page {
   }
 }
 
-/* --- Section rhythm (mobile first: 48 / 64 / 80px) and the shared card look --- */
+/* --- Section rhythm (mobile first: 48 / 64 / 80px). No cards: open layouts with hairlines --- */
 .about-section {
   padding: 48px 0;
 }
 
-.about-panel,
-.about-why .why-row,
-.about-purpose .mv-half {
+/* Thin gold outline around an icon (why us, vision & mission) */
+.about-why .panel-icon-circle,
+.about-purpose .panel-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-dark);
+  font-size: 17px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.about-purpose .panel-icon-circle {
+  border-color: rgba(245, 200, 91, 0.55);
+  color: var(--gold-light);
+}
+
+/* --- Story: full-width image (as tall as the banner, no gap), then the text centred --- */
+.about-story {
   position: relative;
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: 24px;
-  box-shadow: var(--shadow-md);
+  background: var(--bg-white);
+}
+
+.about-story-figure {
+  position: relative;
+  width: 100%;
+  height: var(--about-hero-h);
+  min-height: var(--about-hero-min);
+  max-height: var(--about-hero-max);
+  margin: 0;
   overflow: hidden;
+  background: var(--charcoal); /* shown only while the image loads */
 }
 
-.about-panel::before,
-.about-why .why-row::before,
-.about-purpose .mv-half::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gold);
-}
-
-/* --- Story: image left, text right (stacked below 1024px) --- */
-.about-story-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
-  align-items: center;
-}
-
-.about-story-media .story-image-curved {
-  aspect-ratio: 4 / 3;
-  max-height: 460px;
-  border-radius: 24px;
-}
-
-.about-story-media .story-image-curved img {
+.about-story-figure > img {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
-/* "Since 2012" badge over the image's bottom-left corner */
-.about-story-media .story-since-pill {
-  left: 16px;
+/* "Since 2012" badge inside the image, bottom-left */
+.about-story-figure .story-since-pill {
+  left: 24px;
   right: auto;
-  bottom: -18px;
+  bottom: 24px;
+  max-width: calc(100% - 48px);
   padding: 12px 18px;
+}
+
+.about-story-body {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.about-story-copy {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-story-copy .section-eyebrow {
+  justify-content: center;
 }
 
 .about-story-copy .section-title-serif {
@@ -1825,19 +1887,17 @@ body.inner-page {
   margin: 0 0 12px;
 }
 
-/* Buttons side by side; each takes a full row when two do not fit */
+/* Buttons: stacked and full width on phones, side by side from 600px */
 .about-story-actions {
   margin-top: 24px;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: stretch;
   gap: 12px;
 }
 
 .about-story-actions a,
 .about-story-actions button {
-  flex: 1 1 auto;
-  width: auto;
+  width: 100%;
   min-height: 44px;
   justify-content: center;
 }
@@ -1847,11 +1907,11 @@ body.inner-page {
   display: none;
 }
 
-/* --- Trust strip: one slim row between thin lines --- */
+/* --- Trust strip: one slim row on the site's dark colour --- */
 .about-trust {
-  background: #ffffff;
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  --about-strip-bg: var(--charcoal); /* the strip's colour: change it here */
+  background: var(--about-strip-bg);
+  color: #ffffff;
 }
 
 .about-trust-list {
@@ -1867,9 +1927,14 @@ body.inner-page {
 
 .about-trust-list .hero-meta-item {
   font-size: 14px;
+  color: #ffffff;
 }
 
-/* --- Why choose us: centred intro, four numbered cards --- */
+.about-trust-list .hero-meta-item i {
+  color: var(--gold-light);
+}
+
+/* --- Why choose us: centred intro, four open columns (2 x 2 on tablets, a list on phones) --- */
 .about-why-intro {
   max-width: 640px;
   margin-bottom: 36px;
@@ -1881,37 +1946,36 @@ body.inner-page {
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
 }
 
 .about-why .why-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'icon num'
-    'text text';
-  align-content: start;
-  row-gap: 18px;
-  padding: 28px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px 0;
 }
 
-.about-why .why-row .panel-icon-circle {
-  grid-area: icon;
-  margin-bottom: 0;
+.about-why .why-row:first-child {
+  padding-top: 0;
+}
+
+.about-why .why-row:last-child {
+  padding-bottom: 0;
+}
+
+.about-why .why-row + .why-row {
+  border-top: 1px solid var(--about-hairline);
 }
 
 .about-why .why-num {
-  grid-area: num;
   font-family: var(--font-sans);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 48px;
-  color: var(--gold-dark);
-  font-variant-numeric: lining-nums;
-}
-
-.about-why .why-text {
-  grid-area: text;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--gray);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .about-why .why-text h3 {
@@ -1929,7 +1993,7 @@ body.inner-page {
   color: var(--gray);
 }
 
-/* --- Vision & mission: dark band, two white cards --- */
+/* --- Vision & mission: dark band, two open columns split by a hairline --- */
 .about-purpose .section-intro {
   max-width: 640px;
   margin-bottom: 36px;
@@ -1938,13 +2002,24 @@ body.inner-page {
 .about-purpose .mv-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
   max-width: 1040px;
   margin: 0 auto;
 }
 
 .about-purpose .mv-half {
-  padding: 30px 24px 28px;
+  padding: 32px 0;
+}
+
+.about-purpose .mv-half:first-child {
+  padding-top: 0;
+}
+
+.about-purpose .mv-half:last-child {
+  padding-bottom: 0;
+}
+
+.about-purpose .mv-half + .mv-half {
+  border-top: 1px solid var(--about-hairline-dark);
 }
 
 .mv-head {
@@ -1954,25 +2029,20 @@ body.inner-page {
   margin-bottom: 14px;
 }
 
-.mv-head .panel-icon-circle {
-  margin-bottom: 0;
-  flex-shrink: 0;
-}
-
-.mv-head h3 {
+.about-purpose .mv-head h3 {
   font-family: var(--font-sans);
   font-size: 22px;
   font-weight: 600;
-  color: var(--black);
+  color: #ffffff;
 }
 
 .about-purpose .mv-half p {
   font-size: 15px;
-  line-height: 1.6;
-  color: var(--gray);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.72);
 }
 
-/* --- Our standards: three cards; a snapping sideways row below 1024px --- */
+/* --- Our standards: an editorial list, one full-width row each between hairlines --- */
 .about-standards-label {
   display: flex;
   justify-content: center;
@@ -1982,61 +2052,82 @@ body.inner-page {
   line-height: 1.2;
 }
 
-.about-commit-grid {
+.about-commit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--about-hairline);
+}
+
+.about-commit-row {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 80%;
-  gap: 16px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  /* room for the card shadows inside the scroll box */
-  padding: 4px 2px 20px;
-  margin-bottom: -20px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 10px;
+  padding: 28px 0;
+  border-top: 1px solid var(--about-hairline);
 }
 
-.about-commit-grid::-webkit-scrollbar {
-  display: none;
+.about-commit-num {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--gray-light);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.about-commit-grid:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 4px;
-  border-radius: 24px;
-}
-
-.about-commit-card {
-  scroll-snap-align: start;
-  padding: 30px 24px 28px;
-}
-
-.about-commit-card span {
-  display: inline-block;
+.about-commit-kicker {
+  display: block;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--gold-dark);
   text-transform: uppercase;
-  margin-bottom: 10px;
+  /* the site's dark gold, a little darker so the small label reads at 4.5:1 on cream */
+  color: var(--gold-dark);
+  color: color-mix(in srgb, var(--gold-dark) 80%, var(--black));
+  margin-bottom: 6px;
 }
 
-.about-commit-card h3 {
+.about-commit-row h3 {
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--black);
-  margin-bottom: 8px;
+  margin: 0;
+  transition: color 0.2s ease;
 }
 
-.about-commit-card p {
+.about-commit-row p {
   font-size: 15px;
   line-height: 1.6;
   color: var(--gray);
+  margin: 0;
 }
 
-/* --- Call to action: stacked, full-width buttons on phones --- */
+/* --- Phones --- */
 @media (max-width: 767px) {
+  .about-banner-inner {
+    align-items: flex-start;
+    padding-top: 22px;
+  }
+
+  .about-banner .page-breadcrumb {
+    margin-bottom: 8px;
+  }
+
+  .about-banner .section-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .about-story-figure .story-since-pill {
+    left: 16px;
+    bottom: 16px;
+    max-width: calc(100% - 32px);
+  }
+
+  /* Call to action: stacked, full-width buttons */
   .about-cta .cta-band-box {
     flex-direction: column;
     align-items: stretch;
@@ -2056,10 +2147,29 @@ body.inner-page {
   }
 }
 
+/* --- 600px and up: story buttons side by side --- */
+@media (min-width: 600px) {
+  .about-story-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .about-story-actions a,
+  .about-story-actions button {
+    width: auto;
+    flex: 0 0 auto;
+  }
+}
+
 /* --- Tablet and up --- */
 @media (min-width: 768px) {
   .about-section {
     padding: 64px 0;
+  }
+
+  .about-story-body {
+    padding-top: 64px;
+    padding-bottom: 64px;
   }
 
   .about-trust-list {
@@ -2067,17 +2177,69 @@ body.inner-page {
     padding: 18px 0;
   }
 
-  .about-why .why-list,
+  /* Why us: 2 x 2, a hairline between the columns and between the rows */
+  .about-why .why-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-why .why-row,
+  .about-why .why-row:first-child,
+  .about-why .why-row:last-child {
+    padding: 32px;
+  }
+
+  .about-why .why-row + .why-row {
+    border-top: 0;
+  }
+
+  .about-why .why-row:nth-child(odd) {
+    padding-left: 0;
+  }
+
+  .about-why .why-row:nth-child(even) {
+    padding-right: 0;
+    border-left: 1px solid var(--about-hairline);
+  }
+
+  .about-why .why-row:nth-child(-n + 2) {
+    padding-top: 0;
+  }
+
+  .about-why .why-row:nth-child(n + 3) {
+    border-top: 1px solid var(--about-hairline);
+    padding-bottom: 0;
+  }
+
+  /* Vision & mission: two columns, a vertical hairline between them */
   .about-purpose .mv-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .about-purpose .mv-half {
-    padding: 36px 32px 34px;
+  .about-purpose .mv-half,
+  .about-purpose .mv-half:first-child,
+  .about-purpose .mv-half:last-child {
+    padding: 0 48px;
   }
 
-  .about-commit-grid {
-    grid-auto-columns: calc((100% - 16px) / 2.2);
+  .about-purpose .mv-half:first-child {
+    padding-left: 0;
+  }
+
+  .about-purpose .mv-half:last-child {
+    padding-right: 0;
+  }
+
+  .about-purpose .mv-half + .mv-half {
+    border-top: 0;
+    border-left: 1px solid var(--about-hairline-dark);
+  }
+
+  /* Standards: number / label and title / description in one row */
+  .about-commit-row {
+    grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1.3fr);
+    column-gap: 32px;
+    align-items: start;
+    padding: 36px 0;
   }
 }
 
@@ -2087,31 +2249,57 @@ body.inner-page {
     padding: 80px 0;
   }
 
-  .about-story-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 64px;
+  .about-story-body {
+    padding-top: 80px;
+    padding-bottom: 80px;
   }
 
-  .about-story-actions a,
-  .about-story-actions button {
-    flex: 0 0 auto;
-  }
-
+  /* Why us: four columns split by vertical hairlines */
   .about-why .why-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .about-purpose .mv-half {
-    padding: 40px 40px 38px;
+  .about-why .why-row,
+  .about-why .why-row:first-child,
+  .about-why .why-row:last-child,
+  .about-why .why-row:nth-child(odd),
+  .about-why .why-row:nth-child(even),
+  .about-why .why-row:nth-child(n + 3) {
+    padding: 0 28px;
+    border-top: 0;
+    border-left: 0;
   }
 
-  .about-commit-grid {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-columns: auto;
-    overflow: visible;
-    padding: 0;
-    margin-bottom: 0;
+  .about-why .why-row:first-child {
+    padding-left: 0;
+  }
+
+  .about-why .why-row:last-child {
+    padding-right: 0;
+  }
+
+  .about-why .why-row + .why-row {
+    border-left: 1px solid var(--about-hairline);
+  }
+
+  .about-purpose .mv-half,
+  .about-purpose .mv-half:first-child,
+  .about-purpose .mv-half:last-child {
+    padding: 0 64px;
+  }
+
+  .about-purpose .mv-half:first-child {
+    padding-left: 0;
+  }
+
+  .about-purpose .mv-half:last-child {
+    padding-right: 0;
+  }
+
+  .about-commit-row {
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.4fr);
+    column-gap: 48px;
+    padding: 40px 0;
   }
 
   .about-cta .cta-band-box {
@@ -2123,64 +2311,10 @@ body.inner-page {
   }
 }
 
-/* --- Banner: tablet --- */
-@media (max-width: 1024px) {
-  .about-banner {
-    height: 34vh;
-    height: 34svh;
-    min-height: 280px;
-    max-height: 360px;
-  }
-}
-
-/* --- Banner: phones --- */
-@media (max-width: 767px) {
-  .about-banner {
-    height: clamp(244px, calc(52vw + 64px), 260px); /* room for the title and the badge down to 320px */
-    min-height: 0;
-    max-height: none;
-  }
-
-  .about-banner-inner {
-    align-items: flex-start;
-    padding-top: 22px;
-  }
-
-  .about-banner .page-breadcrumb {
-    margin-bottom: 8px;
-  }
-
-  .about-banner .section-eyebrow {
-    margin-bottom: 8px;
-  }
-
-  .about-banner-badge {
-    left: 0;
-    right: 0;
-    bottom: 14px;
-    width: max-content;
-    max-width: 92%;
-    margin: 0 auto;
-    white-space: nowrap;
-    padding: 6px 12px;
-  }
-
-  .about-banner-badge img {
-    width: 16px;
-    height: 22px;
-  }
-
-  .about-banner-badge span {
-    font-size: 11px;
-  }
-
-  .about-banner-badge small {
-    font-size: 9.5px;
-  }
-
-  /* Dots sit just above the badge */
-  .about-banner-dots {
-    bottom: 58px;
+/* Standards: the title turns gold on hover (desktop pointers only) */
+@media (min-width: 1024px) and (hover: hover) {
+  .about-commit-row:hover h3 {
+    color: var(--gold-dark);
   }
 }
 
@@ -3138,5 +3272,394 @@ body.inner-page {
   .gl-tile:hover .gl-img {
     transition: none;
     transform: none;
+  }
+}
+
+/* ============================================
+   PACKAGE DETAIL PAGE (/packages/<slug>; src/views/pages/package-detail.ts)
+   Mobile first: image, summary card, then the sections. From 1024px two columns: image and
+   sections on the left (2/3), the summary card on the right (1/3), sticky below the navbar.
+   Every rule is scoped to .pkd / .pkd-* (the "More packages" cards reuse the package card).
+   ============================================ */
+.pkd {
+  padding: 20px 0 48px;
+  background: var(--bg-white);
+}
+
+.pkd .page-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+/* Breadcrumb links: 44px-tall tap area without changing the line height */
+.pkd .page-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+}
+
+.pkd .page-breadcrumb a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pkd-title {
+  font-family: var(--font-sans);
+  font-size: clamp(28px, calc(2.4vw + 16px), 44px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  margin: 0 0 20px;
+}
+
+.pkd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'media'
+    'summary'
+    'content';
+  gap: 24px;
+}
+
+/* --- Image and thumbnails --- */
+.pkd-gallery {
+  grid-area: media;
+  min-width: 0;
+}
+
+.pkd-main {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #181818;
+}
+
+.pkd-main-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pkd-thumbs {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 2px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pkd-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.pkd-thumb {
+  display: block;
+  width: 88px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #181818;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.pkd-thumb:hover,
+.pkd-thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.pkd-thumb[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.pkd-thumb:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+
+.pkd-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- Summary card --- */
+.pkd-summary {
+  grid-area: summary;
+  align-self: start;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+}
+
+.pkd-facts {
+  margin: 0;
+}
+
+.pkd-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pkd-fact:first-child {
+  padding-top: 0;
+}
+
+.pkd-fact dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray);
+  flex-shrink: 0;
+}
+
+.pkd-fact dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--black);
+  text-align: right;
+}
+
+.pkd-fact--price {
+  border-bottom: 0;
+}
+
+.pkd-fact--price dd {
+  font-size: 17px;
+}
+
+.pkd-summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pkd-summary-actions > * {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* --- Sections --- */
+.pkd-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+.pkd-section + .pkd-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pkd-h2 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--black);
+  margin: 0 0 14px;
+}
+
+.pkd-section > p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #444444;
+  margin: 0 0 14px;
+}
+
+.pkd-section > p:last-child {
+  margin-bottom: 0;
+}
+
+.pkd-highlights,
+.pkd-incl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pkd-highlights li,
+.pkd-incl-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--black);
+}
+
+.pkd-highlights i {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(197, 138, 22, 0.12);
+  color: var(--gold-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.pkd-incl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.pkd-incl-col h3 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--black);
+  margin: 0 0 12px;
+}
+
+.pkd-incl-list i {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  background: rgba(197, 138, 22, 0.14);
+  color: var(--gold-dark);
+}
+
+.pkd-incl-col--no .pkd-incl-list li {
+  color: var(--gray);
+}
+
+.pkd-incl-col--no .pkd-incl-list i {
+  background: #f1f1f2;
+  color: var(--gray);
+}
+
+.pkd-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.pkd-day {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.pkd-day-num {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  padding-top: 3px;
+}
+
+.pkd-day h3 {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--black);
+  margin: 0 0 4px;
+}
+
+.pkd-day p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--gray);
+  margin: 0;
+}
+
+/* --- More packages --- */
+.pkd-more-title {
+  margin-bottom: 28px;
+}
+
+/* --- Call to action: stacked, full-width buttons on phones --- */
+@media (max-width: 599px) {
+  .pkd ~ .cta-band .cta-band-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .pkd ~ .cta-band .cta-band-actions > * {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 600px) {
+  .pkd-highlights,
+  .pkd-incl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pkd-summary {
+    padding: 26px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pkd {
+    padding: 28px 0 64px;
+  }
+
+  .pkd-thumb {
+    width: 112px;
+    height: 70px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pkd {
+    padding: 32px 0 80px;
+  }
+
+  .pkd-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas:
+      'media summary'
+      'content summary';
+    column-gap: 40px;
+    row-gap: 40px;
+  }
+
+  .pkd-summary {
+    position: sticky;
+    top: calc(var(--ket-nav-h, 70px) + 24px);
+  }
+
+  .pkd-h2 {
+    font-size: 24px;
   }
 }

@@ -37,7 +37,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '14';
+const ASSET_VERSION = '17';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
@@ -145,10 +145,6 @@ function mobileLink(href: string, label: string, key: NavKey, active: NavKey) {
 
 function renderHeader(o: LayoutOptions) {
   const a = o.active;
-  const servicesLink =
-    a === 'services'
-      ? html`<a href="/services" class="active" aria-current="page">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">`
-      : html`<a href="/services">Services <svg class="dropdown-arrow" viewBox="0 0 24 24">`;
   return html`  <!-- NAVIGATION HEADER -->
   <nav class="home-nav" id="homeNav">
     <a href="/" class="nav-logo">
@@ -161,19 +157,7 @@ function renderHeader(o: LayoutOptions) {
     <div class="home-nav-links">
       ${navLink('/', 'Home', 'home', a)}
       ${navLink('/about', 'About Us', 'about', a)}
-      <div class="nav-dropdown">
-        ${servicesLink}
-            <path d="M7 10l5 5 5-5z" fill="currentColor" />
-          </svg></a>
-        <div class="dropdown-menu">
-          <a href="/services">All Services</a>
-          <a href="/booking?service=airport">Airport Transfers</a>
-          <a href="/booking?service=oneway">One Way Taxi</a>
-          <a href="/booking?service=outstation">Outstation Trips</a>
-          <a href="/packages">Tour Packages</a>
-          <a href="/vehicles">Tempo &amp; Bus Booking</a>
-        </div>
-      </div>
+      ${navLink('/services', 'Services', 'services', a)}
       ${navLink('/packages', 'Packages', 'packages', a)}
       ${navLink('/destinations', 'Destinations', 'destinations', a)}
       ${navLink('/gallery', 'Gallery', 'gallery', a)}
@@ -230,7 +214,7 @@ function renderFooter(o: LayoutOptions) {
       : html`<a href="mailto:${c.email}" class="ket-inherit">${c.email}</a>`;
   return html`
   <!-- FOOTER -->
-  <footer id="contact">
+  <footer id="contact" class="site-footer">
     <div class="footer-inner">
       <div class="footer-grid">
         <div class="footer-brand">
@@ -270,7 +254,7 @@ ${quickLinks.map(([href, label]) => html`            <li><a href="${href}">${lab
             <li><a href="/vehicles">Tourist Bus Booking</a></li>
           </ul>
         </div>
-        <div class="footer-col">
+        <div class="footer-col footer-col--contact">
           <h4>Contact Us</h4>
 ${c.phones.map(
   (p) => html`          <div class="contact-item"><span class="contact-icon"><i class="fas fa-phone"></i></span><span

@@ -1,7 +1,7 @@
 import type { Package, SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl } from '../html';
+import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, ctaBand, ctaButton, curve, phoneButton, sectionIntro, waButton } from '../partials';
+import { breadcrumb, ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
 import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
@@ -13,12 +13,58 @@ const PACKAGE_TABS: [string, string][] = [
   ['coastal', 'Coastal & City'],
 ];
 
-export function packageChips(p: Package) {
-  return p.chips.map((chip) => {
-    if (chip.kind === 'yes') return html`                <span class="inc-chip"><i class="fas fa-check"></i> ${chip.text}</span>`;
-    if (chip.kind === 'no') return html`                <span class="inc-chip inc-chip--muted"><i class="fas fa-times"></i> ${chip.text}</span>`;
-    return html`                <span class="inc-chip"><i class="${chip.icon || 'fas fa-sliders-h'}"></i> ${chip.text}</span>`;
-  });
+/** The package's own page (/packages/<slug>, src/app/packages/[slug]/route.ts). */
+export const packageUrl = (p: Package) => `/packages/${encodeURIComponent(p.slug)}`;
+
+/** The starting price ("From ₹12,000"), the admin's price text, or "Contact for pricing". */
+export function packagePrice(p: Package): string {
+  if (typeof p.price_amount === 'number' && p.price_amount > 0) return `From ₹${p.price_amount.toLocaleString('en-IN')}`;
+  return p.price_text?.trim() || 'Contact for pricing';
+}
+
+/** "Enquire": the popup with Tour Package chosen and this package preselected. */
+export function packageEnquire(p: Package, label: string, className: string): SafeHtml | '' {
+  return ctaButton({ label, enquire: { service: p.enquire_service || 'Tour Package', message: p.enquire_message, item: p.title } }, className);
+}
+
+/**
+ * The short package card (Packages page and "More packages" on a package's page): image with
+ * the category and duration badges, name, a 2-line description, up to two meta items, the price
+ * and two buttons. Everything else is on the package's own page.
+ */
+export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
+  const url = packageUrl(p);
+  return html`          <article class="package-editorial-card"${attrs}>
+            <div class="package-card-media">
+              <a href="${url}" class="pk-card-img-link">${heroImg({
+                src: p.image,
+                alt: p.image_alt || p.title,
+                className: 'pk-card-img',
+                sizes: '(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw',
+                width: 800,
+                height: 500,
+              })}</a>
+${p.category_label ? html`              <span class="package-category-badge">${p.category_label}</span>` : ''}
+${p.duration_label ? html`              <span class="package-duration-badge"><i class="far fa-clock" aria-hidden="true"></i> ${p.duration_label}</span>` : ''}
+            </div>
+            <div class="package-card-body">
+              <h3><a href="${url}" class="ket-title-link pk-card-title-link">${p.title}</a></h3>
+${p.summary ? html`              <p class="package-card-desc pk-card-desc">${p.summary}</p>` : ''}
+${
+  p.meta.length
+    ? html`              <ul class="package-meta-list pk-card-meta">
+${p.meta.slice(0, 2).map((m) => html`                <li><i class="${m.icon}" aria-hidden="true"></i> ${m.text}</li>`)}
+              </ul>`
+    : ''
+}
+              <p class="pk-card-price">${packagePrice(p)}</p>
+              <div class="card-action-row pk-card-actions">
+                <a href="${url}" class="btn-pill-primary">View Details<span class="ket-sr-only">: ${p.title}</span></a>
+                ${packageEnquire(p, 'Enquire', 'btn-pill-secondary')}
+              </div>
+            </div>
+          </article>
+`;
 }
 
 /** Text the home-page search matches against (/packages?search=…): name, destination, tags. */
@@ -28,7 +74,6 @@ function searchText(p: Package): string {
 
 export function renderPackages(c: SiteContent): string {
   const list = c.packages.filter((p) => p.is_published).sort(byOrder('sort_order'));
-  const wa = c.contact.whatsapp_number;
   const phone = c.contact.phones[0];
 
   const main = html`    <!-- HERO: short banner + category tabs (the tabs filter the package cards below) -->
@@ -68,34 +113,7 @@ ${PACKAGE_TABS.map(
 ${sectionIntro('HANDPICKED PACKAGES', 'Explore Our Curated Journeys')}
         <p class="ket-search-status" id="packageSearchStatus" role="status" hidden></p>
         <div class="packages-editorial-grid" id="packages-grid" role="tabpanel" aria-label="Tour packages">
-${list.map(
-  (p) => html`          <article class="package-editorial-card" data-category="${p.category}" data-search="${searchText(p)}">
-            <div class="package-card-media">
-              <img src="${safeUrl(p.image)}" alt="${p.image_alt}" loading="lazy">
-              <span class="package-category-badge">${p.category_label}</span>
-              <span class="package-duration-badge"><i class="far fa-clock"></i> ${p.duration_label}</span>
-            </div>
-            <div class="package-card-body">
-              <h3><a href="/packages/${p.slug}" class="ket-title-link">${p.title}</a></h3>
-              <p class="package-card-desc">${p.summary}</p>
-              <div class="package-meta-list">
-${p.meta.map((m) => html`                <span><i class="${m.icon}"></i> ${m.text}</span>`)}
-              </div>
-              <div class="package-inclusions" aria-label="Inclusions and exclusions">
-${packageChips(p)}
-              </div>
-              <div class="package-price-note">
-                <span>Pricing</span>
-                <strong>${p.price_text}</strong>
-              </div>
-              <div class="card-action-row">
-                ${waButton(wa, p.whatsapp_message, 'Book via WhatsApp')}
-                ${ctaButton({ label: 'Enquire', enquire: { service: p.enquire_service, message: p.enquire_message, item: p.title } }, 'btn-pill-secondary')}
-              </div>
-            </div>
-          </article>
-`,
-)}        </div>
+${list.map((p) => packageCard(p, html` data-category="${p.category}" data-search="${searchText(p)}"`))}        </div>
       </div>
     </section>
 

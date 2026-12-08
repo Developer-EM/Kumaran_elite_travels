@@ -109,7 +109,12 @@ test('popup markup: services with kinds, fleet and destinations from content, hi
   assert.match(out, /<option value="Any vehicle" selected>Any<\/option>/);
   assert.match(out, /<option value="Toyota Innova Hycross \(8 seater\)">/);
   assert.match(out, /<option value="Tourist Bus">/);
-  assert.match(out, /<datalist id="eqDestinations">[\s\S]*<option value="Ooty Getaway"><\/option>[\s\S]*<option value="Kodaikanal"><\/option>/);
+  assert.ok(!out.includes('datalist'), 'no datalist');
+  assert.match(
+    out,
+    /<select id="eq-destination" name="destination"[^>]*>\s*<option value="">[^<]*<\/option>\s*<optgroup label="Packages">[\s\S]*<option value="Ooty Getaway">Ooty Getaway<\/option>[\s\S]*<\/optgroup>\s*<optgroup label="Destinations">[\s\S]*<option value="Kodaikanal">Kodaikanal<\/option>[\s\S]*<\/optgroup>\s*<option value="Other \/ not sure">Other \/ not sure<\/option>\s*<\/select>/,
+  );
+  assert.match(out, /<div class="eq-other" id="eqDestinationOther" hidden>[\s\S]*placeholder="Type your destination"/);
   assert.match(out, /<input type="tel" id="eq-phone" name="phone" required inputmode="numeric" autocomplete="tel"/);
   assert.match(out, /class="eq-field eq-f-drop" data-show="airport oneway roundtrip taxi group" data-required-for="airport oneway roundtrip taxi group" hidden/);
   assert.match(out, /role="dialog" aria-modal="true" aria-labelledby="eqTitle"/);

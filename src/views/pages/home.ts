@@ -45,7 +45,7 @@ ${renderHero(c.hero)}
           <div class="section-eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${c.homeAbout.eyebrow}</span>
           </div>
           <h2 class="about-heading">${richTitle(c.homeAbout.heading)}</h2>
-${c.homeAbout.paragraphs.map((p) => html`          <p class="about-text">${p}</p>`)}
+${c.homeAbout.paragraphs.map((p) => html`          <p class="about-text" lang="en">${p}</p>`)}
           <div class="about-pillars">
 ${c.homeAbout.pillars.map((p) => html`            <div class="about-pillar"><i class="${p.icon}"></i><span>${p.text}</span></div>`)}
           </div>

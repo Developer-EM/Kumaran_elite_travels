@@ -84,3 +84,274 @@
   .ket-announcement { font-size: 12.5px; padding: 8px 40px; }
   .ket-announcement-close { right: 6px; }
 }
+
+/* ===================================================================
+   FOOTER — every page (markup: renderFooter in src/views/layout.ts).
+   Defined once here; site-extras.css is loaded on all pages. Mobile first:
+   one column under 600px (Quick Links and Our Services side by side from
+   360px), 2 columns from 600px, 4 columns from 1024px.
+   The bottom padding keeps the last line clear of the floating buttons.
+   =================================================================== */
+.site-footer {
+  background: var(--black);
+  border-top: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 48px 0 96px;
+}
+
+.site-footer .footer-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.site-footer .footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  margin-bottom: 40px;
+}
+
+.site-footer .footer-brand {
+  max-width: 300px;
+}
+
+.site-footer .footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.site-footer .footer-logo-text .brand {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.site-footer .footer-logo-text .sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.site-footer .footer-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.7;
+  margin: 0 0 24px;
+}
+
+/* Social icons */
+.site-footer .footer-social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.site-footer .footer-social-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4f4f5 !important;
+  font-size: 15px;
+  text-decoration: none !important;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.site-footer .footer-social-btn:hover {
+  background: #ffffff;
+  color: #000000 !important;
+  border-color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
+}
+
+.site-footer .footer-social-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.site-footer .footer-social-btn i {
+  line-height: 1;
+}
+
+.site-footer .footer-social-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Link columns */
+.site-footer .footer-col h4 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 20px;
+}
+
+.site-footer .footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-footer .footer-col ul li {
+  margin-bottom: 10px;
+}
+
+.site-footer .footer-col ul li a {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.2s;
+}
+
+.site-footer .footer-col ul li a:hover {
+  color: var(--gold-light);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Contact details */
+.site-footer .contact-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+
+.site-footer .contact-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.site-footer .contact-text {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.5;
+}
+
+/* Copyright bar */
+.site-footer .footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  text-align: center;
+}
+
+.site-footer .footer-copy {
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.site-footer .footer-copy span {
+  color: var(--gold-light);
+}
+
+/* Touch screens (below 1024px): every link row is at least 44px tall */
+@media (max-width: 1023px) {
+  .site-footer .footer-col ul li {
+    margin-bottom: 0;
+  }
+
+  .site-footer .footer-col ul li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .site-footer .footer-col h4 {
+    margin-bottom: 8px;
+  }
+
+  .site-footer .footer-social {
+    gap: 16px;
+  }
+
+  .site-footer .footer-social-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .site-footer .contact-item {
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 4px;
+  }
+
+  .site-footer .contact-text a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Phones from 360px: Quick Links and Our Services side by side */
+@media (min-width: 360px) and (max-width: 599px) {
+  .site-footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer .footer-brand,
+  .site-footer .footer-col--contact {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet: two columns */
+@media (min-width: 600px) {
+  .site-footer {
+    padding: 64px 0 88px;
+  }
+
+  .site-footer .footer-inner {
+    padding: 0 5%;
+  }
+
+  .site-footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 48px;
+    margin-bottom: 48px;
+  }
+
+  .site-footer .footer-bottom {
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+/* Desktop: four columns (brand, Quick Links, Our Services, contact) */
+@media (min-width: 1024px) {
+  .site-footer {
+    padding: 80px 0;
+  }
+
+  .site-footer .footer-grid {
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 48px;
+    margin-bottom: 64px;
+  }
+}

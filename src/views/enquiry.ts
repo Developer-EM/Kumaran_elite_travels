@@ -45,11 +45,16 @@ export function vehicleOptions(c: EnquiryContent | null = current): string[] {
   return [...new Set([...fleet, ...EXTRA_VEHICLE_OPTIONS])];
 }
 
-/** Destination suggestions: the tour packages, then the destinations. */
-export function destinationOptions(c: EnquiryContent | null = current): string[] {
-  const packages = (c?.packages ?? []).filter((p) => p.is_published !== false).map((p) => p.title);
-  const places = (c?.places ?? []).filter((p) => p.is_published !== false).map((p) => p.name);
-  return [...new Set([...packages, ...places])];
+/** Last choice of the destination list: shows a text box for a place that is not listed. */
+export const OTHER_DESTINATION = 'Other / not sure';
+
+/** Destination choices, grouped: the tour packages, then the destinations (none repeated). */
+export function destinationGroups(c: EnquiryContent | null = current): { packages: string[]; places: string[] } {
+  const packages = [...new Set((c?.packages ?? []).filter((p) => p.is_published !== false).map((p) => p.title))];
+  const places = [...new Set((c?.places ?? []).filter((p) => p.is_published !== false).map((p) => p.name))].filter(
+    (n) => !packages.includes(n),
+  );
+  return { packages, places };
 }
 
 const kinds = (list: readonly EnquiryKind[]) => list.join(' ');
@@ -85,7 +90,13 @@ export function renderEnquiryModal(contact: ContactInfo, extraServices: string[]
   const today = todayInIndia();
   const extras = extraServices.filter((s) => !findService(s));
   const vehicles = vehicleOptions();
-  const destinations = destinationOptions();
+  const destinations = destinationGroups();
+  const group = (label: string, list: string[]) =>
+    list.length
+      ? html`              <optgroup label="${label}">
+${list.map((d) => html`                <option value="${d}">${d}</option>`)}
+              </optgroup>`
+      : '';
 
   const text = (id: string, name: TripField, max: number, extra: SafeHtml | '' = '') =>
     html`<input type="text" id="${id}" name="${name}" maxlength="${max}" ${described(id)}${extra}>`;
@@ -140,10 +151,17 @@ ${field({
   trip: 'destination',
   label: 'Destination or package',
   full: true,
-  control: html`<input type="text" id="eq-destination" name="destination" list="eqDestinations" maxlength="${LIMITS.place}" autocomplete="off" placeholder="Choose from the list or type your own" ${described('eq-destination')}>
-            <datalist id="eqDestinations">
-${destinations.map((d) => html`              <option value="${d}"></option>`)}
-            </datalist>`,
+  control: html`<select id="eq-destination" name="destination" ${described('eq-destination')}>
+              <option value="">Select a destination or package</option>
+${group('Packages', destinations.packages)}
+${group('Destinations', destinations.places)}
+              <option value="${OTHER_DESTINATION}">${OTHER_DESTINATION}</option>
+            </select>
+            <div class="eq-other" id="eqDestinationOther" hidden>
+              <label for="eq-destination-other" class="ket-sr-only">Type your destination</label>
+              <input type="text" id="eq-destination-other" maxlength="${LIMITS.place}" autocomplete="off" placeholder="Type your destination" ${described('eq-destination-other')} disabled>
+              <p class="eq-error" id="eq-destination-other-error" hidden></p>
+            </div>`,
 })}
 ${field({ id: 'eq-date', trip: 'travel_date', label: 'Travel date', control: date('eq-date', 'travel_date') })}
 ${field({ id: 'eq-time', trip: 'travel_time', label: 'Pickup time', optional: true, control: html`<input type="time" id="eq-time" name="travel_time" ${described('eq-time')}>` })}

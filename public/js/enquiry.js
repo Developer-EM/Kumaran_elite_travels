@@ -25,6 +25,11 @@
     return form.elements.namedItem(name);
   };
   const service = field('service');
+  // "Destination or package": a list; its last choice shows a text box for any other place.
+  const destination = field('destination');
+  const otherBox = document.getElementById('eqDestinationOther');
+  const otherInput = document.getElementById('eq-destination-other');
+  const OTHER = 'Other / not sure';
 
   let lastTrigger = null;
   let busy = false;
@@ -70,6 +75,17 @@
       const label = wrap.querySelector('label[data-label-group]');
       if (label) label.textContent = kind === 'group' ? label.dataset.labelGroup : label.dataset.label;
     });
+    syncOther();
+  }
+
+  /** Shows the "Type your destination" box only while "Other / not sure" is chosen. */
+  function syncOther() {
+    if (!destination || !otherBox || !otherInput) return;
+    const on = !destination.disabled && destination.value === OTHER;
+    otherBox.hidden = !on;
+    otherInput.disabled = !on;
+    otherInput.required = false;
+    if (!on) setError(otherInput, '');
   }
 
   // --- Errors and status ---
@@ -115,6 +131,7 @@
     check(service, service.value ? '' : 'Please choose a service.');
 
     form.querySelectorAll('[data-show]:not([hidden]) input, [data-show]:not([hidden]) select').forEach(function (c) {
+      if (c.disabled) return;
       const v = c.value.trim();
       let message = '';
       if (!v) {
@@ -154,6 +171,10 @@
     new FormData(form).forEach(function (value, key) {
       data[key] = typeof value === 'string' ? value.trim() : '';
     });
+    // "Other / not sure" with a typed place: the typed place is saved as the destination.
+    if (data.destination === OTHER && otherInput && !otherInput.disabled && otherInput.value.trim()) {
+      data.destination = otherInput.value.trim();
+    }
     data.page = window.location.pathname;
     return data;
   }
@@ -224,39 +245,21 @@
     return (c.value || '').trim();
   }
 
+  /**
+   * Plain text (no markdown, bullets or emoji) with only name, phone, service and message.
+   * Empty details are left out. "Send Enquiry" still saves every field.
+   */
   function whatsappMessage() {
     const lines = [];
     const add = function (label, v) {
-      if (v) lines.push('• *' + label + ':* ' + v);
+      if (v) lines.push(label + ': ' + v);
     };
     add('Name', value('name'));
-    add('Phone', value('phone'));
-    add('Service', value('service'));
-    const pickup = value('pickup');
-    const drop = value('drop');
-    if (pickup && drop) add('Route', pickup + ' → ' + drop);
-    else {
-      add('Pickup', pickup);
-      add('Drop', drop);
-    }
-    add('Destination / Package', value('destination'));
-    const date = value('travel_date');
-    const time = value('travel_time');
-    if (date) add('Travel Date', date + (time ? ' at ' + time : ''));
-    else add('Pickup Time', time);
-    add('Return Date', value('return_date'));
-    add('Days', value('days'));
-    add('Passengers', value('passengers'));
-    const adults = value('adults');
-    const children = value('children');
-    if (adults || children) add('Travellers', [adults && adults + ' adult(s)', children && children + ' child(ren)'].filter(Boolean).join(', '));
-    const vehicle = value('vehicle');
-    add('Vehicle', vehicle === 'Any vehicle' ? '' : vehicle);
-    add('Flight', value('flight_number'));
+    add('Phone number', value('phone'));
+    add('Service required', value('service'));
     add('Message', value('message'));
     if (!lines.length) return '';
-    add('Contact me by', value('contact_method'));
-    return 'Hi Kumaran Elite Travels, I would like to enquire.\n\n*Enquiry Details:*\n' + lines.join('\n');
+    return 'Hi Kumaran Elite Travels,\n\nI would like to make an enquiry.\n\n' + lines.join('\n');
   }
 
   if (waBtn && WA_NUMBER) {
@@ -298,8 +301,18 @@
         });
         if (v) vehicle.value = v.value;
       }
-      const dest = field('destination');
-      if (dest && !dest.disabled && !dest.value.trim()) dest.value = preset.item.trim();
+      if (destination && !destination.disabled && !destination.value) {
+        const d = Array.prototype.find.call(destination.options, function (opt) {
+          return opt.value && opt.value.toLowerCase() === item;
+        });
+        if (d) destination.value = d.value;
+        else if (otherInput) {
+          // Not in the list: "Other / not sure" with the place typed in.
+          destination.value = OTHER;
+          otherInput.value = preset.item.trim();
+        }
+        syncOther();
+      }
     }
   }
 
@@ -415,6 +428,12 @@
     setError(service, '');
     setStatus('');
   });
+  if (destination) {
+    destination.addEventListener('change', function () {
+      syncOther();
+      if (otherInput && !otherInput.disabled) otherInput.focus();
+    });
+  }
   form.addEventListener('input', function (e) {
     const c = e.target;
     if (c && c.id && c.hasAttribute('aria-invalid')) setError(c, '');

@@ -57,7 +57,8 @@ test('About page: compact banner with one image area, no arch/inset images, no s
   assert.match(banner, /srcset="\/_next\/image\?url=%2Fassets%2Fabout_hero\.jpg&amp;w=640&amp;q=75 640w/);
   assert.match(banner, /<h1 class="about-banner-title">Trichy&#39;s Trusted Partner for <span class="gold-accent">South India<\/span> Journeys<\/h1>/);
   assert.ok(banner.includes('SINCE 2012 • TIRUCHIRAPPALLI'));
-  assert.ok(banner.includes('Certified by<small>Ministry of Tourism, Govt. of India</small>'));
+  assert.ok(!banner.includes('Ministry of Tourism') && !banner.includes('emblem_of_india'), 'no Ministry badge in the banner');
+  assert.ok(!out.includes('about-banner-badge'));
   assert.ok(!/about-banner-dots/.test(banner), 'no dots for a single image');
   for (const gone of ['arch-frame-main', 'arch-frame-inset', 'hero-visual-arch', 'heritage.jpg', 'stats-strip', 'statsStrip', 'ss-number', 'curve-divider--warm-to-white', 'curve-divider--dark-to-white']) {
     assert.ok(!out.includes(gone), `no ${gone}`);
@@ -96,7 +97,12 @@ test('About page: every existing text is still on the page', async () => {
 test('About page: story image comes before its text; why-us items are a numbered list', async () => {
   const out = await render(seedContent);
   const story = out.slice(out.indexOf('about-story"'));
-  assert.ok(story.indexOf('story-image-curved') < story.indexOf(aboutPage.story.eyebrow) && story.indexOf(aboutPage.story.eyebrow) > 0);
+  assert.ok(story.indexOf('about-story-figure') < story.indexOf(aboutPage.story.eyebrow) && story.indexOf(aboutPage.story.eyebrow) > 0);
+  // The story image comes right after the banner, full width (no container around it).
+  assert.match(out, /<\/section>\s*<!-- STORY[^>]*-->\s*<section class="about-story">\s*<div class="about-story-figure">\s*<img /);
+  assert.equal((out.match(/<h1[\s>]/g) ?? []).length, 1, 'one h1');
+  const standards = out.slice(out.indexOf('<ol class="about-commit-list"'));
+  assert.deepEqual([...standards.matchAll(/<span class="about-commit-num" aria-hidden="true">(\d\d)<\/span>/g)].map((m) => m[1]), ['01', '02', '03']);
   const list = out.slice(out.indexOf('<ol class="why-list">'), out.indexOf('</ol>'));
   assert.equal((list.match(/<li class="why-row">/g) ?? []).length, 4);
   assert.deepEqual([...list.matchAll(/<span class="why-num" aria-hidden="true">(\d\d)<\/span>/g)].map((m) => m[1]), ['01', '02', '03', '04']);

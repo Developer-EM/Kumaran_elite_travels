@@ -85,26 +85,20 @@ export function renderAbout(c: SiteContent): string {
           </div>
           <h1 class="about-banner-title">${richTitle(a.hero.title)}</h1>
         </div>
-        <div class="arch-badge-pill about-banner-badge">
-          <img src="/assets/emblem_of_india.svg" alt="State Emblem of India" width="22" height="30" fetchpriority="low">
-          <span>${a.hero.badge_title}<small>${a.hero.badge_subtitle}</small></span>
-        </div>
       </div>
     </section>
 
-    <!-- STORY: image on the left, text on the right (one column on phones) -->
-    <section class="page-section about-section about-story">
-      <div class="inner-container about-story-split">
-        <div class="story-image-stack about-story-media">
-          <div class="story-image-curved">
-            <img src="${storyFallback}"${storySet ? html` srcset="${storySet}" sizes="(min-width: 1024px) 560px, 90vw"` : ''} alt="${a.story.image_alt}" width="1200" height="900" loading="lazy" decoding="async">
-          </div>
-          <div class="story-since-pill">
-            <strong>${a.story.pill_title}</strong>
-            <span>${a.story.pill_subtitle}</span>
-          </div>
+    <!-- STORY: a full-width image as tall as the banner (shared height, pages.css), then the text -->
+    <section class="about-story">
+      <div class="about-story-figure">
+        <img src="${storyFallback}"${storySet ? html` srcset="${storySet}" sizes="100vw"` : ''} alt="${a.story.image_alt}" width="1200" height="900" loading="eager" decoding="async">
+        <div class="story-since-pill">
+          <strong>${a.story.pill_title}</strong>
+          <span>${a.story.pill_subtitle}</span>
         </div>
+      </div>
 
+      <div class="inner-container about-story-body">
         <div class="story-prose about-story-copy">
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
@@ -145,7 +139,7 @@ ${a.hero.meta.map((m) => html`          <li class="hero-meta-item"><i class="${m
 `
     : ''
 }
-    <!-- WHY CHOOSE US: centred intro, four numbered cards -->
+    <!-- WHY CHOOSE US: centred intro, four open columns between hairlines -->
     <section class="page-section page-section--cream about-section about-why">
       <div class="inner-container">
         <div class="section-intro section-intro--center about-why-intro">
@@ -160,8 +154,8 @@ ${a.hero.meta.map((m) => html`          <li class="hero-meta-item"><i class="${m
         <ol class="why-list">
 ${a.why.pillars.map(
   (p, i) => html`          <li class="why-row">
+            <div class="panel-icon-circle"><i class="${p.icon}" aria-hidden="true"></i></div>
             <span class="why-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-            <div class="panel-icon-circle"><i class="${p.icon}"></i></div>
             <div class="why-text">
               <h3>${p.title}</h3>
               <p>${p.text}</p>
@@ -172,7 +166,7 @@ ${a.why.pillars.map(
       </div>
     </section>
 
-    <!-- VISION & MISSION: dark band, two white cards -->
+    <!-- VISION & MISSION: dark band, two open columns split by a hairline -->
     <section class="page-section page-section--dark about-section about-purpose">
       <div class="inner-container">
         <div class="section-intro section-intro--center">
@@ -188,7 +182,7 @@ ${a.why.pillars.map(
 ${a.purpose.panels.map(
   (p) => html`          <div class="mv-half">
             <div class="mv-head">
-              <div class="panel-icon-circle"><i class="${p.icon}"></i></div>
+              <div class="panel-icon-circle"><i class="${p.icon}" aria-hidden="true"></i></div>
               <h3>${p.title}</h3>
             </div>
             <p>${p.text}</p>
@@ -198,22 +192,25 @@ ${a.purpose.panels.map(
       </div>
     </section>
 
-    <!-- OUR STANDARDS: three cards (a sideways row on tablets and phones) -->
+    <!-- OUR STANDARDS: an editorial list, one full-width row each (number / title / text) -->
     <section class="page-section page-section--cream about-section about-standards">
       <div class="inner-container">
         <h2 class="section-eyebrow eyebrow-gold about-standards-label" id="aboutStandardsLabel">
           <span class="eyebrow-line"></span>
           <span class="eyebrow-text">Our Standards</span>
         </h2>
-        <div class="about-commit-grid" role="region" aria-labelledby="aboutStandardsLabel" tabindex="0">
+        <ol class="about-commit-list" aria-labelledby="aboutStandardsLabel">
 ${a.why.commitments.map(
-  (i) => html`          <div class="about-panel about-commit-card">
-            <span>${i.kicker}</span>
-            <h3>${i.title}</h3>
-            <p>${i.text}</p>
-          </div>`,
+  (item, i) => html`          <li class="about-commit-row">
+            <span class="about-commit-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+            <div class="about-commit-head">
+              <span class="about-commit-kicker">${item.kicker}</span>
+              <h3>${item.title}</h3>
+            </div>
+            <p>${item.text}</p>
+          </li>`,
 )}
-        </div>
+        </ol>
       </div>
     </section>
 
