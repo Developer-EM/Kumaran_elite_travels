@@ -3663,3 +3663,430 @@ body.inner-page {
     font-size: 24px;
   }
 }
+
+/* ============================================
+   VEHICLES PAGE (/vehicles) — every rule here is under a .veh- class, so nothing reaches
+   other pages. The hero reuses the Packages banner (.kb-hero) and tabs (.pk-tabs).
+   Breakpoints: 600, 768, 1024.
+   ============================================ */
+
+/* --- Hero: short dark banner, fleet photo on the right from 768px --- */
+.veh-banner {
+  min-height: 0;
+  padding: 48px 0 72px;
+  background: var(--charcoal);
+}
+
+.veh-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  width: 100%;
+}
+
+.veh-hero-media {
+  display: none;
+}
+
+.veh-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1264 / 848;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 768px) {
+  .veh-hero-grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .veh-hero-media {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .veh-hero-grid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 56px;
+  }
+}
+
+@media (max-width: 768px) {
+  .veh-banner {
+    padding: 32px 0 56px;
+  }
+}
+
+/* Phones: the lead stays at two lines */
+@media (max-width: 599px) {
+  .veh-lead {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+/* Tabs: the active one is a gold pill (#111113 on the gold: 6:1) */
+.veh-tabs .filter-pill.active {
+  background: var(--gold);
+  color: #111113;
+  box-shadow: 0 2px 8px rgba(197, 138, 22, 0.3);
+}
+
+/* --- Fleet: 1 column, 2 from 600px, 3 from 1024px; cards in a row share one height --- */
+.veh-fleet {
+  padding-top: 56px;
+}
+
+.veh-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 600px) {
+  .veh-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .veh-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+
+.veh-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.veh-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(197, 138, 22, 0.4);
+}
+
+.veh-card.is-hidden {
+  display: none !important;
+}
+
+.veh-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--cream);
+}
+
+.veh-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 18px 22px;
+  object-fit: contain;
+}
+
+.veh-card-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.veh-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 24px 24px;
+}
+
+.veh-card-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.veh-card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--gray);
+}
+
+.veh-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.veh-card-specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3f3f46;
+}
+
+.veh-card-specs i {
+  color: var(--gold-dark);
+}
+
+/* Pushed to the bottom: buttons line up across a row */
+.veh-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.veh-card-actions > a,
+.veh-card-actions > button {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+.veh-card a:focus-visible,
+.veh-card button:focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+}
+
+.veh-empty {
+  margin: 0;
+  padding: 28px 20px;
+  border: 1px dashed rgba(0, 0, 0, 0.15);
+  border-radius: 16px;
+  text-align: center;
+  font-size: 15px;
+  color: #555555;
+}
+
+/* --- Gold icon circle (ways to book, trust strip); decorative --- */
+.veh-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(197, 138, 22, 0.3);
+  border-radius: 50%;
+  background: rgba(197, 138, 22, 0.12);
+  color: var(--gold-dark);
+  font-size: 18px;
+}
+
+/* --- Ways to book: 3 columns from 600px; a sideways scroll row on phones --- */
+.veh-ways {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.veh-ways-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.veh-way {
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.veh-way h3 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.veh-way p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--gray);
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .veh-ways-row {
+    gap: 14px;
+  }
+
+  .veh-way {
+    padding: 18px;
+  }
+
+  .veh-way h3 {
+    font-size: 15.5px;
+  }
+
+  .veh-way p {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 599px) {
+  .veh-ways-row {
+    display: flex;
+    gap: 14px;
+    padding: 4px 2px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .veh-ways-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .veh-way {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+}
+
+/* --- Why our fleet: cream band, 2 x 2, 4 columns from 1024px --- */
+.veh-trust {
+  padding: 48px 0 40px;
+  background: var(--cream);
+}
+
+.veh-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .veh-trust-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.veh-trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.veh-trust-item h3 {
+  margin: 2px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.veh-trust-item p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #555555;
+}
+
+@media (max-width: 599px) {
+  .veh-trust {
+    padding: 36px 0 28px;
+  }
+
+  .veh-trust-grid {
+    gap: 20px 14px;
+  }
+
+  .veh-trust-item {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .veh-trust-item .veh-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .veh-trust-item h3 {
+    font-size: 14px;
+  }
+
+  .veh-trust-item p {
+    font-size: 13px;
+  }
+}
+
+/* --- Call to action: stacked, full-width buttons on phones (this page's band only) --- */
+@media (max-width: 599px) {
+  .veh-trust ~ .cta-band .cta-band-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .veh-trust ~ .cta-band .cta-band-actions > * {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veh-card,
+  .veh-card:hover {
+    transform: none;
+    transition: none;
+  }
+}

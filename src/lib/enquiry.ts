@@ -28,6 +28,20 @@ export const ENQUIRY_SERVICES: EnquiryService[] = [
   { name: 'Hotel Assistance', kind: 'tour', aliases: ['Hotel & Accommodation Assistance'] },
 ];
 
+/**
+ * "Vehicle Booking": offered only on the Vehicles page (added there as an extra service through
+ * renderPage's enquiryServices, which the popup gives the taxi fields), so it is not in the list
+ * above. The server accepts it as a taxi enquiry.
+ */
+export const VEHICLE_BOOKING_SERVICE = 'Vehicle Booking';
+const PAGE_SERVICES: EnquiryService[] = [{ name: VEHICLE_BOOKING_SERVICE, kind: 'taxi' }];
+
+/** A service offered only on one page (see PAGE_SERVICES). */
+export function findPageService(name: string | null | undefined): EnquiryService | undefined {
+  const n = (name ?? '').trim().toLowerCase();
+  return n ? PAGE_SERVICES.find((s) => s.name.toLowerCase() === n) : undefined;
+}
+
 /** Vehicle preference option added after the fleet (no fleet entry exists for it). */
 export const EXTRA_VEHICLE_OPTIONS = ['Tourist Bus'];
 export const ANY_VEHICLE = 'Any vehicle';
@@ -153,7 +167,8 @@ export function parseEnquiry(input: Record<string, unknown>, today: string): { d
   if (!phoneRaw) errors.phone = 'Please enter your phone number.';
   else if (!phone) errors.phone = 'Enter a 10-digit Indian mobile number (optionally with +91).';
 
-  const service = findService(cleanText(input.service, 120));
+  const serviceName = cleanText(input.service, 120);
+  const service = findService(serviceName) ?? findPageService(serviceName);
   if (!service) errors.service = 'Please choose a service.';
   const kind = service?.kind;
 

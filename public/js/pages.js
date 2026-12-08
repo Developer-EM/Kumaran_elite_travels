@@ -154,6 +154,18 @@
     });
   });
 
+  // --- VEHICLES: "No vehicles in this category yet" when a tab leaves the fleet grid empty ---
+  (function initVehicleEmpty() {
+    const empty = document.getElementById('vehEmpty');
+    const tabs = document.querySelector('[data-filter-container=".veh-card"]');
+    if (!empty || !tabs) return;
+    const cards = Array.from(document.querySelectorAll('.veh-card'));
+    tabs.addEventListener('click', function () {
+      // runs after the tab's own handler has hidden the other categories
+      empty.hidden = cards.some(function (c) { return !c.classList.contains('is-hidden'); });
+    });
+  })();
+
   // --- HERO CATEGORY TABS: keyboard support (only tab lists marked data-tabs-keys) ---
   // Left/Right (and Up/Down) move to the previous/next tab and select it, Home/End jump to the
   // first/last; only the selected tab is in the Tab order (roving tabindex). Selecting a tab is

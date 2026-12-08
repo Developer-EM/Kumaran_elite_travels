@@ -1,113 +1,203 @@
-import type { SiteContent } from '@/content/types';
-import { html, safeUrl } from '../html';
+import type { SiteContent, Vehicle } from '@/content/types';
+import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, pageHero, phoneButton, sectionIntro, waButton, withEnquireItem } from '../partials';
+import { breadcrumb, ctaBand, ctaButton, curve, sectionIntro } from '../partials';
+import { heroImg } from '../hero-image';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
+import { VEHICLE_BOOKING_SERVICE } from '@/lib/enquiry';
+
+/** The tab key for a vehicle: its card label ("Hatchback", "SUV"…), else its filter category. */
+function categoryKey(v: Vehicle): string {
+  const key = (v.category_label || v.category || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return key || 'other';
+}
+
+/** One tab per category the published fleet uses, in fleet order (no category repeated). */
+function categoryTabs(list: Vehicle[]): [string, string][] {
+  const tabs = new Map<string, string>();
+  for (const v of list) {
+    const key = categoryKey(v);
+    if (!tabs.has(key)) tabs.set(key, v.category_label || v.category || 'Other');
+  }
+  return [['all', 'All Fleet'], ...tabs];
+}
+
+/** Plain-text WhatsApp message (no asterisks or emoji). */
+const waMessage = (name: string) =>
+  `Hi Kumaran Elite Travels, I would like to book the ${name}. Please share availability and rates.`;
+const WA_GENERAL = 'Hi Kumaran Elite Travels, I would like to book a vehicle. Please share availability and rates.';
+
+/** Up to 3 spec chips from the card's spec pills; the seat count when there are none. */
+function specChips(v: Vehicle) {
+  if (v.specs.length) return v.specs.slice(0, 3);
+  return v.seats ? [{ icon: 'fas fa-user', text: `${v.seats} Seats` }] : [];
+}
+
+function vehicleCard(v: Vehicle, wa: string): SafeHtml {
+  const chips = specChips(v);
+  return html`          <article class="veh-card" data-category="${categoryKey(v)}">
+            <div class="veh-card-media">
+              ${heroImg({
+                src: v.image,
+                alt: v.image_alt || v.name,
+                className: 'veh-card-img',
+                sizes: '(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw',
+                width: 800,
+                height: 500,
+              })}
+${v.category_label ? html`              <span class="veh-card-badge">${v.category_label}</span>` : ''}
+            </div>
+            <div class="veh-card-body">
+              <h3 class="veh-card-title">${v.name}</h3>
+${v.summary ? html`              <p class="veh-card-desc">${v.summary}</p>` : ''}
+${
+  chips.length
+    ? html`              <ul class="veh-card-specs" aria-label="Key features">
+${chips.map((s) => html`                <li><i class="${s.icon}" aria-hidden="true"></i> ${s.text}</li>`)}
+              </ul>`
+    : ''
+}
+              <div class="veh-card-actions">
+                ${ctaButton({ label: 'Book Now', enquire: { service: VEHICLE_BOOKING_SERVICE, item: v.name } }, 'btn-pill-primary')}
+${
+  wa
+    ? html`                <a class="btn-pill-secondary" href="${waLink(wa, waMessage(v.name))}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp<span class="ket-sr-only"> about the ${v.name}</span></a>`
+    : ''
+}
+              </div>
+            </div>
+          </article>
+`;
+}
+
+const WAYS = [
+  {
+    icon: 'fas fa-plane-arrival',
+    title: 'Airport & One-Way Drops',
+    text: 'Punctual pickups at Trichy International Airport and fixed-rate one-way taxi drops across Tamil Nadu.',
+  },
+  {
+    icon: 'fas fa-route',
+    title: 'Multi-Day Outstation Trips',
+    text: 'Round-trip cabs for hill station vacations, weekend getaways, and custom Tamil Nadu & Kerala circuits.',
+  },
+  {
+    icon: 'fas fa-bus',
+    title: 'Group & Tourist Bus Booking',
+    text: 'Tempo Travellers and group tourist buses tailored for temple tours, weddings, family trips, and corporate teams.',
+  },
+];
+
+/** The trust points: the three from the old hero, plus transparent pricing (site copy). */
+const TRUST = [
+  { icon: 'fas fa-snowflake', title: 'AC Vehicles', text: 'Clean, air-conditioned cabins for every trip.' },
+  { icon: 'fas fa-satellite-dish', title: 'GPS Tracked & Sanitized', text: 'GPS-tracked, clean vehicles for safe travel.' },
+  { icon: 'fas fa-user-shield', title: 'Experienced Drivers', text: 'Local drivers who know every corner of Tamil Nadu.' },
+  { icon: 'fas fa-receipt', title: 'Transparent Pricing', text: 'Clear fare details shared before you travel.' },
+];
 
 export function renderVehicles(c: SiteContent): string {
   const list = c.vehicles.filter((v) => v.is_published).sort(byOrder('sort_order'));
   const wa = c.contact.whatsapp_number;
-  const phone = c.contact.phones[0];
+  const tabs = categoryTabs(list);
 
-  const main = html`${pageHero({
-    breadcrumb: breadcrumb('Vehicles'),
-    eyebrow: 'OUR FLEET',
-    title: 'Well-Maintained *Vehicles* for Every Trip',
-    description:
-      'Choose from clean, air-conditioned hatchbacks, sedans, spacious SUVs, Toyota Innova Hycross MPVs, and 12–14 seater Tempo Travellers driven by experienced Tamil Nadu chauffeurs.',
-    actions: [
-      ctaButton({ label: 'Book a Vehicle', href: '/booking', icon: 'fas fa-arrow-right' }, 'btn-pill-primary'),
-      html`<a href="${waLink(wa, 'Hi Kumaran Elite Travels, I would like to check vehicle availability.')}"
-                target="_blank" rel="noopener noreferrer" class="btn-pill-secondary"><i class="fab fa-whatsapp"></i> Check Availability</a>`,
-    ],
-    meta: [
-      { icon: 'fas fa-snowflake', text: 'AC Vehicles' },
-      { icon: 'fas fa-satellite-dish', text: 'GPS Tracked & Sanitized' },
-      { icon: 'fas fa-user-shield', text: 'Experienced Drivers' },
-    ],
-    image: '/assets/hero_vehicle.jpg',
-    imageAlt: 'Kumaran Elite Travels Premium Taxi Fleet',
-    insetImage: '/assets/sedan.jpg',
-    insetAlt: 'Executive Sedan Fleet',
-    wideMain: true,
-  })}
-    <!-- CURVED TRANSITION -->
-${curve('warm-to-white', 'M0,18 C400,54 1040,0 1440,34 L1440,54 L0,54 Z', '#FFFFFF')}
-    <!-- FLEET SHOWCASE -->
-    <section class="page-section" id="fleet-listing">
+  const main = html`    <!-- HERO: short dark banner + category tabs (the tabs filter the fleet below) -->
+    <section class="kb-hero veh-hero">
+      <div class="kb-banner veh-banner">
+        <div class="inner-container veh-hero-grid">
+          <div class="kb-banner-inner">
+            ${breadcrumb('Vehicles')}
+            <div class="section-eyebrow eyebrow-gold">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">OUR FLEET</span>
+            </div>
+            <h1 class="kb-title">${richTitle('Well-Maintained *Vehicles* for Every Trip')}</h1>
+            <p class="kb-lead veh-lead">Choose from clean, air-conditioned hatchbacks, sedans, spacious SUVs, Toyota Innova Hycross MPVs, and 12–14 seater Tempo Travellers driven by experienced Tamil Nadu chauffeurs.</p>
+          </div>
+          <div class="veh-hero-media">
+            ${heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Premium Taxi Fleet', className: 'veh-hero-img', sizes: '420px', width: 1264, height: 848, naturalWidth: 1264 })}
+          </div>
+        </div>
+      </div>
+${
+  list.length
+    ? html`      <div class="inner-container pk-tabs-wrap">
+        <div class="filter-pills pk-tabs veh-tabs" data-filter-container=".veh-card" data-tabs-keys role="tablist" aria-label="Filter vehicle categories">
+${tabs.map(
+  ([key, text], i) =>
+    html`          <button type="button" class="filter-pill${i === 0 ? ' active' : ''}" id="veh-tab-${key}" data-filter="${key}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" aria-controls="veh-grid" tabindex="${i === 0 ? '0' : '-1'}">${text}</button>`,
+)}
+        </div>
+      </div>
+`
+    : ''
+}    </section>
+
+    <!-- FLEET -->
+    <section class="page-section veh-fleet" id="fleet-listing">
       <div class="inner-container">
-${filterBar('CHOOSE YOUR RIDE', 'Available Vehicle Categories', '.vehicle-editorial-card', 'Filter vehicle categories', [
-  ['all', 'All Fleet'],
-  ['compact', 'Hatchback & Sedan'],
-  ['suv', 'SUV & Innova'],
-  ['group', 'Tempo & Group'],
-])}
-        <div class="vehicle-showcase-grid">
-${list.map(
-  (v) => html`          <article class="vehicle-editorial-card" data-category="${v.category}">
-            <div class="vehicle-stage${v.image_style === 'photo' ? ' vehicle-stage--photo' : ''}">
-              <img src="${safeUrl(v.image)}" alt="${v.image_alt}" loading="lazy">
-            </div>
-            <span class="vehicle-category-label">${v.category_label}</span>
-            <h3>${v.name}</h3>
-            <p>${v.summary}</p>
-            <div class="vehicle-specs">
-${v.specs.map((s) => html`              <span class="spec-pill"><i class="${s.icon}"></i> ${s.text}</span>`)}
-            </div>
-            <ul class="vehicle-features">
-${v.features.map((f) => html`              <li><i class="fas fa-check"></i> ${f}</li>`)}
-            </ul>
-            <div class="card-action-row">
-              ${waButton(wa, v.whatsapp_message, v.book_label)}
-              ${ctaButton(withEnquireItem(v.secondary_cta, v.name), 'btn-pill-secondary')}
-            </div>
-          </article>
-`,
-)}        </div>
+${sectionIntro('CHOOSE YOUR RIDE', 'Available Vehicle Categories')}
+        <div class="veh-grid" id="veh-grid" role="tabpanel" aria-label="Vehicles">
+${list.map((v) => vehicleCard(v, wa))}        </div>
+        <p class="veh-empty" id="vehEmpty" role="status"${list.length ? html` hidden` : ''}>No vehicles in this category yet.</p>
       </div>
     </section>
 
-    <!-- CURVED TRANSITION: WHITE TO CREAM -->
-${curve('cream', 'M0,34 C460,0 980,54 1440,14 L1440,54 L0,54 Z', '#FBFAF7')}
-    <!-- TRANSPORTATION OPTIONS -->
-    <section class="page-section page-section--cream">
+    <!-- WAYS TO BOOK -->
+    <section class="page-section veh-ways">
       <div class="inner-container">
 ${sectionIntro(
   'RENTAL & TRAVEL OPTIONS',
   'Flexible Ways to Book Our Fleet',
   'Every vehicle in our fleet is available with an experienced local driver for point-to-point or multi-day travel.',
   { center: true },
+)}        <ul class="veh-ways-row">
+${WAYS.map(
+  (w) => html`          <li class="veh-way">
+            <span class="veh-icon" aria-hidden="true"><i class="${w.icon}"></i></span>
+            <h3>${w.title}</h3>
+            <p>${w.text}</p>
+          </li>`,
 )}
-${commitmentList(
-  [
-    {
-      kicker: 'Option 01',
-      title: 'Airport & One-Way Drops',
-      text: 'Punctual pickups at Trichy International Airport and fixed-rate one-way taxi drops across Tamil Nadu.',
-    },
-    {
-      kicker: 'Option 02',
-      title: 'Multi-Day Outstation Trips',
-      text: 'Round-trip cabs for hill station vacations, weekend getaways, and custom Tamil Nadu & Kerala circuits.',
-    },
-    {
-      kicker: 'Option 03',
-      title: 'Group & Tourist Bus Booking',
-      text: 'Tempo Travellers and group tourist buses tailored for temple tours, weddings, family trips, and corporate teams.',
-    },
-  ],
-  true,
-)}      </div>
+        </ul>
+      </div>
+    </section>
+
+    <!-- WHY OUR FLEET -->
+    <section class="veh-trust" aria-labelledby="veh-trust-title">
+      <div class="inner-container">
+        <h2 class="ket-sr-only" id="veh-trust-title">Why Our Fleet</h2>
+        <ul class="veh-trust-grid">
+${TRUST.map(
+  (t) => html`          <li class="veh-trust-item">
+            <span class="veh-icon" aria-hidden="true"><i class="${t.icon}"></i></span>
+            <div>
+              <h3>${t.title}</h3>
+              <p>${t.text}</p>
+            </div>
+          </li>`,
+)}
+        </ul>
+      </div>
     </section>
 
     <!-- CURVED TRANSITION: CREAM TO DARK CTA -->
 ${curve('cream-to-dark', 'M0,16 C460,54 980,0 1440,38 L1440,54 L0,54 Z', '#111113')}
 ${ctaBand(
   'INSTANT ASSISTANCE',
-  'Not Sure Which Vehicle Suits Your Group?',
+  'Need a vehicle for your trip?',
   'Share your passenger count and luggage details — our team will recommend the ideal vehicle and share clear fare details.',
-  [ctaButton({ label: 'Open Booking Form', href: '/booking' }, 'btn-pill-gold'), phone ? phoneButton(phone.display, phone.tel) : ''],
+  [
+    ctaButton({ label: 'Enquire Now', enquire: { service: VEHICLE_BOOKING_SERVICE } }, 'btn-pill-gold'),
+    wa
+      ? html`<a href="${waLink(wa, WA_GENERAL)}" target="_blank" rel="noopener noreferrer" class="btn-pill-light-outline"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>`
+      : '',
+  ],
 )}`;
 
   return renderPage({
@@ -117,6 +207,7 @@ ${ctaBand(
     seo: c.seo.vehicles,
     contact: c.contact,
     announcement: c.announcement,
+    enquiryServices: [VEHICLE_BOOKING_SERVICE],
     main,
   });
 }
