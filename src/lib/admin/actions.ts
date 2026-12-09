@@ -19,6 +19,7 @@ import { clientIp } from './throttle-rules';
 import { applyFields, parseForm, submittedValues, type Field, type FieldErrors, type FormValues } from './fields';
 import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from './schema';
 import { detectImageType, MAX_UPLOAD_BYTES, isMediaPath, MEDIA_BUCKET } from './media';
+import { SERVICE_LINK_ERROR, isValidServiceLink } from '../service-links';
 
 export interface ActionState {
   ok?: boolean;
@@ -94,6 +95,21 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
 
   const { data, errors } = parseForm(def.fields, form);
   if (Object.keys(errors).length) return invalid(def.fields, form, errors);
+
+  // Services: the Home card link must lead to an existing page or section (empty = /services).
+  if (key === 'services' && typeof data.home_link === 'string' && data.home_link.trim()) {
+    const [pkgs, svcs] = await Promise.all([
+      db.from('packages').select('slug').eq('is_published', true),
+      db.from('services').select('id, slug').eq('is_published', true).eq('show_on_services_page', true),
+    ]);
+    if (pkgs.error || svcs.error) return dbFailure(def.fields, form, (pkgs.error ?? svcs.error)!);
+    // This service as submitted (its own slug or visibility may be changing).
+    const sectionSlugs = (svcs.data ?? []).filter((s) => s.id !== id).map((s) => String(s.slug));
+    if (data.is_published === true && data.show_on_services_page === true && typeof data.slug === 'string') sectionSlugs.push(data.slug);
+    if (!isValidServiceLink(data.home_link, { packageSlugs: (pkgs.data ?? []).map((p) => String(p.slug)), serviceSectionSlugs: sectionSlugs })) {
+      return invalid(def.fields, form, { home_link: SERVICE_LINK_ERROR });
+    }
+  }
 
   if (id) {
     const { data: updated, error } = await db.from(def.table).update(data).eq('id', id).select('id');

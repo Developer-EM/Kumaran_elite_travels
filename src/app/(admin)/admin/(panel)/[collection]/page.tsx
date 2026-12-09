@@ -8,9 +8,17 @@ import { ConfirmSubmit, PendingSubmit } from '@/components/admin/ConfirmSubmit';
 import { GalleryCoverEditor } from '@/components/admin/GalleryCoverEditor';
 import { loadPageDoc } from '@/lib/admin/load';
 import { normalizeGalleryCover } from '@/lib/gallery-cover';
+import { FeaturedToggle } from '@/components/admin/FeaturedToggle';
 
 type Params = Promise<{ collection: string }>;
-type Search = Promise<{ deleted?: string }>;
+type Search = Promise<{ deleted?: string; featured?: string }>;
+
+/** Gallery list filter (?featured=yes|no); "Featured" = shown in the Home page gallery. */
+const FEATURED_FILTERS = [
+  ['', 'All'],
+  ['yes', 'Featured'],
+  ['no', 'Not featured'],
+] as const;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   return { title: getCollection((await params).collection)?.label ?? 'Not found' };
@@ -19,11 +27,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionList({ params, searchParams }: { params: Params; searchParams: Search }) {
   const def = getCollection((await params).collection);
   if (!def) notFound();
-  const { deleted } = await searchParams;
+  const { deleted, featured } = await searchParams;
   const { db } = await requireAdmin();
-  const columns = ['id', 'is_published', def.titleColumn, def.orderColumn, def.imageColumn, ...def.listColumns.map((c) => c.column)];
+  const isGallery = def.key === 'gallery';
+  const featuredFilter = isGallery && (featured === 'yes' || featured === 'no') ? featured : '';
+  const columns = ['id', 'is_published', def.titleColumn, def.orderColumn, def.imageColumn, ...def.listColumns.map((c) => c.column), ...(isGallery ? ['show_in_home_carousel'] : [])];
   const { data, error } = await db.from(def.table).select([...new Set(columns)].join(', ')).order(def.orderColumn).order(def.titleColumn);
-  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  const allRows = (data ?? []) as unknown as Record<string, unknown>[];
+  const rows = featuredFilter ? allRows.filter((r) => (r.show_in_home_carousel === true) === (featuredFilter === 'yes')) : allRows;
   // Gallery: the page's optional cover image is edited above the list.
   const cover = def.key === 'gallery' ? normalizeGalleryCover(await loadPageDoc(db, 'site_settings')) : null;
 
@@ -54,9 +65,28 @@ export default async function CollectionList({ params, searchParams }: { params:
           Deleted.
         </div>
       ) : null}
+      {isGallery && !error && allRows.length > 0 ? (
+        <nav className="adm-filter" aria-label="Filter photos">
+          {FEATURED_FILTERS.map(([value, label]) => (
+            <Link
+              key={value || 'all'}
+              href={value ? `/admin/gallery?featured=${value}` : '/admin/gallery'}
+              className="adm-filter-link"
+              aria-current={featuredFilter === value ? 'page' : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+          <span className="adm-help">Featured photos are shown in the Home page gallery. The Gallery page shows every published photo.</span>
+        </nav>
+      ) : null}
       {error ? (
         <div className="adm-flash adm-flash--err" role="alert">
           Could not load {def.label.toLowerCase()}: {error.message}
+        </div>
+      ) : rows.length === 0 && featuredFilter ? (
+        <div className="adm-card adm-empty">
+          <p>{featuredFilter === 'yes' ? 'No featured photos — the Home page gallery is hidden until you feature one.' : 'Every photo is featured.'}</p>
         </div>
       ) : rows.length === 0 ? (
         <div className="adm-card adm-empty">
@@ -79,6 +109,7 @@ export default async function CollectionList({ params, searchParams }: { params:
                 ))}
                 <th scope="col">Order</th>
                 <th scope="col">Status</th>
+                {isGallery ? <th scope="col">Featured</th> : null}
                 <th scope="col">
                   <span className="adm-muted">Actions</span>
                 </th>
@@ -105,6 +136,11 @@ export default async function CollectionList({ params, searchParams }: { params:
                     <td>
                       <span className={`adm-badge ${live ? 'adm-badge--on' : 'adm-badge--off'}`}>{live ? 'Published' : 'Hidden'}</span>
                     </td>
+                    {isGallery ? (
+                      <td>
+                        <FeaturedToggle id={id} initial={r.show_in_home_carousel === true} published={live} title={title} />
+                      </td>
+                    ) : null}
                     <td>
                       <div className="adm-row-actions">
                         <Link href={`/admin/${def.key}/${id}`} className="adm-btn adm-btn--ghost adm-btn--sm">

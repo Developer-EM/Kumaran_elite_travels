@@ -5,12 +5,15 @@ import { renderHero, renderHeroPreload } from '../hero';
 import { byOrder } from '@/lib/sort';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
+import { resolveServiceLink } from '@/lib/service-links';
 
 /** Width cap for the blurred Gallery background: blur hides detail, so a small copy is enough. */
 const BLUR_BG_WIDTH = 828;
 
 export function renderHome(c: SiteContent): string {
   const homeServices = c.services.filter((s) => s.show_on_home).sort(byOrder('home_sort_order'));
+  // Card links must lead to an existing page or section (else /services): src/lib/service-links.ts.
+  const linkTargets = { packageSlugs: c.packages.map((p) => p.slug), serviceSectionSlugs: c.services.filter((s) => s.show_on_services_page).map((s) => s.slug) };
   const featured = c.places.filter((p) => p.is_featured).sort(byOrder('featured_sort_order'));
   const fleet = c.vehicles.filter((v) => v.show_on_home).sort(byOrder('home_sort_order'));
   const pkgs = c.packages.filter((p) => p.show_on_home).sort(byOrder('sort_order'));
@@ -55,7 +58,7 @@ ${renderHero(c.hero, c.homeSections.hero_slides)}
         </div>
         <div class="services-cards-grid" id="services-grid">
 ${homeServices.map(
-  (s) => html`          <a href="${safeUrl(s.home_link)}" class="svc-card" data-category="${s.home_category ?? 'travels'}">
+  (s) => html`          <a href="${safeUrl(resolveServiceLink(s.home_link, linkTargets))}" class="svc-card" data-category="${s.home_category ?? 'travels'}">
             <div class="svc-card-thumb">
               <img src="${safeUrl(s.home_image || s.image)}" alt="${s.home_title || s.title}" loading="lazy">
             </div>
@@ -137,7 +140,10 @@ ${pkgs.map(
           <i class="fas fa-chevron-down toggle-icon"></i>
         </button>
       </div>
-    </section><!-- GALLERY SECTION - Polaroid Carousel -->
+    </section>${
+  // Only featured (and published) photos; with none, the whole band is left out.
+  carousel.length
+    ? html`<!-- GALLERY SECTION - Polaroid Carousel -->
     <section class="gallery-section${blurBg ? ' gallery-section--blur' : ''}" id="gallery"${galleryStyle}>
 ${blurBg
   ? html`      <div class="gallery-bg" id="galleryBg" aria-hidden="true">
@@ -162,7 +168,9 @@ ${blurBg
         </div>
         <div class="pol-sr-only" aria-live="polite" id="polAriaLive"></div>
       </div>
-    </section>
+    </section>`
+    : ''
+}
 
     <!-- CUSTOMER REVIEWS -->
     <section class="reviews-section" id="reviews">
