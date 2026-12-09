@@ -266,6 +266,7 @@ body.inner-page {
   align-items: center;
 }
 
+/* Breadcrumb: only on the package detail page now (.pkd .page-breadcrumb) */
 .page-breadcrumb {
   display: inline-flex;
   align-items: center;
@@ -1673,52 +1674,12 @@ body.inner-page {
   max-width: 760px;
 }
 
-.about-banner .page-breadcrumb,
-.about-banner .page-breadcrumb a,
-.about-banner .page-breadcrumb .bc-current {
-  color: #ffffff;
-}
-
-.about-banner .page-breadcrumb a {
-  opacity: 0.85;
-}
-
-.about-banner .page-breadcrumb a:hover {
-  color: var(--gold-light);
-  opacity: 1;
-}
-
-.about-banner .page-breadcrumb .bc-sep,
 .about-banner .eyebrow-gold .eyebrow-text {
   color: var(--gold-light);
 }
 
 .about-banner .eyebrow-gold .eyebrow-line {
   background: var(--gold-light);
-}
-
-/* Breadcrumb on its own line above the eyebrow and title (it is inline-flex elsewhere) */
-.about-banner .page-breadcrumb {
-  display: flex;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-/* Breadcrumb links: 44px-tall tap area without changing the line height (negative margin) */
-.about-banner .page-breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: -14px 0;
-  padding: 0 2px;
-  opacity: 0.92;
-}
-
-.about-banner .page-breadcrumb a:focus-visible {
-  outline: 2px solid var(--gold-light);
-  outline-offset: 2px;
-  border-radius: 4px;
-  opacity: 1;
 }
 
 .about-banner-title {
@@ -2113,10 +2074,6 @@ body.inner-page {
     padding-top: 22px;
   }
 
-  .about-banner .page-breadcrumb {
-    margin-bottom: 8px;
-  }
-
   .about-banner .section-eyebrow {
     margin-bottom: 8px;
   }
@@ -2366,31 +2323,6 @@ body.inner-page {
   width: 100%;
 }
 
-.kb-hero .page-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.kb-hero .page-breadcrumb,
-.kb-hero .page-breadcrumb .bc-current {
-  color: #ffffff;
-}
-
-.kb-hero .page-breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px; /* tap area; the negative margin keeps the line height */
-  margin: -14px 0;
-  padding: 0 2px;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.kb-hero .page-breadcrumb a:hover {
-  color: var(--gold-light);
-}
-
-.kb-hero .page-breadcrumb .bc-sep,
 .kb-hero .eyebrow-gold .eyebrow-text {
   color: var(--gold-light);
 }
@@ -2869,20 +2801,6 @@ body.inner-page {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
 }
 
-.ct-card .page-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.ct-card .page-breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: -14px 0;
-  padding: 0 2px;
-}
-
 .ct-card .section-eyebrow {
   margin-bottom: 8px;
 }
@@ -3115,31 +3033,6 @@ body.inner-page {
   color: #ffffff;
 }
 
-.gl-title-cell .page-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.gl-title-cell .page-breadcrumb,
-.gl-title-cell .page-breadcrumb .bc-current {
-  color: #ffffff;
-}
-
-.gl-title-cell .page-breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: -14px 0;
-  padding: 0 2px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.gl-title-cell .page-breadcrumb a:hover {
-  color: var(--gold-light);
-}
-
-.gl-title-cell .page-breadcrumb .bc-sep,
 .gl-title-cell .eyebrow-gold .eyebrow-text {
   color: var(--gold-light);
 }
@@ -3214,6 +3107,13 @@ body.inner-page {
   color: #ffffff;
 }
 
+/* Optional cover image (admin: Gallery → cover image), beside the title cell: 2 × 2 on
+   desktops, 1 column × 2 rows on tablets, a full row on phones. It fills its frame (cover). */
+.gl-cover {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
 /* Desktop */
 @media (min-width: 1025px) {
   .gl-wide-d {
@@ -3230,6 +3130,10 @@ body.inner-page {
 
   .gl-wide-t {
     grid-column: span 2;
+  }
+
+  .gl-cover {
+    grid-column: span 1;
   }
 }
 
@@ -3259,6 +3163,12 @@ body.inner-page {
   .gl-wide-m {
     grid-column: 1 / -1;
     aspect-ratio: 2 / 1;
+  }
+
+  .gl-cover {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
   }
 
   .gl-caption {

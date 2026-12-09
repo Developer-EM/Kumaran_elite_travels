@@ -1,7 +1,7 @@
 import type { SiteContent, Vehicle } from '@/content/types';
 import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, ctaBand, ctaButton, curve, sectionIntro } from '../partials';
+import { ctaBand, ctaButton, curve, sectionIntro } from '../partials';
 import { heroImg } from '../hero-image';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
@@ -111,7 +111,6 @@ export function renderVehicles(c: SiteContent): string {
       <div class="kb-banner veh-banner">
         <div class="inner-container veh-hero-grid">
           <div class="kb-banner-inner">
-            ${breadcrumb('Vehicles')}
             <div class="section-eyebrow eyebrow-gold">
               <span class="eyebrow-line"></span>
               <span class="eyebrow-text">OUR FLEET</span>

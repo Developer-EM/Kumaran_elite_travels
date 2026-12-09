@@ -46,7 +46,6 @@ ${trail.map(
 
 export interface PageHeroOptions {
   compact?: boolean;
-  breadcrumb: SafeHtml;
   eyebrow: string;
   title: string;
   description: string;
@@ -66,7 +65,6 @@ export function pageHero(o: PageHeroOptions): SafeHtml {
       <div class="inner-container">
         <div class="page-hero-grid">
           <div>
-            ${o.breadcrumb}
             <div class="section-eyebrow eyebrow-gold">
               <span class="eyebrow-line"></span>
               <span class="eyebrow-text">${o.eyebrow}</span>

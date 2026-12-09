@@ -31,6 +31,7 @@ import { probeImageSize } from './image-size';
 import { normalizeAboutBanner } from './about-banner';
 import { normalizeHomeSections } from './home-sections';
 import { normalizeSiteSettings } from './site-settings';
+import { normalizeGalleryCover, type GalleryCover } from './gallery-cover';
 import { siteUrl } from './site';
 
 export const CONTENT_TAG = 'site-content';
@@ -60,6 +61,23 @@ export async function withAboutBanner(about: AboutPageContent): Promise<AboutPag
     ...b.slides.map((s) => (b.mode === 'slideshow' ? probeImageSize(s.image, origin) : null)),
   ]);
   return { ...about, banner: { ...b, image_size, image_mobile_size, slides: b.slides.map((s, i) => ({ ...s, size: slideSizes[i] ?? null })) } };
+}
+
+/**
+ * Adds the natural pixel size of the Home carousel photos (shown uncropped, so the page needs
+ * their shape before they load) and of the Gallery page cover. Reads only the first bytes of
+ * each file; cached with the rest of the content.
+ */
+export async function withGallerySizes(gallery: GalleryItem[], cover: GalleryCover): Promise<{ gallery: GalleryItem[]; galleryCover: GalleryCover }> {
+  const origin = siteUrl();
+  const [coverSize, ...sizes] = await Promise.all([
+    probeImageSize(cover.image, origin),
+    ...gallery.map((g) => (g.show_in_home_carousel ? probeImageSize(g.image, origin) : null)),
+  ]);
+  return {
+    gallery: gallery.map((g, i) => (g.show_in_home_carousel ? { ...g, image_size: sizes[i] ?? null } : g)),
+    galleryCover: { ...cover, size: coverSize ?? null },
+  };
 }
 
 function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
@@ -109,21 +127,30 @@ async function loadFromSupabase(): Promise<SiteContent> {
     packages: must(packages, 'packages') as Package[],
     vehicles: must(vehicles, 'vehicles') as Vehicle[],
     places: must(places, 'destinations') as Place[],
-    gallery: must(gallery, 'gallery') as GalleryItem[],
+    ...(await withGallerySizes(
+      must(gallery, 'gallery') as GalleryItem[],
+      normalizeGalleryCover(pageRows.find((r) => r.key === 'site_settings')?.data),
+    )),
     testimonials: must(testimonials, 'testimonials') as Testimonial[],
     // Optional: until it is first saved in the admin, the defaults (the current look) apply.
     homeSections: normalizeHomeSections(pageRows.find((r) => r.key === 'home_sections')?.data),
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v5'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v6'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });
 
 export async function getSiteContent(): Promise<SiteContent> {
   const source = process.env.CONTENT_SOURCE ?? 'supabase';
-  if (source === 'seed') return { ...seedContent, hero: await withHeroSizes(seedContent.hero), about: await withAboutBanner(seedContent.about) };
+  if (source === 'seed')
+    return {
+      ...seedContent,
+      hero: await withHeroSizes(seedContent.hero),
+      about: await withAboutBanner(seedContent.about),
+      ...(await withGallerySizes(seedContent.gallery, seedContent.galleryCover)),
+    };
   if (source !== 'supabase') throw new Error(`Unknown CONTENT_SOURCE "${source}"`);
   return cachedSupabaseContent();
 }

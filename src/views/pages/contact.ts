@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, ctaBand, ctaButton, curve } from '../partials';
+import { ctaBand, ctaButton, curve } from '../partials';
 import { waLink } from '@/lib/whatsapp';
 
 export function renderContact(c: SiteContent): string {
@@ -24,7 +24,6 @@ export function renderContact(c: SiteContent): string {
 
       <div class="inner-container ct-hero-inner">
         <div class="ct-card contact-form-panel">
-          ${breadcrumb('Contact')}
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-text">${p.hero.eyebrow}</span>

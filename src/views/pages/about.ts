@@ -1,7 +1,7 @@
 import type { AboutBanner, ImageSize, SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, ctaBand, ctaButton, curve } from '../partials';
+import { ctaBand, ctaButton, curve } from '../partials';
 import { normalizeAboutBanner } from '@/lib/about-banner';
 import { fallbackUrl, srcSet } from '@/lib/images';
 
@@ -78,7 +78,6 @@ export function renderAbout(c: SiteContent): string {
       <div class="about-banner-shade" aria-hidden="true"></div>
       <div class="inner-container about-banner-inner">
         <div class="about-banner-copy">
-          ${breadcrumb('About Us')}
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-text">${a.hero.eyebrow}</span>

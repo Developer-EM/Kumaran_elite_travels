@@ -1139,4 +1139,5 @@ export const seedContent: SiteContent = {
   gallery,
   testimonials,
   homeSections: normalizeHomeSections(undefined),
+  galleryCover: { image: null, alt: '' },
 };

@@ -2680,8 +2680,11 @@ body.home-page #backToTop {
   pointer-events: auto;
 }
 
+/* The frame wraps the photo: as wide as the photo + 10 px each side, centred in the card. */
 .pl-print {
-  margin-top: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
   background: #fbfaf7;
   padding: 10px 10px 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
@@ -2696,17 +2699,21 @@ body.home-page #backToTop {
 
 .pl-shot {
   position: relative;
-  aspect-ratio: 4 / 3.2;
   overflow: hidden;
   background: #2a2a2a;
+  line-height: 0;
 }
 
+/* Uncropped: the photo keeps its own shape (--r = width ÷ height, set per photo by home.js;
+   4:3.2 until it is known). It is as wide as the card allows, and narrower when it would be
+   taller than --pl-maxh; the frame above shrinks with it. */
 .pl-shot img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: block;
+  width: min(calc(var(--pl-cw, 260px) - 20px), calc(var(--pl-maxh, 560px) * var(--r, 1.25)));
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--r, 1.25);
+  object-fit: contain;
   pointer-events: none;
 }
 
@@ -3778,19 +3785,25 @@ html.ket-menu-open body {
 
 /* ===========================
    GALLERY CARD SIZES
-   The card width (--pl-cw) is set here per breakpoint; home.js reads it from the cards. The
-   card is 0.8 × --pl-cw + 56 px tall (a 4:3.2 photo, 10 px frame, 44 px caption strip). home.js
-   hangs the centre card's top at 0.16 × stage height + sag − 6 (sag: 44 px, 32 px under
-   600 px), so each stage height below solves
-     0.16 h + sag − 6 + card height + room below = h   →   h = (0.8 × cw + C) / 0.84
-   where C = sag − 6 + 56 (the card's fixed part) + the room below it for the caption: on
-   desktops/tablets about 34 px of space, the ~64 px caption bar and its 24 px bottom offset
-   (C = 38 + 56 + 122 = 216); on phones (caption row centred below the card) 12 px + the
-   84 px bar row (C = sag − 6 + 56 + 96: 190, or 178 under 600 px).
+   The card width (--pl-cw) and the tallest a photo may be (--pl-maxh) are set here per
+   breakpoint; home.js reads the card width from the cards. Photos are uncropped, so the
+   tallest photo sets the stage height, which then stays the same for every slide:
+   --pl-ih = its height = min(--pl-maxh, (--pl-cw − 20 px) ÷ --pl-rmin), where --pl-rmin is
+   the smallest width ÷ height ratio among the photos (set by the server; 1.25 until known).
+   A card is --pl-ih + 72 px tall (10 px pin gap, 10 px frame, 44 px caption strip, 8 px).
+   home.js hangs the centre card's top at 0.16 × stage height + sag − 6 (sag: 44 px, 32 px
+   under 600 px), so each stage height below solves
+     0.16 h + sag − 6 + card height + room below = h   →   h = (--pl-ih + C) / 0.84
+   where C = sag − 6 + 72 + the room below the card for the caption: on desktops/tablets
+   about 34 px of space, the ~64 px caption bar and its 24 px bottom offset (C = 38 + 72 + 122
+   = 232); on phones (caption row centred below the card) 12 px + the 84 px bar row (C =
+   sag − 6 + 72 + 96: 206, or 194 under 600 px).
    =========================== */
 .polaroid-stage {
   --pl-cw: min(600px, 100vw - 96px);
-  height: calc((var(--pl-cw) * 0.8 + 216px) / 0.84);
+  --pl-maxh: min(70svh, 560px);
+  --pl-ih: min(var(--pl-maxh), (var(--pl-cw) - 20px) / var(--pl-rmin, 1.25));
+  height: calc((var(--pl-ih) + 232px) / 0.84);
 }
 
 @media (min-width: 1440px) {
@@ -3814,13 +3827,14 @@ html.ket-menu-open body {
 
 @media (max-width: 767px) {
   .polaroid-stage {
-    height: calc((var(--pl-cw) * 0.8 + 190px) / 0.84);
+    --pl-maxh: min(70svh, 480px);
+    height: calc((var(--pl-ih) + 206px) / 0.84);
   }
 }
 
 @media (max-width: 599px) {
   .polaroid-stage {
     --pl-cw: min(88vw, 420px);
-    height: calc((var(--pl-cw) * 0.8 + 178px) / 0.84);
+    height: calc((var(--pl-ih) + 194px) / 0.84);
   }
 }

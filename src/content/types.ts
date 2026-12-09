@@ -1,5 +1,6 @@
 /** Row shapes — identical to the Supabase tables (see supabase/migrations). */
 import type { HomeSections } from '../lib/home-sections';
+import type { GalleryCover } from '../lib/gallery-cover';
 
 export interface Phone {
   display: string;
@@ -303,6 +304,8 @@ export interface GalleryItem {
   show_in_home_carousel: boolean;
   sort_order: number;
   is_published: boolean;
+  /** Natural pixel size (Home carousel photos; added by the content loader, not a column). */
+  image_size?: ImageSize | null;
 }
 
 export interface Testimonial {
@@ -334,4 +337,6 @@ export interface SiteContent {
   testimonials: Testimonial[];
   /** Home Gallery background and Google review link (page_content "home_sections"). */
   homeSections: HomeSections;
+  /** Optional Gallery page cover image (page_content "site_settings"); image null = none. */
+  galleryCover: GalleryCover;
 }

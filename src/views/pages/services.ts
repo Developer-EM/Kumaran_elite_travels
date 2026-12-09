@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl } from '../html';
 import { DEFAULT_ENQUIRY_SERVICES, renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
+import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
 import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
@@ -30,7 +30,6 @@ export function renderServices(c: SiteContent): string {
         ${heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264, eager: true })}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
-          ${breadcrumb('Services')}
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-text">WHAT WE OFFER</span>

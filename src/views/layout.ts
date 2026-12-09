@@ -40,7 +40,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '23';
+const ASSET_VERSION = '24';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** First message of the desktop WhatsApp button: plain text, no formatting characters. */

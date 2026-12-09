@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { breadcrumb, commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
+import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
 import { heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
@@ -18,7 +18,6 @@ export function renderDestinations(c: SiteContent): string {
         ${heroImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200, eager: true })}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
-          ${breadcrumb('Destinations')}
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
             <span class="eyebrow-text">EXPLORE SOUTH INDIA</span>

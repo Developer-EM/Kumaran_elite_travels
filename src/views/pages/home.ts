@@ -26,6 +26,10 @@ export function renderHome(c: SiteContent): string {
     return { bg: fallbackUrl(src, BLUR_BG_WIDTH), bgSet: srcSet(src, BLUR_BG_WIDTH) };
   });
   const blurBg = galleryBg.mode === 'blur' && blurSlides.length > 0;
+  // The tallest photo's shape (width ÷ height) sizes the stage, so it never changes height
+  // between slides. Unknown sizes: home.js updates it when a photo loads.
+  const ratios = carousel.map((g) => (g.image_size ? g.image_size.width / g.image_size.height : 0)).filter((r) => r > 0);
+  const tallest = ratios.length ? Math.min(...ratios).toFixed(4) : '';
 
   // "Write a Google review" (admin: Home page → Testimonials section). Empty link = no button.
   const reviewUrl = c.homeSections.google_review_url;
@@ -146,7 +150,9 @@ ${blurBg
             GALLERY</span><span class="eyebrow-line"></span></div>
         <h2 class="gallery-heading">Moments From Our Journeys</h2>
       </div>
-      <div class="polaroid-stage" id="polaroidStage" role="region" aria-label="Gallery carousel" tabindex="0">
+      <div class="polaroid-stage" id="polaroidStage" role="region" aria-label="Gallery carousel" tabindex="0"${
+        tallest ? html` style="--pl-rmin:${tallest}"` : ''
+      }>
         <svg class="polaroid-string-svg" aria-hidden="true">
           <path id="polaroidStringPath" fill="none" stroke="#a89070" stroke-width="1.5" stroke-linecap="round" />
         </svg>
@@ -210,7 +216,16 @@ ${reviews.map(
 
 `;
 
-  const slides = carousel.map((g, i) => ({ image: g.image, set: srcSet(safeUrl(g.image)), title: g.title, caption: g.caption, ...(blurBg ? blurSlides[i] : {}) }));
+  const slides = carousel.map((g, i) => ({
+    image: g.image,
+    set: srcSet(safeUrl(g.image), g.image_size?.width),
+    // Natural size: the photo is shown uncropped, at its own shape (null = read when it loads).
+    w: g.image_size?.width ?? null,
+    h: g.image_size?.height ?? null,
+    title: g.title,
+    caption: g.caption,
+    ...(blurBg ? blurSlides[i] : {}),
+  }));
   return renderPage({
     variant: 'home',
     active: 'home',

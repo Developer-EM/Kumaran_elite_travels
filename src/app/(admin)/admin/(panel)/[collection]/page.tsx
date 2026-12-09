@@ -5,6 +5,9 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { getCollection } from '@/lib/admin/schema';
 import { deleteCollectionItem, setPublished } from '@/lib/admin/actions';
 import { ConfirmSubmit, PendingSubmit } from '@/components/admin/ConfirmSubmit';
+import { GalleryCoverEditor } from '@/components/admin/GalleryCoverEditor';
+import { loadPageDoc } from '@/lib/admin/load';
+import { normalizeGalleryCover } from '@/lib/gallery-cover';
 
 type Params = Promise<{ collection: string }>;
 type Search = Promise<{ deleted?: string }>;
@@ -21,6 +24,8 @@ export default async function CollectionList({ params, searchParams }: { params:
   const columns = ['id', 'is_published', def.titleColumn, def.orderColumn, def.imageColumn, ...def.listColumns.map((c) => c.column)];
   const { data, error } = await db.from(def.table).select([...new Set(columns)].join(', ')).order(def.orderColumn).order(def.titleColumn);
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  // Gallery: the page's optional cover image is edited above the list.
+  const cover = def.key === 'gallery' ? normalizeGalleryCover(await loadPageDoc(db, 'site_settings')) : null;
 
   return (
     <>
@@ -39,6 +44,11 @@ export default async function CollectionList({ params, searchParams }: { params:
           + Add {def.singular}
         </Link>
       </div>
+      {cover ? (
+        <div className="adm-card">
+          <GalleryCoverEditor initial={{ image: cover.image, alt: cover.alt }} />
+        </div>
+      ) : null}
       {deleted ? (
         <div className="adm-flash adm-flash--ok" role="status">
           Deleted.
