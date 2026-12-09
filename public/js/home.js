@@ -54,6 +54,16 @@
     });
   }
 
+  // Menu panel "Enquire Now": close the menu (focus returns to the hamburger), then open the
+  // enquiry popup (enquiry.js); closing the popup brings focus back to the hamburger.
+  const menuEnquireBtn = document.getElementById('menuEnquireBtn');
+  if (menuEnquireBtn) {
+    menuEnquireBtn.addEventListener('click', function () {
+      closeHomeMobile();
+      if (window.openEnquiryModal) window.openEnquiryModal('', '', '');
+    });
+  }
+
   // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
   (function initAnnouncement() {
     const bar = document.getElementById('ketAnnouncement');
@@ -100,6 +110,124 @@
       }
       window.location.href = '/packages?search=' + encodeURIComponent(term);
     });
+  })();
+
+  // --- HERO CAROUSEL (only with 2+ slides; markup: src/views/hero.ts) ---
+  // Crossfades every data-interval seconds. Pauses while the pointer is over it, while focus
+  // is inside it, during a touch, and while the tab is hidden; no autoplay with reduced motion
+  // (the arrows, dots, swipe and arrow keys still work). Slides after the first load only after
+  // the page has loaded, or when they are shown.
+  (function initHeroCarousel() {
+    const banner = document.getElementById('heroCarousel');
+    if (!banner || !banner.classList.contains('is-carousel')) return;
+    const slides = Array.from(banner.querySelectorAll('.ket-hero-slide'));
+    const dots = Array.from(banner.querySelectorAll('.ket-hero-dot'));
+    const prev = document.getElementById('heroPrev');
+    const next = document.getElementById('heroNext');
+    if (slides.length < 2) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = Math.min(10, Math.max(3, Number(banner.getAttribute('data-interval')) || 5)) * 1000;
+    let current = 0;
+    let timer = null;
+    let hovering = false;
+    let focusInside = false;
+    let touching = false;
+
+    function loadSlide(slide) {
+      const img = slide.querySelector('img[data-src]');
+      if (!img) return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+      img.removeAttribute('data-srcset');
+    }
+    function loadAll() {
+      slides.forEach(loadSlide);
+    }
+    if (document.readyState === 'complete') loadAll();
+    else window.addEventListener('load', loadAll, { once: true });
+
+    function show(index) {
+      const to = (index + slides.length) % slides.length;
+      if (to === current) return;
+      loadSlide(slides[to]);
+      slides[current].classList.remove('is-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      slides[to].classList.add('is-active');
+      slides[to].removeAttribute('aria-hidden');
+      if (dots[current]) dots[current].setAttribute('aria-pressed', 'false');
+      if (dots[to]) dots[to].setAttribute('aria-pressed', 'true');
+      current = to;
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+    }
+    function start() {
+      stop();
+      if (reduceMotion || hovering || focusInside || touching || document.hidden) return;
+      timer = setInterval(function () {
+        show(current + 1);
+      }, delay);
+    }
+    // A visitor who moves the carousel gets a full interval before it moves on its own.
+    function go(index) {
+      show(index);
+      start();
+    }
+
+    if (prev) prev.addEventListener('click', function () { go(current - 1); });
+    if (next) next.addEventListener('click', function () { go(current + 1); });
+    dots.forEach(function (dot, i) {
+      dot.addEventListener('click', function () { go(i); });
+    });
+
+    // Arrow keys anywhere in the carousel, except while typing in the search field.
+    banner.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      e.preventDefault();
+      go(current + (e.key === 'ArrowRight' ? 1 : -1));
+      if (dots[current] && e.target && e.target.classList && e.target.classList.contains('ket-hero-dot')) dots[current].focus();
+    });
+
+    // Swipe (phones): a mostly horizontal move of 40 px or more changes the slide.
+    let startX = 0;
+    let startY = 0;
+    banner.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      touching = true;
+      stop();
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    banner.addEventListener('touchend', function (e) {
+      touching = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t && !(e.target && e.target.closest && e.target.closest('.ket-hero-search'))) {
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+      }
+      start();
+    }, { passive: true });
+    banner.addEventListener('touchcancel', function () {
+      touching = false;
+      start();
+    }, { passive: true });
+
+    banner.addEventListener('mouseenter', function () { hovering = true; stop(); });
+    banner.addEventListener('mouseleave', function () { hovering = false; start(); });
+    banner.addEventListener('focusin', function () { focusInside = true; stop(); });
+    banner.addEventListener('focusout', function (e) {
+      if (banner.contains(e.relatedTarget)) return;
+      focusInside = false;
+      start();
+    });
+    document.addEventListener('visibilitychange', start);
+
+    start();
   })();
 
   // --- OUR SERVICES 3-TAB FILTER (All, Travels, Tours) ---

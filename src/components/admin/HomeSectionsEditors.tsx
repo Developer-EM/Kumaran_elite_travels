@@ -1,14 +1,19 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   DEFAULT_GALLERY_COLOR,
   DEFAULT_GOOGLE_REVIEW_URL,
+  MAX_HERO_SLIDES,
   MAX_REVIEW_URL,
+  MAX_SLIDE_ALT,
+  MAX_SLIDE_HEADING,
   parseHomeSectionsInput,
   type GalleryBackground,
   type GalleryBackgroundMode,
+  type HeroSlide,
   type SectionErrors,
 } from '@/lib/home-sections';
+import { ImagePicker } from './HeroEditor';
 
 type Toast = { ok: boolean; text: string } | null;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -212,6 +217,158 @@ export function GoogleReviewLinkEditor({ initial }: { initial: string }) {
         </button>
         <a className="adm-link-btn" href="/#reviews" target="_blank" rel="noopener">
           View the reviews
+        </a>
+      </div>
+      <ToastRegion toast={toast} onClose={closeToast} />
+    </form>
+  );
+}
+
+type SlideRow = { key: number; image: string | null; alt: string; heading: string };
+let nextSlideKey = 1;
+const toRow = (s: HeroSlide): SlideRow => ({ key: nextSlideKey++, image: s.image || null, alt: s.alt, heading: s.heading });
+
+/**
+ * Home hero carousel: extra slides after the hero image (which is always slide 1). Upload,
+ * reorder (drag or Up/Down), remove, with optional alt text and heading per slide. No extra
+ * slides = the single hero image, as before.
+ */
+export function HeroSlidesEditor({ initial }: { initial: HeroSlide[] }) {
+  const id = useId();
+  const { save, saving, errors, toast, closeToast } = useSave();
+  const [slides, setSlides] = useState<SlideRow[]>(() => initial.map(toRow));
+  const [busyCount, setBusyCount] = useState(0);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [armed, setArmed] = useState<number | null>(null);
+  const liveRef = useRef<HTMLParagraphElement>(null);
+
+  const onBusy = (busy: boolean) => setBusyCount((n) => Math.max(0, n + (busy ? 1 : -1)));
+  const announce = (text: string) => {
+    if (liveRef.current) liveRef.current.textContent = text;
+  };
+  const update = (i: number, patch: Partial<SlideRow>) => setSlides((list) => list.map((s, n) => (n === i ? { ...s, ...patch } : s)));
+  function move(from: number, to: number) {
+    if (to < 0 || to >= slides.length || from === to) return;
+    setSlides((list) => {
+      const copy = [...list];
+      const [item] = copy.splice(from, 1);
+      copy.splice(to, 0, item);
+      return copy;
+    });
+    announce(`Slide moved to position ${to + 2} of ${slides.length + 1}.`);
+  }
+  function remove(i: number) {
+    setSlides((list) => list.filter((_, n) => n !== i));
+    announce(`Slide ${i + 2} removed.`);
+  }
+  function add() {
+    if (slides.length < MAX_HERO_SLIDES) setSlides((list) => [...list, toRow({ image: '', alt: '', heading: '' })]);
+  }
+
+  const busy = saving || busyCount > 0;
+  return (
+    <form
+      className="adm-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save({ hero_slides: slides.map((s) => ({ image: s.image ?? '', alt: s.alt, heading: s.heading })) });
+      }}
+    >
+      <h3 className="adm-subhead">Carousel slides</h3>
+      <p className="adm-help">
+        Slide 1 is the hero image above. Add up to {MAX_HERO_SLIDES} more to turn the hero into a carousel (it changes every 5 seconds, with arrows and
+        dots). Landscape images, ideally 1920 px wide or more; JPEG, PNG or WebP, up to 5 MB. Drag a slide by its handle, or use Up and Down, to change
+        the order.
+      </p>
+      {slides.length ? (
+        <ol className="adm-slides" start={2}>
+          {slides.map((s, i) => (
+            <li
+              key={s.key}
+              className={`adm-slide${dragFrom === i ? ' is-dragging' : ''}`}
+              draggable={armed === i}
+              onDragStart={(e) => {
+                setDragFrom(i);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(i));
+              }}
+              onDragOver={(e) => {
+                if (dragFrom !== null) e.preventDefault();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragFrom !== null) move(dragFrom, i);
+                setDragFrom(null);
+              }}
+              onDragEnd={() => {
+                setDragFrom(null);
+                setArmed(null);
+              }}
+            >
+              <div className="adm-slide-head">
+                <span className="adm-drag" aria-hidden="true" title="Drag to reorder" onPointerDown={() => setArmed(i)} onPointerUp={() => setArmed(null)}>
+                  ⠿
+                </span>
+                <strong>Slide {i + 2}</strong>
+                <div className="adm-row-actions">
+                  <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move slide ${i + 2} up`}>
+                    Up
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn--ghost adm-btn--sm"
+                    onClick={() => move(i, i + 1)}
+                    disabled={i === slides.length - 1}
+                    aria-label={`Move slide ${i + 2} down`}
+                  >
+                    Down
+                  </button>
+                  <button type="button" className="adm-link-btn" onClick={() => remove(i)} aria-label={`Delete slide ${i + 2}`}>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <ImagePicker label="Image" value={s.image} onChange={(v) => update(i, { image: v })} required error={errors[`hero_slides.${i}.image`]} onBusy={onBusy} />
+              <div className="adm-field">
+                <label htmlFor={`${id}-heading-${s.key}`}>Heading (optional)</label>
+                <input
+                  id={`${id}-heading-${s.key}`}
+                  className="adm-input"
+                  value={s.heading}
+                  maxLength={MAX_SLIDE_HEADING}
+                  onChange={(e) => update(i, { heading: e.target.value })}
+                />
+                <span className="adm-help">A short caption shown on this slide, e.g. “Kodaikanal hills”. The site title stays on every slide.</span>
+                <FieldError text={errors[`hero_slides.${i}.heading`]} />
+              </div>
+              <div className="adm-field">
+                <label htmlFor={`${id}-alt-${s.key}`}>Description (alt text, optional)</label>
+                <input id={`${id}-alt-${s.key}`} className="adm-input" value={s.alt} maxLength={MAX_SLIDE_ALT} onChange={(e) => update(i, { alt: e.target.value })} />
+                <FieldError text={errors[`hero_slides.${i}.alt`]} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="adm-muted">No extra slides: the hero shows the single image above.</p>
+      )}
+      <FieldError text={errors.hero_slides} />
+      <div>
+        <button type="button" className="adm-btn adm-btn--ghost" onClick={add} disabled={slides.length >= MAX_HERO_SLIDES}>
+          Add slide
+        </button>{' '}
+        <span className="adm-help">
+          {slides.length + 1} of {MAX_HERO_SLIDES + 1} slides (including the hero image)
+        </span>
+      </div>
+      <p ref={liveRef} className="adm-sr-only" aria-live="polite" />
+      <div className="adm-actions">
+        <button type="submit" className="adm-btn" disabled={busy} aria-busy={saving}>
+          {saving ? 'Saving…' : busyCount > 0 ? 'Waiting for upload…' : 'Save slides'}
+        </button>
+        <a className="adm-link-btn" href="/" target="_blank" rel="noopener">
+          View the home page
         </a>
       </div>
       <ToastRegion toast={toast} onClose={closeToast} />

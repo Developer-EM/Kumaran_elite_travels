@@ -1,5 +1,6 @@
 /**
- * Home page section settings: the Gallery background and the "Write a Google review" link.
+ * Home page section settings: the hero's extra slides, the Gallery background and the
+ * "Write a Google review" link.
  * Stored as the page_content document "home_sections" (same table as the About page, the home
  * "About us" block and the stats strip). Shared by the public renderer, the admin API
  * (server-side validation) and the admin editors (same rules in the browser). Pure functions.
@@ -16,7 +17,19 @@ export interface GalleryBackground {
   color: string;
 }
 
+/** One extra hero slide (after the hero image, which is always slide 1). */
+export interface HeroSlide {
+  /** Uploaded file, a path starting with /, or an https:// link. */
+  image: string;
+  /** Alt text; empty = decorative. */
+  alt: string;
+  /** Optional short caption shown on the slide; empty = none. */
+  heading: string;
+}
+
 export interface HomeSections {
+  /** Extra hero slides, in order (0–5). None = the single hero image, as before. */
+  hero_slides: HeroSlide[];
   gallery_background: GalleryBackground;
   /** https:// link, or '' to hide the button. */
   google_review_url: string;
@@ -26,7 +39,27 @@ export const DEFAULT_GALLERY_COLOR = '#171719';
 export const DEFAULT_GOOGLE_REVIEW_URL = 'https://g.page/r/CRXlIEHOCYp6EAI/review';
 export const MAX_REVIEW_URL = 500;
 
+/** Slide 1 is the hero image; up to five more make a six-slide carousel. */
+export const MAX_HERO_SLIDES = 5;
+export const MAX_SLIDE_ALT = 200;
+export const MAX_SLIDE_HEADING = 80;
+
 const HEX = /^#[0-9a-f]{6}$/i;
+const MEDIA_URL = /^(https:\/\/|\/(?!\/))[^\s"'<>]*$/;
+const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const mediaUrl = (v: unknown): string | null => {
+  const s = text(v);
+  return s && s.length <= 2000 && MEDIA_URL.test(s) ? s : null;
+};
+
+/** Stored list → valid slides only (broken entries are skipped, never shown). */
+function normalizeHeroSlides(v: unknown): HeroSlide[] {
+  return (Array.isArray(v) ? v : [])
+    .map((s) => (s && typeof s === 'object' ? s : {}) as Record<string, unknown>)
+    .map((s) => ({ image: mediaUrl(s.image) ?? '', alt: text(s.alt).slice(0, MAX_SLIDE_ALT), heading: text(s.heading).slice(0, MAX_SLIDE_HEADING) }))
+    .filter((s) => s.image)
+    .slice(0, MAX_HERO_SLIDES);
+}
 
 /** True for an absolute https:// URL with a host and no whitespace, quotes or angle brackets. */
 export function isHttpsUrl(value: string): boolean {
@@ -48,7 +81,7 @@ export function normalizeHomeSections(doc: unknown): HomeSections {
   // Never saved → the default link. Saved as '' → no button. Anything invalid → no button.
   const raw = d.google_review_url;
   const google_review_url = raw === undefined ? DEFAULT_GOOGLE_REVIEW_URL : typeof raw === 'string' && isHttpsUrl(raw.trim()) ? raw.trim() : '';
-  return { gallery_background: { mode, color }, google_review_url };
+  return { hero_slides: normalizeHeroSlides(d.hero_slides), gallery_background: { mode, color }, google_review_url };
 }
 
 export type SectionErrors = Record<string, string>;
@@ -77,6 +110,23 @@ export function parseHomeSectionsInput(input: unknown): { data: Partial<HomeSect
     else data.google_review_url = url;
   }
 
-  if (!('gallery_background' in i) && !('google_review_url' in i)) errors.form = 'Nothing to save.';
+  if ('hero_slides' in i) {
+    const list = Array.isArray(i.hero_slides) ? i.hero_slides : [];
+    if (!Array.isArray(i.hero_slides)) errors.hero_slides = 'Invalid slide list.';
+    if (list.length > MAX_HERO_SLIDES) errors.hero_slides = `At most ${MAX_HERO_SLIDES} extra slides.`;
+    data.hero_slides = list.slice(0, MAX_HERO_SLIDES).map((raw, n) => {
+      const s = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+      const image = text(s.image);
+      if (!image) errors[`hero_slides.${n}.image`] = 'Upload or choose an image, or delete this slide.';
+      else if (!mediaUrl(image)) errors[`hero_slides.${n}.image`] = 'Use an uploaded file, a path starting with /, or an https:// link.';
+      const alt = text(s.alt);
+      if (alt.length > MAX_SLIDE_ALT) errors[`hero_slides.${n}.alt`] = `At most ${MAX_SLIDE_ALT} characters.`;
+      const heading = text(s.heading);
+      if (heading.length > MAX_SLIDE_HEADING) errors[`hero_slides.${n}.heading`] = `At most ${MAX_SLIDE_HEADING} characters.`;
+      return { image, alt: alt.slice(0, MAX_SLIDE_ALT), heading: heading.slice(0, MAX_SLIDE_HEADING) };
+    });
+  }
+
+  if (!('gallery_background' in i) && !('google_review_url' in i) && !('hero_slides' in i)) errors.form = 'Nothing to save.';
   return { data, errors };
 }

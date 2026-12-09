@@ -30,6 +30,8 @@ export interface LayoutOptions {
   scripts?: string[];
   /** Extra SafeHtml inserted right before the scripts (e.g. JSON data blocks). */
   beforeScripts?: SafeHtml;
+  /** Extra <link rel="preload"> tags for the <head> (Home: the first hero image). */
+  preload?: SafeHtml;
   noindex?: boolean;
 }
 
@@ -37,7 +39,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '20';
+const ASSET_VERSION = '21';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
@@ -96,7 +98,7 @@ ${s.keywords ? html`  <meta name="keywords" content="${s.keywords}">` : ''}
   <meta name="twitter:description" content="${s.og_description || s.description}">
   <meta name="twitter:image" content="${ogImage}">
 ${ld.map((obj) => html`  <script type="application/ld+json">${jsonScript(obj)}</script>`)}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+${o.preload ?? ''}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="${FONT_CSS}">
@@ -135,18 +137,75 @@ export function renderAnnouncement(a: AnnouncementBar | null) {
 `;
 }
 
-function navLink(href: string, label: string, key: NavKey, active: NavKey) {
-  return key === active ? html`<a href="${href}" class="active" aria-current="page">${label}</a>` : html`<a href="${href}">${label}</a>`;
+/**
+ * Header icons: 24 × 24 outline paths (stroke, no fill), drawn at 20 px. Inline like the site's
+ * other line icons (search, arrows), because Font Awesome's free set has no outline house, car,
+ * suitcase or headset.
+ */
+const ICON_PATHS: Record<string, string> = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>',
+  services: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+  packages: '<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M9 11v5"/><path d="M15 11v5"/><path d="M8 20v1.5"/><path d="M16 20v1.5"/>',
+  destinations: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  gallery: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5-11 10"/>',
+  vehicles: '<path d="M5 17H4a1 1 0 0 1-1-1v-3l2.1-5a2 2 0 0 1 1.8-1.2h10.2a2 2 0 0 1 1.8 1.2L21 13v3a1 1 0 0 1-1 1h-1"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3.5 12h17"/>',
+  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  headset: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z"/><path d="M3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/><path d="M18 17v1a3 3 0 0 1-3 3h-3"/>',
+};
+
+function icon(name: keyof typeof ICON_PATHS, className: string, size = 20): SafeHtml {
+  return html`<svg class="${className}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${raw(ICON_PATHS[name])}</svg>`;
+}
+
+const NAV_ITEMS: [href: string, label: string, key: Exclude<NavKey, 'none'>][] = [
+  ['/', 'Home', 'home'],
+  ['/about', 'About Us', 'about'],
+  ['/services', 'Services', 'services'],
+  ['/packages', 'Packages', 'packages'],
+  ['/destinations', 'Destinations', 'destinations'],
+  ['/gallery', 'Gallery', 'gallery'],
+  ['/vehicles', 'Vehicles', 'vehicles'],
+  ['/contact', 'Contact', 'contact'],
+];
+
+function navLink(href: string, label: string, key: Exclude<NavKey, 'none'>, active: NavKey) {
+  const inner = html`${icon(key, 'nav-link-icon')}<span class="nav-link-label">${label}</span>`;
+  return key === active ? html`<a href="${href}" class="active" aria-current="page">${inner}</a>` : html`<a href="${href}">${inner}</a>`;
 }
 
 function mobileLink(href: string, label: string, key: NavKey, active: NavKey) {
   return key === active ? html`<a href="${href}" aria-current="page">${label}</a>` : html`<a href="${href}">${label}</a>`;
 }
 
+/** Slim bar above the nav (≥ 1024 px): the main phone number, and Contact Us. */
+function renderUtilityBar(c: ContactInfo) {
+  const phone = c.phones[0];
+  return html`  <!-- UTILITY BAR -->
+  <div class="ket-utility" aria-label="Quick contact">
+    <div class="ket-utility-inner">
+${phone ? html`      <a href="tel:${phone.tel}" class="ket-utility-link">${icon('phone', 'ket-utility-icon', 18)}<span>${phone.display}</span></a>` : html`      <span></span>`}
+      <a href="/contact" class="ket-utility-link">${icon('headset', 'ket-utility-icon', 18)}<span>Contact Us</span></a>
+    </div>
+  </div>
+`;
+}
+
+/**
+ * The dark pill that opens the enquiry popup. In the nav, enquiry.js opens it (data-enquire-service);
+ * in the menu panel, home.js / pages.js close the menu first, then open it.
+ */
+const ENQUIRE_BTN = (inMenu: boolean) =>
+  inMenu
+    ? html`<button type="button" class="nav-cta-gold nav-enquire-btn--menu" id="menuEnquireBtn">Enquire Now</button>`
+    : html`<button type="button" class="nav-cta-gold nav-enquire-btn" data-enquire-service="">Enquire Now</button>`;
+
 function renderHeader(o: LayoutOptions) {
   const a = o.active;
-  return html`  <!-- NAVIGATION HEADER -->
-  <nav class="home-nav" id="homeNav">
+  return html`${renderUtilityBar(o.contact)}
+  <!-- NAVIGATION HEADER -->
+  <nav class="home-nav" id="homeNav" aria-label="Main">
     <a href="/" class="nav-logo">
       <img src="/assets/kumaran_logo.png" alt="Kumaran Elite Travels Logo" width="46" height="46">
       <div class="nav-logo-text">
@@ -154,15 +213,11 @@ function renderHeader(o: LayoutOptions) {
         <div class="sub">Tours and Travels</div>
       </div>
     </a>
-    <div class="home-nav-links">
-      ${navLink('/', 'Home', 'home', a)}
-      ${navLink('/about', 'About Us', 'about', a)}
-      ${navLink('/services', 'Services', 'services', a)}
-      ${navLink('/packages', 'Packages', 'packages', a)}
-      ${navLink('/destinations', 'Destinations', 'destinations', a)}
-      ${navLink('/gallery', 'Gallery', 'gallery', a)}
-      ${navLink('/vehicles', 'Vehicles', 'vehicles', a)}
-      ${navLink('/contact', 'Contact', 'contact', a)}
+    <div class="home-nav-right">
+      <div class="home-nav-links">
+${NAV_ITEMS.map(([href, label, key]) => html`        ${navLink(href, label, key, a)}
+`)}      </div>
+      ${ENQUIRE_BTN(false)}
     </div>
     <button type="button" class="home-hamburger" id="homeHamburger" aria-label="Open menu"
       aria-controls="homeMobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -171,14 +226,8 @@ function renderHeader(o: LayoutOptions) {
   <!-- Mobile Menu -->
   <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true" aria-label="Site menu">
     <button type="button" class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
-    ${mobileLink('/', 'Home', 'home', a)}
-    ${mobileLink('/about', 'About Us', 'about', a)}
-    ${mobileLink('/services', 'Services', 'services', a)}
-    ${mobileLink('/packages', 'Packages', 'packages', a)}
-    ${mobileLink('/destinations', 'Destinations', 'destinations', a)}
-    ${mobileLink('/gallery', 'Gallery', 'gallery', a)}
-    ${mobileLink('/vehicles', 'Vehicles', 'vehicles', a)}
-    ${mobileLink('/contact', 'Contact', 'contact', a)}
+${NAV_ITEMS.map(([href, label, key]) => html`    ${mobileLink(href, label, key, a)}
+`)}    ${ENQUIRE_BTN(true)}
   </div>
 `;
 }

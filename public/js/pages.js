@@ -45,6 +45,16 @@
     });
   }
 
+  // Menu panel "Enquire Now": close the menu (focus returns to the hamburger), then open the
+  // enquiry popup (enquiry.js); closing the popup brings focus back to the hamburger.
+  const menuEnquireBtn = document.getElementById('menuEnquireBtn');
+  if (menuEnquireBtn) {
+    menuEnquireBtn.addEventListener('click', function () {
+      closeHomeMobile();
+      if (window.openEnquiryModal) window.openEnquiryModal('', '', '');
+    });
+  }
+
   // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
   (function initAnnouncement() {
     const bar = document.getElementById('ketAnnouncement');

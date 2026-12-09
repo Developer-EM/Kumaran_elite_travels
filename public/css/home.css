@@ -223,14 +223,115 @@ body.home-page section {
   white-space: nowrap;
 }
 
+/* Each link: a 20 px outline icon above its label (the underline stays under the label). */
 .home-nav-links a {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--dark);
   transition: color var(--transition);
   position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   padding: 4px 0;
   white-space: nowrap;
+  line-height: 1.2;
+}
+
+.home-nav-links .nav-link-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #52525b;
+  transition: color var(--transition);
+}
+
+.home-nav-links a:hover .nav-link-icon,
+.home-nav-links a.active .nav-link-icon {
+  color: #000000;
+}
+
+/* Links, then the Enquire pill at the far right. */
+.home-nav-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  min-width: 0;
+}
+
+.nav-enquire-btn,
+.nav-enquire-btn--menu {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.nav-enquire-btn:focus-visible,
+.nav-enquire-btn--menu:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+}
+
+/* In the menu panel (under 1024 px) the pill sits below the links. */
+.home-mobile-menu .nav-enquire-btn--menu {
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 32px;
+  font-size: 16px;
+}
+
+/* Utility bar (≥ 1024 px): the phone number on the left, Contact Us on the right. Scrolls away;
+   the nav below it stays sticky. */
+.ket-utility {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-light);
+  font-family: var(--font-sans);
+}
+
+.ket-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 40px;
+  padding: 0 4%;
+  box-sizing: border-box;
+}
+
+.ket-utility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--dark);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+
+.ket-utility-link:hover {
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ket-utility-link:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.ket-utility-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #52525b;
 }
 
 .home-nav-links a::after {
@@ -367,15 +468,16 @@ body.home-page section {
 }
 
 /* ===========================
-   3. HERO — one image with a centred title and search bar
-   The height follows the viewport, not the image: the screen below the sticky header and the
-   announcement bar (when shown), within 520–960 px; on phones (≤ 600 px) about 72% of the
-   screen, within 460–620 px, so the image, title and search bar fit without scrolling. The
-   image covers it (never stretched) under a dark overlay that keeps the white title readable.
-   The bottom edge is a straight line; the next section starts right below it.
+   3. HERO — a rounded banner card (carousel) with a centred title and the search bar as a
+   white pill at the bottom centre (markup: src/views/hero.ts; behaviour: home.js).
+   The card's height follows the viewport, not the images: 70svh within 460–720 px (phones:
+   at least 420 px), so nothing shifts while images load. Every image covers the card
+   (object-fit: cover) under a dark overlay that keeps the white title readable.
+   One slide: no arrows or dots. Several: crossfade, arrows on the card's edges (≥ 768 px) or
+   beside the dots under the search bar (phones), dots at the bottom centre.
    =========================== */
 :root {
-  --ket-nav-h: 70px; /* .home-nav height; smaller below 992 / 768 px (end of this section) */
+  --ket-nav-h: 70px; /* .home-nav height; smaller below 1024 / 768 px (end of this section) */
   --ket-ann-h: 0px;
 }
 
@@ -387,30 +489,50 @@ body.has-announcement {
 .home-hero {
   position: relative;
   width: 100%;
-  height: calc(100vh - var(--ket-nav-h) - var(--ket-ann-h));
-  height: calc(100svh - var(--ket-nav-h) - var(--ket-ann-h)); /* svh: mobile browser bars */
-  min-height: 520px;
-  max-height: 960px;
-  padding: 0; /* style.css pads every <section> */
+  margin: 0;
+  padding: 16px 24px 0; /* the card's margins; style.css pads every <section> */
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.ket-hero-banner {
+  position: relative;
+  width: 100%;
+  height: 70vh;
+  height: 70svh; /* svh: mobile browser bars */
+  min-height: 460px;
+  max-height: 720px;
+  border-radius: 20px;
   overflow: hidden;
-  background: #111111; /* shown only while the image loads */
+  background: #111111; /* shown only while the first image loads */
   isolation: isolate;
 }
 
-.ket-hero-frame {
+.ket-hero-slides {
   position: absolute;
   inset: 0;
-  overflow: hidden;
 }
 
-.ket-hero-frame picture {
+.ket-hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+}
+
+.ket-hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s ease;
+}
+
+.ket-hero-slide picture {
   position: absolute;
   inset: 0;
   display: block;
 }
 
-/* The image covers the hero like background-size: cover; the car on the road sits in the
-   photo's lower half. */
 .ket-hero-img {
   position: absolute;
   inset: 0;
@@ -422,6 +544,25 @@ body.has-announcement {
   object-position: center 60%;
 }
 
+/* Optional per-slide caption (CMS: Hero slides → Heading), top left on its slide. */
+.ket-hero-caption {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 2;
+  max-width: calc(100% - 48px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6); /* white text on it: above 4.5:1 on any photo */
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
 /* Dark overlay: at least 55% black behind the centre text, so white text stays above 4.5:1 even
    on a white photo; lighter at the top so the photo still reads. */
 .ket-hero-shade {
@@ -429,26 +570,30 @@ body.has-announcement {
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 70%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.6) 100%);
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.62) 100%);
   pointer-events: none;
 }
 
-/* Title and search, centred; the absolute box never changes the hero's size. */
+/* Title, centred in the space above the search bar; the absolute box never changes the size. */
 .ket-hero-content {
   position: absolute;
-  inset: 0;
+  inset: 0 72px 128px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 3vw, 32px);
-  padding: 24px 4%;
+  padding: 24px 0 0;
   text-align: center;
+  pointer-events: none;
 }
 
-/* About 28 px on a 375 px phone, 30 px at 430, 42 at 768, 66 at 1440. */
+.ket-hero-banner:not(.is-carousel) .ket-hero-content {
+  inset: 0 4% 104px;
+}
+
+/* About 26 px on a 320 px phone, 42 at 768, 66 at 1440. */
 .ket-hero-title {
   display: flex;
   flex-direction: column;
@@ -458,12 +603,13 @@ body.has-announcement {
   margin: 0;
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: clamp(1.75rem, 0.9rem + 3.6vw, 4.5rem);
+  font-size: clamp(1.625rem, 0.9rem + 3.6vw, 4.5rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   overflow-wrap: anywhere;
+  pointer-events: auto;
 }
 
 /* Tagline: about 12 px on phones, 16 px on desktops */
@@ -477,14 +623,17 @@ body.has-announcement {
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* Search bar: one white rounded bar — magnifier, input, Search button. */
+/* Search bar: one white pill — magnifier, input, Search button — at the bottom centre, above
+   the dots. */
 .ket-hero-search {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  max-width: 680px;
+  width: min(720px, calc(100% - 176px));
   margin: 0;
   padding: 5px 5px 5px 20px;
   border: 0;
@@ -493,6 +642,13 @@ body.has-announcement {
   color: var(--black);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   font-family: var(--font-sans);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+
+.ket-hero-banner:not(.is-carousel) .ket-hero-search {
+  bottom: 40px;
+  width: min(720px, calc(100% - 48px));
 }
 
 /* Focus: one gold ring around the whole bar (visible on the dark photo) */
@@ -562,39 +718,143 @@ body.has-announcement {
   outline-offset: 2px;
 }
 
-@media (max-width: 991px) {
+/* Controls: the arrows sit on the card's left and right edges, the dots at the bottom centre. */
+.ket-hero-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ket-hero-arrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ket-hero-arrow:hover {
+  background: #ffffff;
+  color: var(--black);
+}
+
+.ket-hero-arrow:focus-visible,
+.ket-hero-dot:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.ket-hero-dots {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* 28 × 44 px tap area around an 8 px dot; the current one is a wider white pill. */
+.ket-hero-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ket-hero-dot span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.ket-hero-dot[aria-pressed='true'] span {
+  width: 22px;
+  background: #ffffff;
+}
+
+/* Tablets and desktops: the arrows on the card's edges, at its vertical centre. The controls
+   box is then the whole card (the dots stay at the bottom). */
+@media (min-width: 768px) {
+  .ket-hero-controls {
+    top: 0;
+    bottom: 0;
+    align-items: flex-end;
+    padding-bottom: 10px;
+  }
+
+  .ket-hero-arrow {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .ket-hero-arrow--prev {
+    left: 16px;
+  }
+
+  .ket-hero-arrow--next {
+    right: 16px;
+  }
+}
+
+@media (max-width: 1023px) {
   :root {
     --ket-nav-h: 64px;
   }
 }
 
-/* Phones: the phone image, or the same image cropped around the admin-chosen focus point. */
+/* Phones (≤ 767 px): 12 px margins, a 16 px radius, at least 420 px tall; the pill is the
+   card's width minus 24 px with a compact Search button, and the arrows sit beside the dots
+   below it (clear of the fixed Enquiry tab on the right edge of the screen). */
 @media (max-width: 767px) {
   :root {
     --ket-nav-h: 62px;
   }
 
-  .ket-hero-img {
+  .home-hero {
+    padding: 12px 12px 0;
+  }
+
+  .ket-hero-banner {
+    min-height: 420px;
+    border-radius: 16px;
+  }
+
+  /* Slide 1 without a phone image: cropped around the admin-chosen focus point. */
+  .ket-hero-slide:first-child .ket-hero-img {
     object-position: var(--hero-m-pos, center);
   }
-}
 
-/* Phones and small tablets (≤ 767 px): a shorter hero (about 62svh, 380–520 px), smaller type,
-   and one compact white pill — magnifier, input, and a small Search button inside it on the
-   right. The fixed "Enquiry Now" tab is a 31 px strip on the right edge at the same height as
-   the search bar: the content keeps 40 px clear of that edge, so nothing runs under the tab
-   (the pill is up to 92% / 460 px wide where that leaves room). */
-@media (max-width: 767px) {
-  .home-hero {
-    height: 62vh;
-    height: 62svh;
-    min-height: 380px;
-    max-height: 520px;
+  .ket-hero-content,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
+    inset: 0 16px 140px;
+    padding-top: 40px;
   }
 
-  .ket-hero-content {
-    gap: 18px;
-    padding: 20px 40px 20px 4%;
+  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
+    bottom: 92px;
   }
 
   /* About 26 px on a 320–430 px phone, 30 px at 767 px */
@@ -608,12 +868,25 @@ body.has-announcement {
     letter-spacing: 0.2em;
   }
 
-  .ket-hero-search {
+  .ket-hero-caption {
+    top: 12px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .ket-hero-search,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    bottom: 60px;
     gap: 8px;
-    width: min(92%, 460px);
-    max-width: 460px;
-    height: 46px;
+    width: calc(100% - 24px);
+    height: 48px;
     padding: 0 4px 0 14px;
+  }
+
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    bottom: 24px;
   }
 
   .ket-hero-search-icon {
@@ -631,17 +904,27 @@ body.has-announcement {
   }
 
   .ket-hero-search-btn {
-    height: 38px;
+    height: 40px;
     min-width: 0;
     padding: 0 14px;
     font-size: 14px;
   }
+
+  .ket-hero-controls {
+    bottom: 6px;
+    gap: 4px;
+  }
+
+  .ket-hero-arrow {
+    position: static;
+  }
 }
 
-/* Narrow phones: the content box already keeps clear of the tab, so the pill uses all of it. */
-@media (max-width: 499px) {
-  .ket-hero-search {
-    width: 100%;
+/* Reduced motion: no fade (home.js also stops the autoplay). */
+@media (prefers-reduced-motion: reduce) {
+  .ket-hero-slide,
+  .ket-hero-slide.is-active {
+    transition: none;
   }
 }
 
@@ -1280,22 +1563,33 @@ body.home-page #backToTop {
   }
 
   .home-nav-links {
-    gap: 16px;
+    gap: 12px;
   }
 
   .home-nav-links a {
     font-size: 13px;
   }
+
+  .home-nav-right {
+    gap: 14px;
+  }
+
+  .nav-enquire-btn {
+    padding: 0 18px;
+  }
 }
 
-/* Tablet & Mobile navigation (991px) */
-@media (max-width: 991px) {
+/* Tablet & Mobile navigation (under 1024 px): the hamburger menu; no utility bar, nav icons
+   or nav pill (the Enquire pill is inside the menu panel). */
+@media (max-width: 1023px) {
 
+  .home-nav-right,
   .home-nav-links,
   .nav-actions-right,
   .nav-phones,
-  .nav-cta-gold,
-  .nav-search-btn {
+  .home-nav .nav-cta-gold,
+  .nav-search-btn,
+  .ket-utility {
     display: none !important;
   }
 
@@ -2084,211 +2378,13 @@ body.home-page #backToTop {
   color: #71717a;
 }
 
-/* ABOUT (Home) — stacked: a full-width image joined to the bottom of the hero, then a short
-   content block in the site container (same box as the sections below it). */
+/* .about-section: the Home About block is gone; this base rule also applies to the /about page
+   (which loads home.css before pages.css), so it stays unchanged. */
 .about-section {
   padding: 0;
   margin: 0;
   background: #ffffff;
   overflow: hidden;
-}
-
-.about-section .about-image-col {
-  display: block;
-  margin: 0;
-  line-height: 0; /* no inline gap under the image */
-}
-
-.about-section .about-hero-img {
-  display: block;
-  width: 100%;
-  height: clamp(480px, 19vw + 325px, 620px); /* desktop: about 520 px at 1024, 600 px at 1440 */
-  max-width: none;
-  object-fit: cover;
-  object-position: center 55%;
-  border-radius: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.about-section .about-inner {
-  display: block;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 28px 5% 36px;
-}
-
-/* The content block: up to about 80 characters wide, centred in the section's container.
-   Label, heading, trust items and button stay left-aligned inside it. */
-.about-content-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  width: 100%;
-  max-width: 80ch;
-  margin: 0 auto;
-}
-
-.about-content-col .section-eyebrow {
-  margin-bottom: 8px;
-}
-
-.about-heading {
-  font-family: var(--font-sans);
-  font-size: clamp(28px, 1.6vw + 12px, 32px);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--black);
-  margin-bottom: 8px;
-}
-
-/* Only the first paragraph, at most 3 lines; the others stay in the markup. */
-.about-text {
-  font-size: 15px;
-  color: #4a4a4a;
-  line-height: 1.6;
-  margin-bottom: 10px;
-  width: 100%;
-  text-align: justify;
-  text-justify: inter-word;
-  -webkit-hyphens: auto;
-  hyphens: auto;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
-.about-text ~ .about-text {
-  display: none;
-}
-
-.about-pillars {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0 0 12px;
-}
-
-.about-pillar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #222;
-}
-
-.about-pillar i {
-  color: #171717;
-  font-size: 14px;
-}
-
-.about-learn-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 22px;
-  background: var(--black);
-  color: #ffffff !important;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 600;
-  width: auto;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.about-learn-more svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.2s;
-}
-
-.about-learn-more:hover {
-  background: #27272a;
-  color: #ffffff !important;
-  transform: translateX(4px);
-}
-
-.about-learn-more:hover svg {
-  transform: translateX(4px);
-}
-
-/* The button reads "Read more" on phones; the CMS label everywhere else. */
-.about-lm-short {
-  display: none;
-}
-
-/* Tablet */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .about-section .about-hero-img {
-    height: 400px;
-  }
-}
-
-/* Phones */
-@media (max-width: 767px) {
-  .about-section .about-hero-img {
-    height: clamp(280px, 75vw, 320px);
-  }
-
-  .about-section .about-inner {
-    padding: 20px 16px 28px;
-  }
-
-  .about-content-col .section-eyebrow {
-    margin-bottom: 8px;
-  }
-
-  .about-heading {
-    font-size: clamp(22px, 1.2vw + 18px, 24px);
-    line-height: 1.25;
-    margin-bottom: 8px;
-  }
-
-  .about-text {
-    font-size: 14.5px;
-    margin-bottom: 12px;
-  }
-
-  .about-pillars {
-    gap: 8px 16px;
-    margin-bottom: 16px;
-  }
-
-  .about-learn-more {
-    min-height: 44px;
-    padding: 0 20px;
-  }
-
-  .about-lm-full {
-    display: none;
-  }
-
-  .about-lm-short {
-    display: inline;
-  }
-}
-
-/* Small phones: the button takes the full width */
-@media (max-width: 599px) {
-  .about-content-col {
-    align-items: stretch;
-  }
-
-  .about-content-col .section-eyebrow,
-  .about-pillars {
-    align-self: flex-start;
-  }
-
-  .about-learn-more {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 /* ========================================================
@@ -2864,11 +2960,6 @@ body.home-page #backToTop {
    ADDITIONAL RESPONSIVE RULES FOR REDESIGNED ELEMENTS
    ======================================================== */
 @media (max-width: 900px) {
-  .about-inner {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
   .stats-strip-inner {
     flex-wrap: wrap;
     gap: 24px;
@@ -2918,12 +3009,6 @@ body.home-page #backToTop {
 
   .dest-item {
     height: 120px;
-  }
-
-  .about-img-badge {
-    right: 12px;
-    bottom: -12px;
-    padding: 10px 16px;
   }
 }
 
@@ -3297,14 +3382,6 @@ body.home-page #backToTop {
 }
 
 /* 8. Responsive Adjustments */
-@media (max-width: 900px) {
-
-  .about-inner {
-    grid-template-columns: 1fr !important;
-    gap: 36px !important;
-  }
-}
-
 @media (max-width: 768px) {
   .stats-strip {
     padding: 28px 4% !important;

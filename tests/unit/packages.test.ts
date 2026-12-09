@@ -15,10 +15,10 @@ const withPackage = (p: Partial<Package>): SiteContent => ({
 test('navbar: Services is a plain link (no dropdown) on desktop and in the mobile menu', async () => {
   const out = (await views()).renderPackages(seedContent);
   assert.ok(!/nav-dropdown|dropdown-menu|dropdown-arrow/.test(out));
-  assert.match(out, /<div class="home-nav-links">[\s\S]*<a href="\/services">Services<\/a>[\s\S]*<\/div>/);
+  assert.match(out, /<div class="home-nav-links">[\s\S]*<a href="\/services"><svg class="nav-link-icon"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span class="nav-link-label">Services<\/span><\/a>[\s\S]*<\/div>/);
   assert.match(out, /id="homeMobileMenu"[\s\S]*<a href="\/services">Services<\/a>/);
   const services = (await import('../../src/views/pages/services')).renderServices(seedContent);
-  assert.match(services, /<a href="\/services" class="active" aria-current="page">Services<\/a>/);
+  assert.match(services, /<a href="\/services" class="active" aria-current="page"><svg class="nav-link-icon"[\s\S]*?<\/svg><span class="nav-link-label">Services<\/span><\/a>/);
 });
 
 test('packages page: short cards only (no chips, tags, pricing label or WhatsApp button)', async () => {
@@ -52,7 +52,7 @@ test('detail page: one h1, breadcrumb, summary, sections from the data, SEO tags
   assert.equal((out.match(/<h1[\s>]/g) ?? []).length, 1);
   assert.match(out, /<h1 class="pkd-title">Ooty Getaway<\/h1>/);
   assert.match(out, /<a href="\/packages">Packages<\/a>[\s\S]*<span class="bc-current">Ooty Getaway<\/span>/);
-  assert.match(out, /<a href="\/packages" class="active" aria-current="page">Packages<\/a>/);
+  assert.match(out, /<a href="\/packages" class="active" aria-current="page"><svg class="nav-link-icon"[\s\S]*?<\/svg><span class="nav-link-label">Packages<\/span><\/a>/);
   assert.match(out, /<link rel="canonical" href="[^"]*\/packages\/ooty-getaway">/);
   assert.match(out, /<meta property="og:title" content="Ooty Getaway">/);
   assert.match(out, /<dt>Group size<\/dt><dd>Up to 20 Travelers<\/dd>/);

@@ -1,8 +1,7 @@
 import type { SiteContent } from '@/content/types';
-import { html, raw, richTitle, safeUrl, jsonScript } from '../html';
+import { html, raw, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
-import { renderHero } from '../hero';
-import { heroImg } from '../hero-image';
+import { renderHero, renderHeroPreload } from '../hero';
 import { byOrder } from '@/lib/sort';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
@@ -34,28 +33,7 @@ export function renderHome(c: SiteContent): string {
   const initial = (name: string) => (name.trim().charAt(0) || '?').toUpperCase();
 
   const main = html`
-${renderHero(c.hero)}
-    <!-- ABOUT SECTION -->
-    <section class="about-section" id="about">
-      <div class="about-image-col">
-        ${heroImg({ src: c.homeAbout.image, alt: c.homeAbout.image_alt, className: 'about-hero-img', sizes: '100vw', width: 1920, height: 400 })}
-      </div>
-      <div class="about-inner">
-        <div class="about-content-col">
-          <div class="section-eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${c.homeAbout.eyebrow}</span>
-          </div>
-          <h2 class="about-heading">${richTitle(c.homeAbout.heading)}</h2>
-${c.homeAbout.paragraphs.map((p) => html`          <p class="about-text" lang="en">${p}</p>`)}
-          <div class="about-pillars">
-${c.homeAbout.pillars.map((p) => html`            <div class="about-pillar"><i class="${p.icon}"></i><span>${p.text}</span></div>`)}
-          </div>
-          <a href="/about" class="about-learn-more"><span class="about-lm-full">${c.homeAbout.link_label}</span><span class="about-lm-short">Read more<span class="ket-sr-only"> about us</span></span> <svg viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg></a>
-        </div>
-      </div>
-    </section>
-
+${renderHero(c.hero, c.homeSections.hero_slides)}
     <!-- OUR SERVICES SECTION -->
     <section class="services-section-home" id="services">
       <div class="home-section">
@@ -242,6 +220,7 @@ ${reviewUrl ? html`        <div class="reviews-google-row">${googleBtn}</div>` :
     contact: c.contact,
     announcement: c.announcement,
     main,
+    preload: renderHeroPreload(c.hero),
     beforeScripts: html`  <script type="application/json" id="polaroidData">${jsonScript(slides)}</script>`,
   });
 }

@@ -10,7 +10,7 @@ import { normalizeHomeSections } from '@/lib/home-sections';
 import { optimizedUrl } from '@/lib/images';
 import { EntityForm } from '@/components/admin/EntityForm';
 import { HeroEditor } from '@/components/admin/HeroEditor';
-import { GalleryBackgroundEditor, GoogleReviewLinkEditor } from '@/components/admin/HomeSectionsEditors';
+import { GalleryBackgroundEditor, GoogleReviewLinkEditor, HeroSlidesEditor } from '@/components/admin/HomeSectionsEditors';
 
 export const metadata: Metadata = { title: 'Home page' };
 
@@ -39,6 +39,7 @@ export default async function HomeEditor() {
       <div className="adm-card">
         <h2>Home hero</h2>
         <HeroEditor initial={normalizeHero(hero)} />
+        <HeroSlidesEditor initial={sections.hero_slides} />
       </div>
       <div className="adm-card">
         <h2>“About us” block</h2>

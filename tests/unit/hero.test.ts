@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { contrastRatio, FALLBACK_HERO_IMAGE, heroImage, isAnnouncementLive, normalizeAnnouncement, normalizeHero, parseHeroInput } from '../../src/lib/hero';
 import { detectVideoType } from '../../src/lib/admin/media';
 import { parseAnnouncement } from '../../src/lib/admin/announcement';
-import { renderHero } from '../../src/views/hero';
+import { renderHero, renderHeroPreload } from '../../src/views/hero';
 import { renderAnnouncement } from '../../src/views/layout';
 import { announcementBar, heroSection } from '../../src/content/seed-data';
 import type { HeroSection } from '../../src/content/types';
@@ -44,27 +44,53 @@ test('parseHeroInput accepts one image (+ optional phone image) and rejects bad 
 });
 
 // ---------------------------------------------------------------------------------------------
-test('hero markup: one image with a visible title — no slideshow, video, dots, pause button, contact links or curve', () => {
+test('hero markup: one slide = one image, visible title, no carousel controls, contact links or curve', () => {
   const out = renderHero(sized).value;
   const section = out.slice(out.indexOf('<section'));
   assert.equal((section.match(/<img\b/g) ?? []).length, 1);
-  assert.ok(!/<video|ket-hero-slide|ket-hero-dot|heroPause|data-src=/.test(section));
+  assert.ok(!/<video|ket-hero-dot|ket-hero-arrow|heroPause|data-src=|aria-roledescription|is-carousel/.test(section), 'no arrows, dots or carousel roles with one slide');
   assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[2-6]\b|<p\b/i.test(section), 'no contact element or other text on the image');
   assert.ok(!/ket-hero-curve|<path d="M0 0C480/.test(out), 'straight bottom edge: no curve');
   assert.equal((out.match(/<h1\b/g) ?? []).length, 1, 'exactly one h1');
   assert.ok(/<h1 class="ket-hero-title" id="homeHeroTitle">Kumaran Elite Travels/.test(section), 'the h1 is visible, inside the hero');
   assert.ok(section.indexOf('ket-hero-shade') < section.indexOf('<h1'), 'the dark overlay sits under the title');
+  assert.ok(/<div class="ket-hero-banner" id="heroCarousel">/.test(section), 'the rounded banner card');
 });
 
-test('hero markup: full-bleed responsive image, high priority, no aspect-ratio sizing', () => {
-  const out = renderHero(sized).value;
+test('hero markup: several slides = carousel with labelled slides, arrows, dots; only slide 1 loads at once', () => {
+  const out = renderHero(sized, [
+    { image: '/assets/ooty.jpg', alt: 'Ooty lake', heading: 'Ooty <hills>' },
+    { image: '/assets/munnar.jpg', alt: '', heading: '' },
+  ]).value;
+  assert.match(out, /<div class="ket-hero-banner is-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="[^"]+" data-interval="5">/);
+  assert.equal((out.match(/aria-roledescription="slide"/g) ?? []).length, 3);
+  assert.match(out, /role="group" aria-roledescription="slide" aria-label="1 of 3">/);
+  assert.match(out, /aria-label="3 of 3" aria-hidden="true"/);
+  assert.equal((out.match(/fetchpriority="high"/g) ?? []).length, 1, 'only slide 1 is high priority');
+  assert.equal((out.match(/data-src="/g) ?? []).length, 2, 'slides 2+ wait for home.js');
+  assert.ok(!/<img[^>]*data-src="[^"]*"[^>]* src=/.test(out), 'no src on lazy slides');
+  assert.match(out, /alt="Ooty lake" width="1920" height="1080" loading="lazy"/);
+  assert.match(out, /<p class="ket-hero-caption">Ooty &lt;hills&gt;<\/p>/, 'heading shown and escaped');
+  assert.equal((out.match(/class="ket-hero-caption"/g) ?? []).length, 1, 'no empty caption');
+  assert.match(out, /<button type="button" class="ket-hero-arrow ket-hero-arrow--prev" id="heroPrev" aria-controls="heroSlides" aria-label="Previous slide">/);
+  assert.match(out, /aria-label="Next slide"/);
+  assert.equal((out.match(/class="ket-hero-dot"/g) ?? []).length, 3);
+  assert.match(out, /data-slide="0" aria-label="Show slide 1 of 3" aria-pressed="true"/);
+  assert.equal((out.match(/<h1\b/g) ?? []).length, 1, 'still exactly one h1');
+});
+
+test('hero markup: responsive slide 1 sized to the card, high priority; preload for slide 1 only', () => {
+  const out = renderHero(sized, [{ image: '/assets/ooty.jpg', alt: '', heading: '' }]).value;
   assert.ok(!/--hero-w|--hero-ar|--hero-h/.test(out), 'height comes from the viewport (CSS), not from the image');
   assert.match(out, /width="1376" height="768" fetchpriority="high" loading="eager"/);
-  assert.ok(!/loading="lazy"/.test(out));
   // No candidate claims to be wider than the file: 1920 is requested but labelled 1376w (the optimizer does not enlarge).
   assert.ok(out.includes('w=1200&amp;q=75 1200w, /_next/image?url=%2Fassets%2Fa.jpg&amp;w=1920&amp;q=75 1376w"'));
-  // Height-led crop on phones (≤ 767 px, 62svh hero): 62vh × 1376/768 wide.
-  assert.ok(out.includes('sizes="(max-width: 767px) 112vh, 100vw"'));
+  // Height-led crop on phones (≤ 767 px, 70svh card): 70vh × 1376/768 wide; the card elsewhere.
+  assert.ok(out.includes('sizes="(max-width: 767px) 126vh, calc(100vw - 48px)"'));
+  const preload = renderHeroPreload(sized).value;
+  assert.equal((preload.match(/<link rel="preload" as="image"/g) ?? []).length, 1);
+  assert.ok(preload.includes('imagesizes="(max-width: 767px) 126vh, calc(100vw - 48px)"'), 'same sizes as the <img>');
+  assert.ok(!/ooty/.test(preload));
 });
 
 test('hero markup: phones crop around the focus point, or use the phone image', () => {
@@ -72,30 +98,54 @@ test('hero markup: phones crop around the focus point, or use the phone image', 
   assert.equal(style(crop), '--hero-m-pos: 85% 50%');
   assert.ok(!/<source/.test(crop));
 
-  const phone = renderHero({ ...sized, image_mobile: '/assets/m.jpg', image_mobile_size: { width: 1080, height: 1350 }, image_alt: 'Tea hills' }).value;
+  const withPhone: HeroSection = { ...sized, image_mobile: '/assets/m.jpg', image_mobile_size: { width: 1080, height: 1350 }, image_alt: 'Tea hills' };
+  const phone = renderHero(withPhone).value;
   assert.ok(!/style=/.test(phone.slice(phone.indexOf('<section'), phone.indexOf('>', phone.indexOf('<section')))), 'no focus point with a phone image');
-  assert.match(phone, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg[^"]*1080w" sizes="100vw" width="1080" height="1350">/);
+  assert.match(phone, /<source media="\(max-width: 767px\)" srcset="\/_next\/image\?url=%2Fassets%2Fm\.jpg[^"]*1080w" sizes="calc\(100vw - 24px\)" width="1080" height="1350">/);
   assert.match(phone, /alt="Tea hills"/);
-  assert.match(phone, /sizes="100vw"/);
+  assert.match(phone, /sizes="\(max-width: 767px\) calc\(100vw - 24px\), calc\(100vw - 48px\)"/);
+  const preload = renderHeroPreload(withPhone).value;
+  assert.match(preload, /media="\(max-width: 767px\)"/);
+  assert.match(preload, /media="\(min-width: 768px\)"/);
 });
 
-test('home: no statistics card — the about section follows the hero directly', async () => {
+test('home: no statistics card and no About block — Services follows the hero directly', async () => {
   const { renderHome } = await import('../../src/views/pages/home');
   const { seedContent } = await import('../../src/content/seed-data');
   const out = renderHome(seedContent);
   assert.ok(!/ket-stats|statsStrip|stats-strip|Trips Completed|Customer Satisfaction/.test(out), 'no stats card or band');
+  assert.ok(!/about-section|id="about"|about-hero-img|about-learn-more|about-pillar/.test(out), 'no Home About block');
   const afterHero = out.slice(out.indexOf('</section>', out.indexOf('<section class="home-hero"')) + '</section>'.length);
-  assert.match(afterHero, /^\s*<!-- ABOUT SECTION -->\s*<section class="about-section" id="about">/);
+  assert.match(afterHero, /^\s*<!-- OUR SERVICES SECTION -->\s*<section class="services-section-home" id="services">/);
+  assert.equal((out.match(/<link rel="preload" as="image"/g) ?? []).length, 1, 'the first hero image is preloaded');
 });
 
-test('hero search: accessible GET form to /packages inside the image frame', () => {
-  const out = renderHero(sized).value;
-  const frame = out.slice(out.indexOf('<div class="ket-hero-frame">'), out.indexOf('</section>'));
-  assert.ok(frame.includes('<form class="ket-hero-search" id="heroSearch" role="search" action="/packages" method="get">'));
-  assert.match(frame, /<label class="ket-sr-only" for="heroSearchInput">[^<]+<\/label>/);
-  assert.ok(frame.includes('id="heroSearchInput" type="search" name="search" placeholder="Search destinations, packages..."'));
-  assert.ok(frame.includes('<button class="ket-hero-search-btn" type="submit">Search</button>'));
-  assert.match(frame, /<svg class="ket-hero-search-icon"[^>]*aria-hidden="true"/);
+test('hero search: accessible GET form to /packages inside the banner, before the controls', () => {
+  const out = renderHero(sized, [{ image: '/assets/ooty.jpg', alt: '', heading: '' }]).value;
+  const banner = out.slice(out.indexOf('<div class="ket-hero-banner'), out.indexOf('</section>'));
+  assert.ok(banner.includes('<form class="ket-hero-search" id="heroSearch" role="search" action="/packages" method="get">'));
+  assert.match(banner, /<label class="ket-sr-only" for="heroSearchInput">[^<]+<\/label>/);
+  assert.ok(banner.includes('id="heroSearchInput" type="search" name="search" placeholder="Search destinations, packages..."'));
+  assert.ok(banner.includes('<button class="ket-hero-search-btn" type="submit">Search</button>'));
+  assert.match(banner, /<svg class="ket-hero-search-icon"[^>]*aria-hidden="true"/);
+  assert.ok(banner.indexOf('heroSearch') < banner.indexOf('ket-hero-controls'));
+});
+
+test('header: utility bar with phone and Contact Us only; Enquire pill in the nav and the menu panel', async () => {
+  const { renderPackages } = await import('../../src/views/pages/packages');
+  const { seedContent } = await import('../../src/content/seed-data');
+  const out = renderPackages(seedContent);
+  const bar = out.slice(out.indexOf('<div class="ket-utility"'), out.indexOf('<nav class="home-nav"'));
+  const phone = seedContent.contact.phones[0];
+  assert.ok(bar.includes(`href="tel:${phone.tel}"`) && bar.includes(phone.display));
+  assert.ok(bar.includes('href="/contact"') && bar.includes('Contact Us'));
+  assert.equal((bar.match(/<a\b/g) ?? []).length, 2, 'two links only');
+  assert.ok(!/login|sign in|stores|language|english/i.test(bar));
+  assert.ok(!/>\s*(Login|Log in|Stores|English)\s*</i.test(out), 'no Login, Stores or language selector anywhere');
+  assert.match(out, /<button type="button" class="nav-cta-gold nav-enquire-btn" data-enquire-service="">Enquire Now<\/button>/);
+  assert.match(out, /id="homeMobileMenu"[\s\S]*<button type="button" class="nav-cta-gold nav-enquire-btn--menu" id="menuEnquireBtn">Enquire Now<\/button>/);
+  assert.equal((out.match(/class="nav-link-icon"/g) ?? []).length, 8, 'an icon per desktop link');
+  assert.ok(out.indexOf('<div class="ket-utility"') < out.indexOf('<nav class="home-nav"'));
 });
 
 test('packages page: cards carry search text (name, destination, tags); status hidden by default', async () => {
