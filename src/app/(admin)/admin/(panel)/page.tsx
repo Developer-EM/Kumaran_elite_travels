@@ -34,11 +34,12 @@ export default async function Dashboard() {
           </Link>
         ))}
       </div>
-      <div className="adm-card" style={{ marginTop: 20 }}>
+      <div className="adm-card" style={{ marginTop: 24 }}>
         <h2>Quick links</h2>
-        <p>
+        <p className="adm-card-help">Shortcuts to the settings changed most often.</p>
+        <p style={{ margin: 0 }}>
           <Link href="/admin/home">Edit the home page hero (with live preview)</Link> · <Link href="/admin/contact">Phone, WhatsApp &amp; email</Link> ·{' '}
-          <Link href="/admin/media">Uploaded images</Link>
+          <Link href="/admin/contact#top-bar">Top bar numbers &amp; colour</Link> · <Link href="/admin/media">Uploaded images</Link>
         </p>
       </div>
     </>

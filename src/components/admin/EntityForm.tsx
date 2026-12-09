@@ -1,10 +1,11 @@
 'use client';
-import { useActionState, useRef, type ReactNode } from 'react';
+import { useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Field, FormValues } from '@/lib/admin/fields';
 import type { ActionState } from '@/lib/admin/actions';
 import { ImageInput } from './ImageInput';
 import { LivePreview } from './LivePreview';
+import { ToastRegion, useToast } from './Toast';
 
 interface Props {
   fields: Field[];
@@ -24,6 +25,12 @@ export function EntityForm({ fields, initial, action, submitLabel = 'Save change
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.values ?? initial;
   const errors = state.errors ?? {};
+  const { toast, setToast, close } = useToast();
+
+  // The result also shows as a toast near the save button (the message above the form stays).
+  useEffect(() => {
+    if (state.message) setToast({ ok: state.ok === true, text: state.message });
+  }, [state, setToast]);
 
   const form = (
     // key: re-mount after every response so inputs show the saved (or re-submitted) values.
@@ -51,6 +58,8 @@ export function EntityForm({ fields, initial, action, submitLabel = 'Save change
         <SubmitButton label={submitLabel} />
         {extraActions}
       </div>
+      {/* silent: the message above the form is already announced to screen readers. */}
+      <ToastRegion toast={toast} onClose={close} silent />
     </form>
   );
 

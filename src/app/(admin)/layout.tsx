@@ -15,6 +15,13 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
   return (
     // suppressHydrationWarning: browser extensions (e.g. Guidde) add attributes to <html> before React loads.
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* The website's font (Inter 400/500/600, same file as src/views/layout.ts); system fonts until it loads. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+      </head>
       <body className="adm">{children}</body>
     </html>
   );

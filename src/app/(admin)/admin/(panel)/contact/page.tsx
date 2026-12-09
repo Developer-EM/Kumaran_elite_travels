@@ -5,7 +5,8 @@ import { toFormValues } from '@/lib/admin/fields';
 import { savePageDoc, saveSingleton } from '@/lib/admin/actions';
 import { loadPageDoc, loadSingleton } from '@/lib/admin/load';
 import { EntityForm } from '@/components/admin/EntityForm';
-import { TopBarColorEditor } from '@/components/admin/TopBarColorEditor';
+import { TopBarEditor } from '@/components/admin/TopBarEditor';
+import { PhoneSyncKey, PhoneSyncProvider } from '@/components/admin/PhoneSync';
 import { normalizeSiteSettings } from '@/lib/site-settings';
 
 export const metadata: Metadata = { title: 'Contact settings' };
@@ -14,9 +15,10 @@ export default async function ContactEditor() {
   const { db } = await requireAdmin();
   const [info, page, settings] = await Promise.all([loadSingleton(db, 'contact_info'), loadPageDoc(db, 'contact'), loadPageDoc(db, 'site_settings')]);
   const pageFields = [...PAGE_DOCS.contact.fields];
-  const firstPhone = Array.isArray(info?.phones) ? String((info.phones[0] as { display?: string } | undefined)?.display ?? '') : '';
+  const phones = (Array.isArray(info?.phones) ? info.phones : []) as { display?: string }[];
+  const phoneDisplay = (i: number) => String(phones[i]?.display ?? '');
   return (
-    <>
+    <PhoneSyncProvider>
       <div className="adm-head">
         <div>
           <h1>Contact settings</h1>
@@ -30,15 +32,30 @@ export default async function ContactEditor() {
         </div>
       </div>
       <div className="adm-card">
-        <EntityForm fields={CONTACT_INFO_FIELDS} initial={toFormValues(CONTACT_INFO_FIELDS, info)} action={saveSingleton.bind(null, 'contact_info')} submitLabel="Save contact details" idPrefix="info" />
+        <h2>Contact details</h2>
+        <p className="adm-card-help">Phone numbers, WhatsApp, email, address, map and social links.</p>
+        {/* The Top bar card below edits the first two phone numbers; after it saves, this form
+            re-mounts with the refreshed numbers (PhoneSync). */}
+        <PhoneSyncKey>
+          <EntityForm
+            fields={CONTACT_INFO_FIELDS}
+            initial={toFormValues(CONTACT_INFO_FIELDS, info)}
+            action={saveSingleton.bind(null, 'contact_info')}
+            submitLabel="Save contact details"
+            idPrefix="info"
+          />
+        </PhoneSyncKey>
       </div>
-      <div className="adm-card">
+      <div className="adm-card" id="top-bar">
         <h2>Top bar</h2>
-        <TopBarColorEditor initial={normalizeSiteSettings(settings).topbar_bg} phone={firstPhone} />
+        <p className="adm-card-help">The thin bar above the menu on large screens: phone numbers on the left, Contact Us on the right.</p>
+        <TopBarEditor initialBg={normalizeSiteSettings(settings).topbar_bg} initialPrimary={phoneDisplay(0)} initialSecondary={phoneDisplay(1)} />
       </div>
       <div className="adm-card">
+        <h2>Contact page texts</h2>
+        <p className="adm-card-help">Headings and texts on the public Contact page.</p>
         <EntityForm fields={pageFields} initial={toFormValues(pageFields, page)} action={savePageDoc.bind(null, 'contact', '/admin/contact')} submitLabel="Save Contact page texts" idPrefix="page" />
       </div>
-    </>
+    </PhoneSyncProvider>
   );
 }
