@@ -221,7 +221,22 @@ test('mobile menu markup: hamburger controls a nav panel (no separate close butt
   assert.ok(menu.includes('id="menuEnquireBtn"'));
   assert.match(out, /<script src="\/js\/menu\.js\?v=\d+"><\/script>/);
   assert.match(out, /<a href="https:\/\/wa\.me\/918940262025\?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20make%20an%20enquiry\." target="_blank" rel="noopener noreferrer" class="whatsapp-fab"\s+aria-label="[^"]+">/);
-  assert.ok(out.includes('id="enquirySideTab"') && out.includes('id="whatsappFloatingTab"'), 'mobile tabs still rendered');
+  assert.ok(!out.includes('enquirySideTab') && !out.includes('enquiry-side-tab'), 'no floating Enquiry side tab');
+  assert.ok(out.includes('id="whatsappFloatingTab"'), 'mobile WhatsApp tab still rendered');
+  // Under 1024 px: an icon-only Enquire button right before the hamburger.
+  assert.match(out, /<button type="button" class="nav-enquire-icon" id="navEnquireIcon" aria-label="Enquire now"><i class="fas fa-paper-plane" aria-hidden="true"><\/i><\/button>\s+<button type="button" class="home-hamburger"/);
+});
+
+test('home: one "Write a Google review" link; gallery photos get a srcset', async () => {
+  const { seedContent } = await import('../../src/content/seed-data');
+  const { renderHome } = await import('../../src/views/pages/home');
+  const url = 'https://g.page/r/example/review';
+  const out = renderHome({ ...seedContent, homeSections: { ...seedContent.homeSections, google_review_url: url } });
+  assert.equal(out.split('reviews-google-btn').length - 1, 1, 'rendered once');
+  assert.ok(!out.includes('reviews-google-row'));
+  const data = JSON.parse(out.match(/<script type="application\/json" id="polaroidData">([\s\S]*?)<\/script>/)![1]);
+  assert.ok(data.length > 0 && data.every((d: { set?: string; image: string }) => typeof d.set === 'string'));
+  assert.ok(data.some((d: { set: string }) => / 1080w/.test(d.set)), 'local photos get resized sources');
 });
 
 // ---------------------------------------------------------------------------------------------

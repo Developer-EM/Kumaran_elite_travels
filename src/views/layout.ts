@@ -40,7 +40,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '22';
+const ASSET_VERSION = '23';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** First message of the desktop WhatsApp button: plain text, no formatting characters. */
@@ -218,6 +218,8 @@ ${NAV_ITEMS.map(([href, label, key]) => html`        ${navLink(href, label, key,
 `)}      </div>
       ${ENQUIRE_BTN(false)}
     </div>
+    <!-- Under 1024 px: an icon-only Enquire button beside the hamburger (enquiry.js opens the popup) -->
+    <button type="button" class="nav-enquire-icon" id="navEnquireIcon" aria-label="Enquire now"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
     <button type="button" class="home-hamburger" id="homeHamburger" aria-label="Open menu"
       aria-controls="homeMobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
   </nav>
@@ -319,12 +321,6 @@ ${c.phones.map(
       </div>
     </div>
   </footer>
-
-  <!-- Sticky Floating Enquiry Now Tab (under 1024 px only; on desktops the nav's Enquire Now opens the popup) -->
-  <button type="button" class="enquiry-side-tab" id="enquirySideTab" aria-label="Open Enquiry Form">
-    <i class="fas fa-paper-plane enquiry-tab-icon" aria-hidden="true"></i>
-    <span>Enquiry Now</span>
-  </button>
 
   <!-- Sticky Floating WhatsApp Tab (under 1024 px; unchanged) -->
   <a href="${waLink(c.whatsapp_number)}" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-tab"

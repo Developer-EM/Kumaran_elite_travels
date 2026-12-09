@@ -13,7 +13,8 @@
 
   const modal = backdrop.querySelector('.enquiry-modal');
   const closeBtn = document.getElementById('enquiryModalClose');
-  const sideTab = document.getElementById('enquirySideTab');
+  // Header icon button (under 1024 px); it replaced the floating side tab.
+  const enquireIcon = document.getElementById('navEnquireIcon');
   const statusEl = document.getElementById('eqStatus');
   const submitBtn = document.getElementById('eqSubmitBtn');
   const submitLabel = submitBtn ? submitBtn.querySelector('span') : null;
@@ -374,9 +375,9 @@
   };
   window.closeEnquiryModal = closeModal;
 
-  if (sideTab) {
-    sideTab.addEventListener('click', function () {
-      openModal(null, sideTab);
+  if (enquireIcon) {
+    enquireIcon.addEventListener('click', function () {
+      openModal(null, enquireIcon);
     });
   }
   if (closeBtn) closeBtn.addEventListener('click', closeModal);

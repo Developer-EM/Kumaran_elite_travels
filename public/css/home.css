@@ -795,9 +795,53 @@ body.home-page section {
   }
 }
 
-/* Phones (≤ 767 px): 12 px margins, a 16 px radius, at least 420 px tall; the pill is the
-   card's width minus 24 px with a compact Search button, and the arrows sit beside the dots
-   below it (clear of the fixed Enquiry tab on the right edge of the screen). */
+/* Tablets (768–1023 px): the desktop layout (arrows on the card's edges), a little more
+   compact: a 52 px search pill at most 560 px wide and 36 px arrows. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ket-hero-search,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    width: min(560px, calc(100% - 128px));
+    height: 52px;
+    padding: 0 6px 0 18px;
+  }
+
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    width: min(560px, calc(100% - 48px));
+  }
+
+  .ket-hero-search-input {
+    height: 44px;
+  }
+
+  .ket-hero-search-btn {
+    height: 40px;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+
+  .ket-hero-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ket-hero-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* 44 px tap area around the 36 px circle */
+  .ket-hero-arrow::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+  }
+}
+
+/* Phones (≤ 767 px): a compact card. 12 px margins, a 16 px radius, min(78svh, 560 px) tall
+   (at least 440 px). From the bottom: the controls row (32 px arrows beside 6 px dots, 16 px
+   from the bottom), then 12 px, then the 48 px search pill (44 px under 360 px), and the title
+   centred in the space above it. */
 @media (max-width: 767px) {
   :root {
     --ket-nav-h: 62px;
@@ -808,7 +852,10 @@ body.home-page section {
   }
 
   .ket-hero-banner {
-    min-height: 420px;
+    height: min(78vh, 560px);
+    height: min(78svh, 560px);
+    min-height: 440px;
+    max-height: none;
     border-radius: 16px;
   }
 
@@ -817,24 +864,25 @@ body.home-page section {
     object-position: var(--hero-m-pos, center);
   }
 
+  /* Title area: everything above the search pill (60 px + 48 px from the bottom). */
   .ket-hero-content,
   .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    inset: 0 16px 140px;
-    padding-top: 40px;
+    inset: 0 16px 108px;
+    padding-top: 40px; /* clears the optional slide caption */
   }
 
   .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    bottom: 92px;
+    bottom: 72px;
   }
 
-  /* About 26 px on a 320–430 px phone, 30 px at 767 px */
+  /* 28 px on a 320–400 px phone, 40 px at 571 px and wider */
   .ket-hero-title {
-    font-size: clamp(1.625rem, 1.3rem + 1.4vw, 1.875rem);
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
     gap: 0.45em;
   }
 
   .ket-hero-sub {
-    font-size: clamp(0.6875rem, 0.62rem + 0.25vw, 0.75rem);
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
   }
 
@@ -846,13 +894,14 @@ body.home-page section {
     font-size: 13px;
   }
 
+  /* Search pill: 60 px from the bottom = 16 px + the 32 px controls + 12 px. */
   .ket-hero-search,
   .ket-hero-banner:not(.is-carousel) .ket-hero-search {
     bottom: 60px;
     gap: 8px;
-    width: calc(100% - 24px);
+    width: calc(100% - 32px);
     height: 48px;
-    padding: 0 4px 0 14px;
+    padding: 0 6px 0 16px;
   }
 
   .ket-hero-banner:not(.is-carousel) .ket-hero-search {
@@ -868,25 +917,98 @@ body.home-page section {
     height: 44px; /* tap target */
   }
 
-  /* Only the placeholder shrinks, so it fits; typed text stays 16px (no iOS zoom). */
+  /* The placeholder is 15 px and ends in an ellipsis; typed text stays 16 px so iOS does not
+     zoom the page on focus. */
   .ket-hero-search-input::placeholder {
-    font-size: 14px;
+    font-size: 15px;
+    text-overflow: ellipsis;
   }
 
   .ket-hero-search-btn {
-    height: 40px;
+    height: 36px;
     min-width: 0;
-    padding: 0 14px;
+    padding: 0 16px;
     font-size: 14px;
   }
 
+  /* Controls: one centred row whose 32 px circles sit 16 px from the bottom (the 44 px row
+     is centred on them). */
   .ket-hero-controls {
-    bottom: 6px;
-    gap: 4px;
+    bottom: 10px;
+    gap: 6px;
   }
 
   .ket-hero-arrow {
-    position: static;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .ket-hero-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 44 px tap area around the 32 px circle */
+  .ket-hero-arrow::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+
+  /* 6 px dots 8 px apart (the current one an 18 px pill); each button is 44 px tall. */
+  .ket-hero-dot {
+    width: 14px;
+  }
+
+  .ket-hero-dot[aria-pressed='true'] {
+    width: 26px;
+  }
+
+  .ket-hero-dot span {
+    width: 6px;
+    height: 6px;
+  }
+
+  .ket-hero-dot[aria-pressed='true'] span {
+    width: 18px;
+  }
+
+  .ket-hero-dots {
+    margin: 0 4px;
+  }
+}
+
+/* Small phones (< 360 px): a 44 px search pill. */
+@media (max-width: 359px) {
+  .ket-hero-search,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    height: 44px;
+    bottom: 60px;
+  }
+
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    bottom: 24px;
+  }
+
+  .ket-hero-search-input {
+    height: 40px;
+  }
+
+  .ket-hero-search-btn {
+    height: 34px;
+  }
+
+  .ket-hero-content,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
+    bottom: 104px;
+  }
+
+  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
+    bottom: 68px;
   }
 }
 
@@ -1575,6 +1697,81 @@ body.home-page #backToTop {
   }
 }
 
+/* Icon-only Enquire button beside the hamburger (under 1024 px): a 36 px dark circle with a
+   44 px tap area (::after), 8 px from the hamburger. It replaced the floating side tab. */
+.nav-enquire-icon {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .nav-enquire-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #000000;
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--transition);
+  }
+
+  .nav-enquire-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+  }
+
+  .nav-enquire-icon:hover {
+    background: #27272a;
+  }
+
+  .nav-enquire-icon:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+  }
+
+  .nav-enquire-icon i {
+    font-size: 18px;
+    margin-left: -2px; /* the plane's visual centre sits right of its box centre */
+  }
+
+  .nav-enquire-icon + .home-hamburger {
+    margin-left: -4px; /* + the nav's 12 px gap = 8 px */
+  }
+
+  /* The logo gives way first, so the two icons never leave the screen: the tagline, then the
+     name, end in an ellipsis. */
+  .home-nav {
+    gap: 12px;
+  }
+
+  .home-nav .nav-logo {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .home-nav .nav-logo-text {
+    min-width: 0;
+  }
+
+  .home-nav .nav-logo-text .brand,
+  .home-nav .nav-logo-text .sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* Mobile & Small Screens (768px) */
 @media (max-width: 768px) {
   .home-nav {
@@ -1790,53 +1987,8 @@ body.home-page #backToTop {
 }
 
 /* ========================================================
-   ENQUIRY FLOATING SIDE TAB & MODAL
+   ENQUIRY MODAL
    ======================================================== */
-.enquiry-side-tab {
-  position: fixed;
-  right: 0;
-  top: calc(50% - 150px);
-  transform: translateY(-50%) rotate(-90deg);
-  transform-origin: right bottom;
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #333333;
-  border-bottom: none;
-  padding: 10px 18px;
-  border-radius: 8px 8px 0 0;
-  cursor: pointer;
-  z-index: 995;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: -2px 0 14px rgba(0, 0, 0, 0.25);
-  transition: all 0.25s ease;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.enquiry-side-tab:hover,
-.enquiry-side-tab:focus-visible {
-  background: #27272a;
-  color: #ffffff;
-  padding-bottom: 22px;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.35);
-  outline: none;
-}
-
-.enquiry-tab-icon {
-  color: #ffffff;
-  font-size: 12px;
-  transition: color 0.2s;
-}
-
-.enquiry-side-tab:hover .enquiry-tab-icon {
-  color: #ffffff;
-}
-
 /* Modal Backdrop & Container ("Plan Your Journey": src/views/enquiry.ts, /js/enquiry.js) */
 .enquiry-modal-backdrop {
   position: fixed;
@@ -2521,7 +2673,7 @@ body.home-page #backToTop {
   position: absolute;
   left: 0;
   top: 0;
-  width: 260px;
+  width: var(--pl-cw, 260px); /* set per breakpoint on .polaroid-stage (end of this file) */
   transform-origin: 50% 0;
   will-change: transform;
   cursor: inherit;
@@ -2544,7 +2696,7 @@ body.home-page #backToTop {
 
 .pl-shot {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3.2;
   overflow: hidden;
   background: #2a2a2a;
 }
@@ -2572,13 +2724,14 @@ body.home-page #backToTop {
   text-align: center;
 }
 
+/* The clothespin grows with the card: 10 × 24 px on a 260 px card, up to 16 × 38 px. */
 .pl-peg {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 10px;
-  height: 24px;
-  margin-left: -5px;
+  width: clamp(10px, var(--pl-cw, 260px) * 0.026, 16px);
+  height: clamp(24px, var(--pl-cw, 260px) * 0.062, 38px);
+  transform: translateX(-50%);
   border-radius: 2px;
   background: linear-gradient(90deg, #c9a67a, #e3c9a1 45%, #b8915f);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
@@ -2588,10 +2741,10 @@ body.home-page #backToTop {
 .pl-peg::after {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 7px;
+  left: calc(50% - 1px);
+  top: 30%;
   width: 2px;
-  height: 7px;
+  height: 30%;
   background: rgba(80, 60, 30, 0.5);
   border-radius: 1px;
 }
@@ -2724,8 +2877,9 @@ body.home-page #backToTop {
   margin-bottom: 28px;
 }
 
-/* "Write a Google review" (admin: Home page → Testimonials section). Same look as the
-   "View More Packages" button; beside the heading on tablet/desktop, below the cards on phones. */
+/* "Write a Google review" (admin: Home page → Testimonials section), rendered once. Same look
+   as the "View More Packages" button; beside the heading on tablet/desktop, directly below it
+   on phones. */
 .reviews-header-row.has-google {
   display: flex;
   align-items: flex-end;
@@ -2756,19 +2910,18 @@ body.home-page #backToTop {
   flex: none;
 }
 
-.reviews-google-row {
-  display: none;
-  justify-content: center;
-  margin-top: 20px;
-}
-
+/* Phones: under the heading (16 px above, 20 px below), aligned with it, 40 px tall. */
 @media (max-width: 767px) {
-  .reviews-header-row.has-google > .reviews-google-btn {
-    display: none;
+  .reviews-header-row.has-google {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
-  .reviews-google-row {
-    display: flex;
+  .reviews-google-btn {
+    height: 40px;
+    padding: 0 18px;
   }
 }
 
@@ -3127,7 +3280,6 @@ html.ket-menu-open body {
 }
 
 @media (min-width: 1024px) {
-  .enquiry-side-tab,
   .whatsapp-floating-tab {
     display: none !important;
   }
@@ -3454,13 +3606,7 @@ html.ket-menu-open body {
     font-size: 12px !important;
   }
 
-  /* Floating tabs on mobile (non-overlapping) */
-  .enquiry-side-tab {
-    top: 42% !important;
-    padding: 8px 12px !important;
-    font-size: 11.5px !important;
-  }
-
+  /* Floating WhatsApp tab on mobile */
   .whatsapp-floating-tab {
     top: auto !important;
     bottom: 24px !important;
@@ -3598,26 +3744,15 @@ html.ket-menu-open body {
     font-size: 12.5px;
   }
 
-  /* --- Our Gallery: small controls in a row below the centre card ---
-     home.js sizes and centres the cards for --pl-cw (it sets that width on the stage); the
-     cards use it here so the centre card really is centred. Its bottom edge is then
-     y0 + sag − 6 + card height, where y0 = 16% of the stage height, sag = 44 px (32 px below
-     600 px) and the card is --pl-cw + 52 px tall. The control row starts 12 px below it. */
-  .polaroid-stage {
-    height: 560px;
-  }
-
-  .pl-card {
-    width: var(--pl-cw, 260px);
-  }
-
+  /* --- Our Gallery: the caption below the centre card (sizes: GALLERY CARD SIZES, end of
+     this file) --- */
   /* Side cards: no caption, so it cannot show behind the centre card. */
   .pl-card[data-on="0"] .pl-note {
     visibility: hidden;
   }
 
   .polaroid-bar {
-    top: calc(var(--pl-cw, 260px) + 192px); /* 0.16 × 560 + 44 − 6 + 52 + 12 */
+    top: calc(100% - 84px); /* 12 px below the centre card: see GALLERY CARD SIZES */
     bottom: auto;
     left: 16px;
     right: 16px;
@@ -3641,13 +3776,51 @@ html.ket-menu-open body {
   }
 }
 
-/* home.js switches to its phone card sizes when the stage is narrower than 600 px. */
+/* ===========================
+   GALLERY CARD SIZES
+   The card width (--pl-cw) is set here per breakpoint; home.js reads it from the cards. The
+   card is 0.8 × --pl-cw + 56 px tall (a 4:3.2 photo, 10 px frame, 44 px caption strip). home.js
+   hangs the centre card's top at 0.16 × stage height + sag − 6 (sag: 44 px, 32 px under
+   600 px), so each stage height below solves
+     0.16 h + sag − 6 + card height + room below = h   →   h = (0.8 × cw + C) / 0.84
+   where C = sag − 6 + 56 (the card's fixed part) + the room below it for the caption: on
+   desktops/tablets about 34 px of space, the ~64 px caption bar and its 24 px bottom offset
+   (C = 38 + 56 + 122 = 216); on phones (caption row centred below the card) 12 px + the
+   84 px bar row (C = sag − 6 + 56 + 96: 190, or 178 under 600 px).
+   =========================== */
+.polaroid-stage {
+  --pl-cw: min(600px, 100vw - 96px);
+  height: calc((var(--pl-cw) * 0.8 + 216px) / 0.84);
+}
+
+@media (min-width: 1440px) {
+  .polaroid-stage {
+    --pl-cw: 640px;
+  }
+}
+
+/* A slightly thicker rope for the larger cards */
+@media (min-width: 600px) {
+  .polaroid-string-svg path {
+    stroke-width: 2;
+  }
+}
+
+@media (max-width: 1023px) {
+  .polaroid-stage {
+    --pl-cw: min(500px, 100vw - 64px);
+  }
+}
+
+@media (max-width: 767px) {
+  .polaroid-stage {
+    height: calc((var(--pl-cw) * 0.8 + 190px) / 0.84);
+  }
+}
+
 @media (max-width: 599px) {
   .polaroid-stage {
-    height: 490px;
-  }
-
-  .polaroid-bar {
-    top: calc(var(--pl-cw, 210px) + 169px); /* 0.16 × 490 + 32 − 6 + 52 + 12 */
+    --pl-cw: min(88vw, 420px);
+    height: calc((var(--pl-cw) * 0.8 + 178px) / 0.84);
   }
 }

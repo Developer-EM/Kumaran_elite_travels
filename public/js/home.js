@@ -347,6 +347,9 @@
       return clamp(Math.round(off / spacing), 0, Math.max(0, count - 1));
     }
 
+    // Photo widths for srcset: the card widths in home.css (--pl-cw).
+    const PL_SIZES = '(min-width: 1440px) 640px, (min-width: 1024px) 600px, (min-width: 600px) 500px, 88vw';
+
     // Build DOM elements for each card
     container.innerHTML = '';
     const cardElements = [];
@@ -358,7 +361,9 @@
 
       card.innerHTML =
         '<div class="pl-print">' +
-        '<div class="pl-shot"><img src="' + esc(slide.image) + '" alt="' + esc(slide.title) + '" draggable="false"></div>' +
+        '<div class="pl-shot"><img src="' + esc(slide.image) + '"' +
+        (slide.set ? ' srcset="' + esc(slide.set) + '" sizes="' + PL_SIZES + '"' : '') +
+        ' alt="' + esc(slide.title) + '" loading="lazy" decoding="async" draggable="false"></div>' +
         '<div class="pl-note">' + esc(slide.title) + '</div>' +
         '</div>' +
         '<div class="pl-peg"></div>';
@@ -385,13 +390,12 @@
     function updateSize() {
       const r = stage.getBoundingClientRect();
       const isMobile = r.width < 600;
-      const maxCw = isMobile ? Math.min(210, r.width * 0.58) : 260;
-      const cw = Math.round(Math.max(160, Math.min(maxCw, r.width * 0.45, r.height * 0.48)));
+      // The card width is set in home.css (--pl-cw on the stage, per breakpoint).
+      const cw = cardElements[0].offsetWidth || 260; // layout width (ignores the swing rotation)
       sag = isMobile ? 32 : 44;
       swing = isMobile ? 0.6 : 1;
       size = { w: r.width, h: r.height, cw };
       spacing = size.cw * 1.08;
-      stage.style.setProperty('--pl-cw', cw + 'px');
       sim.target = activeIdx * spacing;
       sim.off = activeIdx * spacing;
     }

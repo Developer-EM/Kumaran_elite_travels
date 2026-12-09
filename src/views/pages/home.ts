@@ -203,7 +203,6 @@ ${reviews.map(
               <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
             </svg></button>
         </div>
-${reviewUrl ? html`        <div class="reviews-google-row">${googleBtn}</div>` : ''}
       </div>
     </section>
 
@@ -211,7 +210,7 @@ ${reviewUrl ? html`        <div class="reviews-google-row">${googleBtn}</div>` :
 
 `;
 
-  const slides = carousel.map((g, i) => ({ image: g.image, title: g.title, caption: g.caption, ...(blurBg ? blurSlides[i] : {}) }));
+  const slides = carousel.map((g, i) => ({ image: g.image, set: srcSet(safeUrl(g.image)), title: g.title, caption: g.caption, ...(blurBg ? blurSlides[i] : {}) }));
   return renderPage({
     variant: 'home',
     active: 'home',
