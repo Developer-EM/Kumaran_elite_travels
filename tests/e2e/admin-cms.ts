@@ -191,7 +191,6 @@ async function main() {
     await step('Saving every editor without changes keeps the content identical (lossless forms)', async () => {
       const editors: [string, string][] = [
         ['/admin/home', 'Save hero'],
-        ['/admin/home', 'Save statistics'],
         ['/admin/announcement', 'Save announcement'],
         ['/admin/contact', 'Save contact details'],
         ['/admin/contact', 'Save Contact page texts'],

@@ -7,7 +7,6 @@
  *   4. invalidates the cached public content so the website updates immediately.
  * Next.js rejects server-action POSTs whose Origin does not match the host (CSRF protection).
  */
-import { randomUUID } from 'node:crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath, revalidateTag } from 'next/cache';
@@ -18,8 +17,9 @@ import { isLoginBlocked, recordLoginAttempt } from './throttle';
 import { clientIp } from './throttle-rules';
 import { applyFields, parseForm, submittedValues, type Field, type FieldErrors, type FormValues } from './fields';
 import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from './schema';
-import { detectImageType, MAX_UPLOAD_BYTES, isMediaPath, MEDIA_BUCKET } from './media';
+import { isMediaPath, MEDIA_BUCKET } from './media';
 import { SERVICE_LINK_ERROR, isValidServiceLink } from '../service-links';
+import { storeImage } from './store-image';
 
 export interface ActionState {
   ok?: boolean;
@@ -212,21 +212,10 @@ export interface UploadResult {
 
 export async function uploadImage(form: FormData): Promise<UploadResult> {
   const { db } = await requireAdmin();
-  const file = form.get('file');
-  if (!(file instanceof File) || file.size === 0) return { error: 'Choose an image file.' };
-  if (file.size > MAX_UPLOAD_BYTES) return { error: 'The image is larger than 5 MB.' };
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = detectImageType(bytes);
-  if (!type) return { error: 'Only JPEG, PNG, WebP or AVIF images can be uploaded.' };
-
-  const path = `uploads/${new Date().toISOString().slice(0, 10)}-${randomUUID().slice(0, 8)}.${type.ext}`;
-  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, bytes, { contentType: type.mime, upsert: false, cacheControl: '31536000' });
-  if (error) {
-    console.error('[admin] upload failed:', error.message);
-    return { error: 'The upload failed. Please try again.' };
-  }
+  const result = await storeImage(db, form.get('file'));
+  if (result.error !== undefined) return { error: result.error };
   revalidatePath('/admin/media');
-  return { url: db.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl };
+  return { url: result.url };
 }
 
 const CONTENT_TABLES = ['contact_info', 'hero_section', 'announcement_bar', 'page_content', 'seo_meta', 'services', 'packages', 'vehicles', 'places', 'gallery_items', 'testimonials'];

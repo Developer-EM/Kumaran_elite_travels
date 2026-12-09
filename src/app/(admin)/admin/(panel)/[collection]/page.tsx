@@ -9,9 +9,11 @@ import { GalleryCoverEditor } from '@/components/admin/GalleryCoverEditor';
 import { loadPageDoc } from '@/lib/admin/load';
 import { normalizeGalleryCover } from '@/lib/gallery-cover';
 import { FeaturedToggle } from '@/components/admin/FeaturedToggle';
+import { GalleryBulkUpload } from '@/components/admin/GalleryBulkUpload';
+import { BULK_ORDER_STEP } from '@/lib/gallery-bulk';
 
 type Params = Promise<{ collection: string }>;
-type Search = Promise<{ deleted?: string; featured?: string }>;
+type Search = Promise<{ deleted?: string; featured?: string; bulk?: string }>;
 
 /** Gallery list filter (?featured=yes|no); "Featured" = shown in the Home page gallery. */
 const FEATURED_FILTERS = [
@@ -27,9 +29,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionList({ params, searchParams }: { params: Params; searchParams: Search }) {
   const def = getCollection((await params).collection);
   if (!def) notFound();
-  const { deleted, featured } = await searchParams;
+  const { deleted, featured, bulk } = await searchParams;
   const { db } = await requireAdmin();
   const isGallery = def.key === 'gallery';
+  const showBulk = isGallery && bulk === '1';
   const featuredFilter = isGallery && (featured === 'yes' || featured === 'no') ? featured : '';
   const columns = ['id', 'is_published', def.titleColumn, def.orderColumn, def.imageColumn, ...def.listColumns.map((c) => c.column), ...(isGallery ? ['show_in_home_carousel'] : [])];
   const { data, error } = await db.from(def.table).select([...new Set(columns)].join(', ')).order(def.orderColumn).order(def.titleColumn);
@@ -51,10 +54,27 @@ export default async function CollectionList({ params, searchParams }: { params:
             .
           </p>
         </div>
-        <Link href={`/admin/${def.key}/new`} className="adm-btn">
-          + Add {def.singular}
-        </Link>
+        {isGallery ? (
+          <div className="adm-head-actions">
+            <Link href="/admin/gallery?bulk=1" className="adm-btn adm-btn--ghost" aria-current={showBulk ? 'true' : undefined}>
+              Upload multiple photos
+            </Link>
+            <Link href={`/admin/${def.key}/new`} className="adm-btn">
+              + Add {def.singular}
+            </Link>
+          </div>
+        ) : (
+          <Link href={`/admin/${def.key}/new`} className="adm-btn">
+            + Add {def.singular}
+          </Link>
+        )}
       </div>
+      {showBulk ? (
+        <GalleryBulkUpload
+          nextOrder={Math.max(0, ...allRows.map((r) => Number(r.sort_order) || 0)) + BULK_ORDER_STEP}
+          categories={[...new Set(allRows.map((r) => String(r.category ?? '').trim()).filter(Boolean))].sort()}
+        />
+      ) : null}
       {cover ? (
         <div className="adm-card">
           <GalleryCoverEditor initial={{ image: cover.image, alt: cover.alt }} />
