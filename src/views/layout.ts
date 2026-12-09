@@ -7,7 +7,7 @@
 import type { AnnouncementBar, ContactInfo, SeoMeta } from '@/content/types';
 import { html, raw, safeUrl, jsonScript, type SafeHtml } from './html';
 import { waLink } from '@/lib/whatsapp';
-import { isAnnouncementLive } from '@/lib/hero';
+import { DEFAULT_TOPBAR_BG, readableTextOn } from '@/lib/site-settings';
 import { absoluteUrl } from '@/lib/site';
 import { ENQUIRY_SERVICES } from '@/lib/enquiry';
 import { renderEnquiryModal } from './enquiry';
@@ -20,7 +20,8 @@ export interface LayoutOptions {
   seo: SeoMeta;
   path: string;
   contact: ContactInfo;
-  announcement: AnnouncementBar | null;
+  /** No longer rendered (the announcement bar was removed); kept so the page renderers need no change. */
+  announcement?: AnnouncementBar | null;
   main: SafeHtml;
   /** Extra JSON-LD objects for this page (the TravelAgency block is always included). */
   jsonLd?: object[];
@@ -39,8 +40,11 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '21';
+const ASSET_VERSION = '22';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
+
+/** First message of the desktop WhatsApp button: plain text, no formatting characters. */
+const WHATSAPP_FAB_MESSAGE = 'Hi Kumaran Elite Travels, I would like to make an enquiry.';
 
 /** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
@@ -107,36 +111,6 @@ ${styles.map((href) => html`  <link rel="stylesheet" href="${v(href)}">`)}
 </head>`;
 }
 
-/** Short stable id of a message, so dismissing it does not hide a later, different message. */
-function messageKey(a: AnnouncementBar): string {
-  let h = 5381;
-  for (const ch of `${a.text}|${a.link_url ?? ''}`) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
-  return h.toString(36);
-}
-
-/**
- * Announcement bar (CMS: Announcement bar). Rendered on the server only while it is switched on
- * and inside its dates; otherwise nothing is output, so the header moves up. A visitor can
- * dismiss it for the browser session; the inline script removes a dismissed bar before first
- * paint, so it never flashes.
- */
-export function renderAnnouncement(a: AnnouncementBar | null) {
-  if (!isAnnouncementLive(a)) return '';
-  const link = a.link_url
-    ? html` <a href="${safeUrl(a.link_url)}"${a.link_new_tab ? html` target="_blank" rel="noopener noreferrer"` : ''}>${a.link_text || 'Learn more'}${
-        a.link_new_tab ? html`<span class="ket-sr-only"> (opens in a new tab)</span>` : ''
-      }</a>`
-    : '';
-  return html`<div class="ket-announcement" id="ketAnnouncement" role="region" aria-label="Announcement" data-key="${messageKey(a)}" style="--ann-bg: ${a.bg_color}; --ann-fg: ${a.text_color}">
-    <p>${a.text}${link}</p>
-    <button type="button" class="ket-announcement-close" id="ketAnnouncementClose" aria-label="Dismiss announcement"><span aria-hidden="true">&#x2715;</span></button>
-  </div>
-  ${raw(
-    "<script>try{var b=document.getElementById('ketAnnouncement');if(b&&sessionStorage.getItem('ket-ann-dismissed')===b.getAttribute('data-key')){b.remove();document.body.classList.remove('has-announcement');}}catch(e){}</script>",
-  )}
-`;
-}
-
 /**
  * Header icons: 24 × 24 outline paths (stroke, no fill), drawn at 20 px. Inline like the site's
  * other line icons (search, arrows), because Font Awesome's free set has no outline house, car,
@@ -179,13 +153,38 @@ function mobileLink(href: string, label: string, key: NavKey, active: NavKey) {
   return key === active ? html`<a href="${href}" aria-current="page">${label}</a>` : html`<a href="${href}">${label}</a>`;
 }
 
-/** Slim bar above the nav (≥ 1024 px): the main phone number, and Contact Us. */
+/**
+ * Colours of the top bar (admin: Contact settings → Top bar). Set as CSS variables on the bar in
+ * the server HTML, so the chosen colour shows from the first paint. The default (white) sets
+ * nothing, so the bar keeps its original text and icon colours. The value is validated #rrggbb
+ * (normalizeSiteSettings), so it is safe inside style="".
+ */
+function topbarStyle(c: ContactInfo): string {
+  const bg = c.topbar_bg && /^#[0-9a-f]{6}$/i.test(c.topbar_bg) ? c.topbar_bg.toLowerCase() : DEFAULT_TOPBAR_BG;
+  return bg === DEFAULT_TOPBAR_BG ? '' : `--ket-topbar-bg: ${bg}; --ket-topbar-fg: ${readableTextOn(bg)}`;
+}
+
+/**
+ * Slim bar above the nav (≥ 1024 px): the phone numbers on the left (the first two from Contact
+ * settings, the same list the footer shows; one when only one is set), and Contact Us.
+ */
 function renderUtilityBar(c: ContactInfo) {
-  const phone = c.phones[0];
+  const [first, second] = c.phones;
+  const style = topbarStyle(c);
   return html`  <!-- UTILITY BAR -->
-  <div class="ket-utility" aria-label="Quick contact">
+  <div class="ket-utility" aria-label="Quick contact"${style ? html` style="${style}"` : ''}>
     <div class="ket-utility-inner">
-${phone ? html`      <a href="tel:${phone.tel}" class="ket-utility-link">${icon('phone', 'ket-utility-icon', 18)}<span>${phone.display}</span></a>` : html`      <span></span>`}
+${first
+  ? html`      <div class="ket-utility-phones">
+        <a href="tel:${first.tel}" class="ket-utility-link">${icon('phone', 'ket-utility-icon', 18)}<span>${first.display}</span></a>${
+          second
+            ? html`
+        <span class="ket-utility-sep" aria-hidden="true"></span>
+        <a href="tel:${second.tel}" class="ket-utility-link"><span>${second.display}</span></a>`
+            : ''
+        }
+      </div>`
+  : html`      <span></span>`}
       <a href="/contact" class="ket-utility-link">${icon('headset', 'ket-utility-icon', 18)}<span>Contact Us</span></a>
     </div>
   </div>
@@ -194,7 +193,7 @@ ${phone ? html`      <a href="tel:${phone.tel}" class="ket-utility-link">${icon(
 
 /**
  * The dark pill that opens the enquiry popup. In the nav, enquiry.js opens it (data-enquire-service);
- * in the menu panel, home.js / pages.js close the menu first, then open it.
+ * in the menu panel, menu.js closes the menu first, then opens it.
  */
 const ENQUIRE_BTN = (inMenu: boolean) =>
   inMenu
@@ -223,12 +222,12 @@ ${NAV_ITEMS.map(([href, label, key]) => html`        ${navLink(href, label, key,
       aria-controls="homeMobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
   </nav>
 
-  <!-- Mobile Menu -->
-  <div class="home-mobile-menu" id="homeMobileMenu" role="dialog" aria-modal="true" aria-label="Site menu">
-    <button type="button" class="close-menu" id="homeCloseMenu" aria-label="Close menu">&#x2715;</button>
+  <!-- Mobile Menu (under 1024 px): a full-width panel below the header; the hamburger above
+       turns into its close icon (menu.js). -->
+  <nav class="home-mobile-menu" id="homeMobileMenu" aria-label="Site menu">
 ${NAV_ITEMS.map(([href, label, key]) => html`    ${mobileLink(href, label, key, a)}
 `)}    ${ENQUIRE_BTN(true)}
-  </div>
+  </nav>
 `;
 }
 
@@ -321,17 +320,23 @@ ${c.phones.map(
     </div>
   </footer>
 
-  <!-- Sticky Floating Enquiry Now Tab -->
+  <!-- Sticky Floating Enquiry Now Tab (under 1024 px only; on desktops the nav's Enquire Now opens the popup) -->
   <button type="button" class="enquiry-side-tab" id="enquirySideTab" aria-label="Open Enquiry Form">
     <i class="fas fa-paper-plane enquiry-tab-icon" aria-hidden="true"></i>
     <span>Enquiry Now</span>
   </button>
 
-  <!-- Sticky Floating WhatsApp Tab -->
+  <!-- Sticky Floating WhatsApp Tab (under 1024 px; unchanged) -->
   <a href="${waLink(c.whatsapp_number)}" target="_blank" rel="noopener noreferrer" class="whatsapp-floating-tab"
     id="whatsappFloatingTab" aria-label="Chat on WhatsApp">
     <i class="fab fa-whatsapp" aria-hidden="true"></i>
     <span class="whatsapp-tab-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Floating WhatsApp button (1024 px and up), with a plain-text first message -->
+  <a href="${waLink(c.whatsapp_number, WHATSAPP_FAB_MESSAGE)}" target="_blank" rel="noopener noreferrer" class="whatsapp-fab"
+    aria-label="Chat with us on WhatsApp (opens in a new tab)">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
   </a>
 
   <button id="backToTop" class="back-to-top-btn" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
@@ -339,15 +344,15 @@ ${c.phones.map(
 }
 
 export function renderPage(o: LayoutOptions): string {
-  const bodyClass = (o.variant === 'home' ? 'home-page' : 'home-page inner-page') + (isAnnouncementLive(o.announcement) ? ' has-announcement' : '');
-  const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/enquiry.js'];
+  const bodyClass = o.variant === 'home' ? 'home-page' : 'home-page inner-page';
+  const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/menu.js', '/js/enquiry.js'];
   const doc = html`<!DOCTYPE html>
 <html lang="en">
 
 ${renderHead(o)}
 
 <body class="${bodyClass}" data-whatsapp="${o.contact.whatsapp_number}" data-email="${o.contact.email}" data-phone="${o.contact.phones[0]?.display ?? ''}">
-${renderAnnouncement(o.announcement)}${renderHeader(o)}${renderEnquiryModal(o.contact, o.enquiryServices)}
+${renderHeader(o)}${renderEnquiryModal(o.contact, o.enquiryServices)}
   <main>
 ${o.main}
   </main>
