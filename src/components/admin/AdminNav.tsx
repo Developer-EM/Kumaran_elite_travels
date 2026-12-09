@@ -14,7 +14,6 @@ const GROUPS: { title: string; links: [string, string][] }[] = [
     title: 'Home page',
     links: [
       ['/admin/home', 'Hero & home blocks'],
-      ['/admin/announcement', 'Announcement bar'],
       ['/admin/testimonials', 'Customer reviews'],
     ],
   },

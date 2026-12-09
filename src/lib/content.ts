@@ -30,6 +30,7 @@ import { heroImage, normalizeAnnouncement, normalizeHero } from './hero';
 import { probeImageSize } from './image-size';
 import { normalizeAboutBanner } from './about-banner';
 import { normalizeHomeSections } from './home-sections';
+import { normalizeSiteSettings } from './site-settings';
 import { siteUrl } from './site';
 
 export const CONTENT_TAG = 'site-content';
@@ -91,7 +92,12 @@ async function loadFromSupabase(): Promise<SiteContent> {
   };
 
   return {
-    contact: must(contact, 'contact info') as ContactInfo,
+    // The top bar colour (optional page_content "site_settings") travels with the contact details,
+    // which every page already passes to the shared layout.
+    contact: {
+      ...(must(contact, 'contact info') as ContactInfo),
+      topbar_bg: normalizeSiteSettings(pageRows.find((r) => r.key === 'site_settings')?.data).topbar_bg,
+    },
     hero: await withHeroSizes(normalizeHero(must(hero, 'hero section') as Record<string, unknown>)),
     announcement: normalizeAnnouncement(announcement.data as Record<string, unknown> | null),
     stats: page<Stat[]>('stats'),

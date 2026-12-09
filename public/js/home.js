@@ -15,72 +15,7 @@
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // --- MOBILE NAVIGATION ---
-  const hamburger = document.getElementById('homeHamburger');
-  const mobileMenu = document.getElementById('homeMobileMenu');
-  const closeMenu = document.getElementById('homeCloseMenu');
-
-  function openMobileMenu() {
-    if (mobileMenu) {
-      mobileMenu.classList.add('active');
-      mobileMenu.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      if (hamburger) hamburger.setAttribute('aria-expanded', 'true');
-      if (closeMenu) closeMenu.focus();
-    }
-  }
-
-  function closeHomeMobile() {
-    if (mobileMenu && mobileMenu.classList.contains('open')) {
-      mobileMenu.classList.remove('active');
-      mobileMenu.classList.remove('open');
-      document.body.style.overflow = '';
-      if (hamburger) {
-        hamburger.setAttribute('aria-expanded', 'false');
-        hamburger.focus();
-      }
-    }
-  }
-  window.closeHomeMobile = closeHomeMobile;
-
-  if (hamburger) hamburger.addEventListener('click', openMobileMenu);
-  if (closeMenu) closeMenu.addEventListener('click', closeHomeMobile);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeHomeMobile();
-  });
-  if (mobileMenu) {
-    mobileMenu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', closeHomeMobile);
-    });
-  }
-
-  // Menu panel "Enquire Now": close the menu (focus returns to the hamburger), then open the
-  // enquiry popup (enquiry.js); closing the popup brings focus back to the hamburger.
-  const menuEnquireBtn = document.getElementById('menuEnquireBtn');
-  if (menuEnquireBtn) {
-    menuEnquireBtn.addEventListener('click', function () {
-      closeHomeMobile();
-      if (window.openEnquiryModal) window.openEnquiryModal('', '', '');
-    });
-  }
-
-  // --- ANNOUNCEMENT BAR: dismiss for this browser session (see renderAnnouncement) ---
-  (function initAnnouncement() {
-    const bar = document.getElementById('ketAnnouncement');
-    const close = document.getElementById('ketAnnouncementClose');
-    if (!bar || !close) return;
-    close.addEventListener('click', function () {
-      try {
-        sessionStorage.setItem('ket-ann-dismissed', bar.getAttribute('data-key') || '');
-      } catch (e) {
-        /* storage blocked: hide for this page view only */
-      }
-      bar.remove();
-      document.body.classList.remove('has-announcement');
-      const logo = document.querySelector('.nav-logo');
-      if (logo) logo.focus();
-    });
-  })();
+  // The mobile menu (hamburger) lives in /js/menu.js, shared by every page.
 
   // --- STICKY NAV SCROLL SHADOW ---
   const homeNav = document.getElementById('homeNav');

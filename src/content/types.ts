@@ -37,6 +37,11 @@ export interface ContactInfo {
   map_embed_url: string;
   map_link_url: string;
   social: { instagram?: string; facebook?: string; tripo?: string };
+  /**
+   * Top bar background (#rrggbb). Not a contact_info column: the content loader adds it from the
+   * page_content document "site_settings" (src/lib/site-settings.ts). Missing = white.
+   */
+  topbar_bg?: string;
 }
 
 /** Natural pixel size of an image file. */

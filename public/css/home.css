@@ -96,60 +96,6 @@ body.home-page section {
 }
 
 /* ===========================
-   1. ANNOUNCEMENT BAR
-   =========================== */
-.announcement-bar {
-  background: var(--black);
-  color: #fff;
-  padding: 8px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  font-size: 12px;
-  letter-spacing: 0.3px;
-  flex-wrap: wrap;
-  position: relative;
-  z-index: 1001;
-}
-
-.announcement-bar span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.announcement-bar .ann-dot {
-  color: var(--gold-light);
-  font-size: 6px;
-  line-height: 1;
-}
-
-.announcement-bar .ann-destinations {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.announcement-bar .ann-phone {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.announcement-bar .ann-phone a {
-  color: #fff;
-}
-
-.announcement-bar .ann-icon {
-  width: 14px;
-  height: 14px;
-  fill: var(--gold-light);
-  flex-shrink: 0;
-}
-
-/* ===========================
    2. NAVIGATION HEADER
    =========================== */
 .home-nav {
@@ -286,10 +232,18 @@ body.home-page section {
 
 /* Utility bar (≥ 1024 px): the phone number on the left, Contact Us on the right. Scrolls away;
    the nav below it stays sticky. */
+/* Colours: admin (Contact settings → Top bar) sets --ket-topbar-bg and a readable
+   --ket-topbar-fg (black or white) on the bar itself; without them, the original look. */
 .ket-utility {
-  background: #ffffff;
+  background: var(--ket-topbar-bg, #ffffff);
   border-bottom: 1px solid var(--border-light);
   font-family: var(--font-sans);
+}
+
+/* Links inherit the bar's text colour (body.home-page a { color: inherit }), so the admin colour
+   is set here, only when one is chosen (the style attribute is present). */
+.ket-utility[style] {
+  color: var(--ket-topbar-fg);
 }
 
 .ket-utility-inner {
@@ -307,7 +261,7 @@ body.home-page section {
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  color: var(--dark);
+  color: var(--ket-topbar-fg, var(--dark));
   font-size: 13.5px;
   font-weight: 500;
   text-decoration: none;
@@ -316,13 +270,13 @@ body.home-page section {
 }
 
 .ket-utility-link:hover {
-  color: #000000;
+  color: var(--ket-topbar-fg, #000000);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .ket-utility-link:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid var(--ket-topbar-fg, #000000);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -331,7 +285,23 @@ body.home-page section {
   flex: none;
   width: 18px;
   height: 18px;
-  color: #52525b;
+  color: var(--ket-topbar-fg, #52525b);
+}
+
+/* The phone numbers, side by side, with a thin divider between them. */
+.ket-utility-phones {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ket-utility-sep {
+  width: 1px;
+  height: 16px;
+  background: currentColor;
+  color: var(--ket-topbar-fg, var(--dark));
+  opacity: 0.3;
 }
 
 .home-nav-links a::after {
@@ -398,14 +368,21 @@ body.home-page section {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
+/* 44 × 44 px tap target around the 22 px lines; the negative margin keeps the lines where
+   they were. Open (aria-expanded=true): the three lines turn into a close (X) icon. */
 .home-hamburger {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
   cursor: pointer;
   background: none;
   border: none;
-  padding: 4px;
+  padding: 0;
 }
 
 .home-hamburger span {
@@ -415,6 +392,18 @@ body.home-page section {
   background: var(--black);
   border-radius: 2px;
   transition: all var(--transition);
+}
+
+.home-hamburger[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.home-hamburger[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.home-hamburger[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 .home-mobile-menu {
@@ -454,19 +443,6 @@ body.home-page section {
   color: #71717a;
 }
 
-.home-mobile-menu .close-menu {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 28px;
-  cursor: pointer;
-  color: #171717;
-  background: none;
-  border: none;
-  padding: 8px;
-  line-height: 1;
-}
-
 /* ===========================
    3. HERO — a rounded banner card (carousel) with a centred title and the search bar as a
    white pill at the bottom centre (markup: src/views/hero.ts; behaviour: home.js).
@@ -478,12 +454,6 @@ body.home-page section {
    =========================== */
 :root {
   --ket-nav-h: 70px; /* .home-nav height; smaller below 1024 / 768 px (end of this section) */
-  --ket-ann-h: 0px;
-}
-
-/* Announcement bar shown: it is 40px tall (site-extras.css). Dismissing it removes the class. */
-body.has-announcement {
-  --ket-ann-h: 40px;
 }
 
 .home-hero {
@@ -1630,27 +1600,6 @@ body.home-page #backToTop {
     font-size: 8.5px;
     letter-spacing: 0.9px;
     display: block;
-  }
-
-  .announcement-bar {
-    font-size: 10px;
-    padding: 6px 4%;
-    justify-content: space-between;
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-
-  .announcement-bar .ann-destinations,
-  .announcement-bar .ann-dot {
-    display: none !important;
-  }
-
-  .announcement-bar span:not(.ann-phone):not(:first-child) {
-    display: none !important;
-  }
-
-  .announcement-bar .ann-phone {
-    margin-left: 0;
   }
 
   /* 5-Image Collage on Mobile (No Horizontal Scrolling) */
@@ -3016,20 +2965,11 @@ body.home-page #backToTop {
    BLACK & WHITE THEME REFINEMENTS & COMPONENT UPDATES
    ======================================================== */
 
-/* 1. Completely hide announcement bar */
-.announcement-bar {
-  display: none !important;
-  height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-}
-
 /* 2. Navigation: keyboard access and the off-canvas menu */
 .home-nav a:focus-visible,
 .home-hamburger:focus-visible,
 .home-mobile-menu a:focus-visible,
-.home-mobile-menu .close-menu:focus-visible {
+.home-mobile-menu button:focus-visible {
   outline: 2px solid #000000;
   outline-offset: 3px;
   border-radius: 2px;
@@ -3045,6 +2985,35 @@ body.home-page #backToTop {
 .home-mobile-menu.active {
   visibility: visible;
   transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* The panel sits right below the sticky header (menu.js sets --ket-menu-top to the header's
+   bottom edge), full width, above everything else on the page (floating tabs, back-to-top),
+   and scrolls inside itself when it is taller than the screen. */
+.home-mobile-menu {
+  inset: var(--ket-menu-top, 62px) 0 0 0;
+  z-index: 10000;
+  gap: 0;
+  padding: 24px 24px calc(36px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+}
+
+/* Each link is a 44 px tall tap target (same spacing as before: the gap became the height). */
+.home-mobile-menu a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  flex: none;
+}
+
+/* While the menu is open the page behind it does not scroll (menu.js also blocks touch moves
+   outside the panel for iOS Safari). */
+/* Lock <body> only. <body> already has overflow-x: hidden, which passes up to the viewport while
+   <html> stays 'visible'. Giving <html> an overflow too would turn <body> into its own scroll
+   container, unstick the header and lose the scroll position. */
+html.ket-menu-open body {
+  overflow: hidden;
 }
 
 .home-mobile-menu a[aria-current="page"] {
@@ -3148,6 +3117,66 @@ body.home-page #backToTop {
 .back-to-top-btn:hover {
   background: #222222;
   transform: translateY(-2px);
+}
+
+/* Desktop (1024 px and up): no side tabs. The nav's Enquire Now opens the enquiry popup, and
+   WhatsApp is one round floating button at the bottom right (back-to-top stays on the left).
+   Under 1024 px the side tabs stay exactly as they are and this button is not shown. */
+.whatsapp-fab {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .enquiry-side-tab,
+  .whatsapp-floating-tab {
+    display: none !important;
+  }
+
+  .whatsapp-fab {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 996;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .whatsapp-fab i {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .whatsapp-fab:hover {
+    background: #1ebe5b;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .whatsapp-fab:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 3px;
+  }
+
+  .whatsapp-fab:active {
+    transform: translateY(-1px);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .whatsapp-fab,
+  .whatsapp-fab:hover,
+  .whatsapp-fab:active {
+    transform: none;
+  }
 }
 
 /* 5. Our Services Cards — minimal, image-led (Black & White Minimalist Theme)

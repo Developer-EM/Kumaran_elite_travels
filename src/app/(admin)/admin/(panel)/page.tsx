@@ -16,7 +16,6 @@ export default async function Dashboard() {
       return { c, total: all.count ?? 0, published: live.count ?? 0, error: all.error?.message };
     }),
   );
-  const { data: ann } = await db.from('announcement_bar').select('is_active').eq('id', 1).maybeSingle();
 
   return (
     <>
@@ -34,11 +33,6 @@ export default async function Dashboard() {
             <span className="adm-muted">{error ? 'Could not load' : `${published} published`}</span>
           </Link>
         ))}
-        <Link href="/admin/announcement" className="adm-tile">
-          <span className="adm-muted">Announcement bar</span>
-          <strong>{ann?.is_active ? 'On' : 'Off'}</strong>
-          <span className="adm-muted">Shown above every page when on</span>
-        </Link>
       </div>
       <div className="adm-card" style={{ marginTop: 20 }}>
         <h2>Quick links</h2>

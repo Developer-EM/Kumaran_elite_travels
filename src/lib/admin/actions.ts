@@ -137,8 +137,7 @@ export async function setPublished(key: string, id: string, value: boolean): Pro
 }
 
 // ---------------------------------------------------------------------------------------------
-// Single-row settings (contact details). The hero and the announcement bar are saved through
-// /api/admin/hero and /api/admin/announcement.
+// Single-row settings (contact details). The hero is saved through /api/admin/hero.
 // ---------------------------------------------------------------------------------------------
 const SINGLETONS = {
   contact_info: { table: 'contact_info', fields: CONTACT_INFO_FIELDS, path: '/admin/contact' },

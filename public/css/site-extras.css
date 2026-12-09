@@ -35,56 +35,6 @@
   border: 0;
 }
 
-/* --- Announcement bar (CMS: Announcement bar). Sits above the sticky nav and scrolls away,
-       so the nav still sticks at top: 0. Colours come from the CMS as --ann-bg / --ann-fg.
-       Keep the 40px min-height in step with --ket-ann-h in home.css (hero height). --- */
-.ket-announcement {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 8px 48px;
-  background: var(--ann-bg, #111113);
-  color: var(--ann-fg, #ffffff);
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-  line-height: 1.4;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.ket-announcement p { margin: 0; max-width: 1200px; }
-.ket-announcement a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.ket-announcement a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.ket-announcement-close {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  font-size: 13px;
-  line-height: 1;
-  opacity: 0.75;
-  cursor: pointer;
-}
-.ket-announcement-close:hover { opacity: 1; }
-.ket-announcement-close:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 1px; }
-@media (max-width: 600px) {
-  .ket-announcement { font-size: 12.5px; padding: 8px 40px; }
-  .ket-announcement-close { right: 6px; }
-}
-
 /* ===================================================================
    FOOTER — every page (markup: renderFooter in src/views/layout.ts).
    Defined once here; site-extras.css is loaded on all pages. Mobile first:

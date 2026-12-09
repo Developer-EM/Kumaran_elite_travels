@@ -281,20 +281,6 @@ export function getCollection(key: string): CollectionDef | undefined {
 // ---------------------------------------------------------------------------------------------
 // The Home hero has its own editor (components/admin/HeroEditor.tsx); its rules are in lib/hero.ts.
 
-export const ANNOUNCEMENT_FIELDS: Field[] = [
-  { kind: 'checkbox', name: 'is_active', label: 'Show the announcement bar' },
-  { kind: 'textarea', name: 'text', label: 'Message', rows: 2, max: 300 },
-  { kind: 'url', name: 'link_url', label: 'Link (optional)', nullable: true },
-  { kind: 'text', name: 'link_text', label: 'Link text', max: 60, nullable: true, help: 'Defaults to "Learn more".' },
-  { kind: 'checkbox', name: 'link_new_tab', label: 'Open the link in a new tab' },
-  { kind: 'section', label: 'Colours', help: 'The text must stay easy to read: the contrast must be at least 4.5 : 1.' },
-  { kind: 'color', name: 'bg_color', label: 'Background colour' },
-  { kind: 'color', name: 'text_color', label: 'Text colour' },
-  { kind: 'section', label: 'Schedule (optional)', help: 'Outside these dates the bar is hidden and the header moves up.' },
-  { kind: 'datetime', name: 'starts_at', label: 'Start showing at (India time)' },
-  { kind: 'datetime', name: 'ends_at', label: 'Stop showing at (India time)' },
-];
-
 export const CONTACT_INFO_FIELDS: Field[] = [
   { kind: 'section', label: 'Phone, WhatsApp & email' },
   {

@@ -2,9 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { contrastRatio, FALLBACK_HERO_IMAGE, heroImage, isAnnouncementLive, normalizeAnnouncement, normalizeHero, parseHeroInput } from '../../src/lib/hero';
 import { detectVideoType } from '../../src/lib/admin/media';
-import { parseAnnouncement } from '../../src/lib/admin/announcement';
+import { DEFAULT_TOPBAR_BG, normalizeSiteSettings, parseSiteSettingsInput, readableTextOn } from '../../src/lib/site-settings';
 import { renderHero, renderHeroPreload } from '../../src/views/hero';
-import { renderAnnouncement } from '../../src/views/layout';
 import { announcementBar, heroSection } from '../../src/content/seed-data';
 import type { HeroSection } from '../../src/content/types';
 
@@ -131,7 +130,7 @@ test('hero search: accessible GET form to /packages inside the banner, before th
   assert.ok(banner.indexOf('heroSearch') < banner.indexOf('ket-hero-controls'));
 });
 
-test('header: utility bar with phone and Contact Us only; Enquire pill in the nav and the menu panel', async () => {
+test('header: utility bar with phones and Contact Us only; Enquire pill in the nav and the menu panel', async () => {
   const { renderPackages } = await import('../../src/views/pages/packages');
   const { seedContent } = await import('../../src/content/seed-data');
   const out = renderPackages(seedContent);
@@ -139,7 +138,7 @@ test('header: utility bar with phone and Contact Us only; Enquire pill in the na
   const phone = seedContent.contact.phones[0];
   assert.ok(bar.includes(`href="tel:${phone.tel}"`) && bar.includes(phone.display));
   assert.ok(bar.includes('href="/contact"') && bar.includes('Contact Us'));
-  assert.equal((bar.match(/<a\b/g) ?? []).length, 2, 'two links only');
+  assert.equal((bar.match(/<a\b/g) ?? []).length, 3, 'two phone links and Contact Us only');
   assert.ok(!/login|sign in|stores|language|english/i.test(bar));
   assert.ok(!/>\s*(Login|Log in|Stores|English)\s*</i.test(out), 'no Login, Stores or language selector anywhere');
   assert.match(out, /<button type="button" class="nav-cta-gold nav-enquire-btn" data-enquire-service="">Enquire Now<\/button>/);
@@ -164,43 +163,65 @@ test('hero markup: unknown size still renders; external images are not proxied',
 });
 
 // ---------------------------------------------------------------------------------------------
-const ann = { ...announcementBar };
-test('announcement: renders only when live, with colours and escaping', () => {
-  assert.equal(renderAnnouncement({ ...ann, is_active: false }), '');
-  assert.equal(renderAnnouncement({ ...ann, text: '  ' }), '');
-  assert.equal(renderAnnouncement({ ...ann, starts_at: '2999-01-01T00:00:00Z' }), '');
-  assert.equal(renderAnnouncement({ ...ann, ends_at: '2000-01-01T00:00:00Z' }), '');
-  const out = String(renderAnnouncement({ ...ann, text: 'Diwali <b>offer</b>', bg_color: '#c58a16', text_color: '#000000' }));
-  assert.match(out, /Diwali &lt;b&gt;offer&lt;\/b&gt;/);
-  assert.match(out, /--ann-bg: #c58a16; --ann-fg: #000000/);
-  assert.match(out, /aria-label="Dismiss announcement"/);
+test('announcement bar: removed from every page, even when the stored bar is switched on', async () => {
+  const { seedContent } = await import('../../src/content/seed-data');
+  assert.ok(isAnnouncementLive(normalizeAnnouncement({ ...announcementBar })), 'the stored bar is on');
+  const pages = [
+    (await import('../../src/views/pages/home')).renderHome(seedContent),
+    (await import('../../src/views/pages/packages')).renderPackages(seedContent),
+  ];
+  for (const out of pages) {
+    assert.ok(!/ket-announcement|ketAnnouncement|has-announcement|Dismiss announcement|ket-ann-dismissed/.test(out));
+    assert.ok(!out.includes(announcementBar.text));
+  }
 });
 
-test('announcement: link opens in a new tab only when asked', () => {
-  const same = String(renderAnnouncement({ ...ann, link_url: '/packages', link_text: 'See offers' }));
-  assert.match(same, /<a href="\/packages">See offers<\/a>/);
-  const blank = String(renderAnnouncement({ ...ann, link_url: 'https://x.test', link_new_tab: true }));
-  assert.match(blank, /target="_blank" rel="noopener noreferrer">Learn more<span class="ket-sr-only"> \(opens in a new tab\)/);
+test('top bar: both phone numbers (divider between), one when only one is set; admin colour with readable text', async () => {
+  const { seedContent } = await import('../../src/content/seed-data');
+  const { renderPackages } = await import('../../src/views/pages/packages');
+  const bar = (out: string) => out.slice(out.indexOf('<div class="ket-utility"'), out.indexOf('<nav class="home-nav"'));
+  const [p1, p2] = seedContent.contact.phones;
+  const two = bar(renderPackages(seedContent));
+  assert.ok(two.includes(`href="tel:${p1.tel}"`) && two.includes(`href="tel:${p2.tel}"`));
+  assert.match(two, /<span class="ket-utility-sep" aria-hidden="true"><\/span>/);
+  assert.ok(!/style=/.test(two.slice(0, two.indexOf('>'))), 'default colour: no inline variables');
+  const one = bar(renderPackages({ ...seedContent, contact: { ...seedContent.contact, phones: [p1] } }));
+  assert.equal((one.match(/tel:/g) ?? []).length, 1);
+  assert.ok(!one.includes('ket-utility-sep'));
+  const dark = bar(renderPackages({ ...seedContent, contact: { ...seedContent.contact, topbar_bg: '#0B1F3A' } }));
+  assert.match(dark, /<div class="ket-utility" aria-label="Quick contact" style="--ket-topbar-bg: #0b1f3a; --ket-topbar-fg: #ffffff">/);
+  const light = bar(renderPackages({ ...seedContent, contact: { ...seedContent.contact, topbar_bg: '#f5c85b' } }));
+  assert.match(light, /--ket-topbar-fg: #000000/);
+  const bad = bar(renderPackages({ ...seedContent, contact: { ...seedContent.contact, topbar_bg: 'red;"><script>' } }));
+  assert.ok(!/style=|script/.test(bad.slice(0, bad.indexOf('>') + 1)), 'invalid colour falls back to the default');
 });
 
-test('announcement: normalize + live window', () => {
-  const a = normalizeAnnouncement({ is_active: true, text: 'Hi', bg_color: 'red', text_color: '#FFFFFF' });
-  assert.equal(a?.bg_color, '#111113');
-  assert.equal(a?.text_color, '#FFFFFF');
-  assert.equal(normalizeAnnouncement(null), null);
-  assert.ok(isAnnouncementLive(a));
+test('site settings: hex validated, default white, text colour keeps 4.5:1 on any background', () => {
+  assert.deepEqual(normalizeSiteSettings(undefined), { topbar_bg: DEFAULT_TOPBAR_BG });
+  assert.deepEqual(normalizeSiteSettings({ topbar_bg: '#ABCDEF' }), { topbar_bg: '#abcdef' });
+  assert.equal(normalizeSiteSettings({ topbar_bg: 'blue' }).topbar_bg, DEFAULT_TOPBAR_BG);
+  assert.deepEqual(parseSiteSettingsInput({ topbar_bg: '#111113' }), { data: { topbar_bg: '#111113' }, errors: {} });
+  assert.ok(parseSiteSettingsInput({ topbar_bg: '#fff' }).errors.topbar_bg);
+  for (let v = 0; v <= 255; v += 5) {
+    const h = v.toString(16).padStart(2, '0');
+    for (const bg of [`#${h}${h}${h}`, `#${h}0000`, `#00${h}00`, `#0000${h}`, `#ff${h}00`]) {
+      assert.ok(contrastRatio(bg, readableTextOn(bg)) >= 4.5, `${bg} → ${readableTextOn(bg)}`);
+    }
+  }
 });
 
-test('announcement form: contrast and link rules', () => {
-  const form = (v: Record<string, string>) => ({ get: (k: string) => v[k] ?? null, getAll: (k: string) => (v[k] ? [v[k]] : []) });
-  const ok = parseAnnouncement(form({ is_active: 'on', text: 'Hello', bg_color: '#111113', text_color: '#ffffff' }));
-  assert.deepEqual(ok.errors, {});
-  assert.equal(ok.data.link_new_tab, false);
-  assert.ok(parseAnnouncement(form({ text: 'x', bg_color: '#c58a16', text_color: '#ffffff' })).errors.text_color, 'white on gold is too low');
-  assert.ok(parseAnnouncement(form({ text: 'x', bg_color: 'red', text_color: '#ffffff' })).errors.bg_color);
-  assert.ok(parseAnnouncement(form({ is_active: 'on', text: '', bg_color: '#111113', text_color: '#ffffff' })).errors.text);
-  assert.ok(parseAnnouncement(form({ text: 'x', link_text: 'Go', bg_color: '#111113', text_color: '#ffffff' })).errors.link_url);
-  assert.equal(Math.round(contrastRatio('#000000', '#ffffff')), 21);
+test('mobile menu markup: hamburger controls a nav panel (no separate close button); desktop WhatsApp button', async () => {
+  const { seedContent } = await import('../../src/content/seed-data');
+  const out = (await import('../../src/views/pages/packages')).renderPackages(seedContent);
+  assert.match(out, /<button type="button" class="home-hamburger" id="homeHamburger" aria-label="Open menu"\s+aria-controls="homeMobileMenu" aria-expanded="false">/);
+  assert.match(out, /<nav class="home-mobile-menu" id="homeMobileMenu" aria-label="Site menu">/);
+  const start = out.indexOf('<nav class="home-mobile-menu"');
+  const menu = out.slice(start, out.indexOf('</nav>', start));
+  assert.ok(!/aria-modal|close-menu/.test(menu) && !out.includes('homeCloseMenu'));
+  assert.ok(menu.includes('id="menuEnquireBtn"'));
+  assert.match(out, /<script src="\/js\/menu\.js\?v=\d+"><\/script>/);
+  assert.match(out, /<a href="https:\/\/wa\.me\/918940262025\?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20make%20an%20enquiry\." target="_blank" rel="noopener noreferrer" class="whatsapp-fab"\s+aria-label="[^"]+">/);
+  assert.ok(out.includes('id="enquirySideTab"') && out.includes('id="whatsappFloatingTab"'), 'mobile tabs still rendered');
 });
 
 // ---------------------------------------------------------------------------------------------
