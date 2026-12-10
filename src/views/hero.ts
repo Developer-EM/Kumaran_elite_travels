@@ -15,7 +15,8 @@ import type { HeroSection, ImageSize } from '@/content/types';
 import type { HeroSlide } from '@/lib/home-sections';
 import { html, safeUrl, type SafeHtml } from './html';
 import { heroImage } from '@/lib/hero';
-import { fallbackUrl, srcSet } from '@/lib/images';
+import { avifSrcSet, fallbackUrl, srcSet } from '@/lib/images';
+import { avifSource } from './hero-image';
 
 /** Card height on phones (home.css, ≤ 767 px: 70svh) — used to estimate the rendered width for `sizes`. */
 const PHONE_HERO_VH = 70;
@@ -56,7 +57,7 @@ function renderPicture(h: HeroSection): SafeHtml {
             `
     : '';
   return html`<picture>
-            ${source}<img class="ket-hero-img" src="${fallbackUrl(src, size?.width)}"${
+            ${source}${avifSource(src, size?.width, desktopSizes(size, Boolean(mobile)))}<img class="ket-hero-img" src="${fallbackUrl(src, size?.width)}"${
               set ? html` srcset="${set}" sizes="${desktopSizes(size, Boolean(mobile))}"` : ''
             } alt="${h.image_alt}"${dims} fetchpriority="high" loading="eager">
           </picture>`;
@@ -70,10 +71,19 @@ export function renderHeroPreload(h: HeroSection): SafeHtml {
   const src = safeUrl(heroImage(h));
   const size = h.image_size ?? null;
   const mobile = h.image_mobile ? safeUrl(h.image_mobile) : null;
-  const link = (href: string, set: string, sizes: string, media: string) =>
-    html`  <link rel="preload" as="image" href="${href}"${set ? html` imagesrcset="${set}" imagesizes="${sizes}"` : ''}${media ? html` media="${media}"` : ''} fetchpriority="high">
+  // The AVIF versions when there are any: the <picture> picks them first. `type` makes a browser
+  // without AVIF skip the preload (it then loads the WebP from the <picture>).
+  const avif = avifSrcSet(src, size?.width);
+  const link = (href: string, set: string, sizes: string, media: string, type = '') =>
+    html`  <link rel="preload" as="image"${type ? html` type="${type}"` : ''} href="${href}"${set ? html` imagesrcset="${set}" imagesizes="${sizes}"` : ''}${media ? html` media="${media}"` : ''} fetchpriority="high">
 `;
-  const desktop = link(fallbackUrl(src, size?.width), srcSet(src, size?.width), desktopSizes(size, Boolean(mobile)), mobile ? '(min-width: 768px)' : '');
+  const desktop = link(
+    avif ? fallbackUrl(src, size?.width).replace(/\.webp$/, '.avif') : fallbackUrl(src, size?.width),
+    avif || srcSet(src, size?.width),
+    desktopSizes(size, Boolean(mobile)),
+    mobile ? '(min-width: 768px)' : '',
+    avif ? 'image/avif' : '',
+  );
   if (!mobile) return desktop;
   const mobileSize = h.image_mobile_size ?? null;
   const mobileSet = srcSet(mobile, mobileSize?.width);

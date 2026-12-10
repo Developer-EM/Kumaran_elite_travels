@@ -1,8 +1,8 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl } from '../html';
+import { html, richTitle } from '../html';
 import { renderPage } from '../layout';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
-import { heroImg } from '../hero-image';
+import { bannerImg, cardImg, heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
 export function renderDestinations(c: SiteContent): string {
@@ -15,7 +15,7 @@ export function renderDestinations(c: SiteContent): string {
   const main = html`    <!-- HERO: slim banner + destination cards overlapping its bottom edge -->
     <section class="ds-hero kb-hero">
       <div class="kb-banner">
-        ${heroImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200, eager: true })}
+        ${bannerImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200 })}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
@@ -57,7 +57,7 @@ ${filterBar('REGIONAL HIGHLIGHTS', 'Destinations Across Tamil Nadu & Beyond', '.
 ${list.map(
   (p) => html`          <article class="dest-editorial-card" id="dest-${p.slug}" data-category="${p.categories.join(' ')}">
             <div class="dest-card-media">
-              <img src="${safeUrl(p.image)}" alt="${p.image_alt}" loading="lazy">
+              ${cardImg({ src: p.image, alt: p.image_alt, sizes: '(max-width: 767px) 90vw, (max-width: 1023px) 45vw, 360px', width: 360, height: 247 })}
               <div class="dest-card-overlay"></div>
               <div class="dest-card-caption">
                 <span>${p.kicker}</span>

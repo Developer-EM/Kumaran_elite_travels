@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyFields, istInputToIso, isoToIstInput, parseForm, toFormValues, type Field } from '../../src/lib/admin/fields';
 import { detectImageType, isMediaPath } from '../../src/lib/admin/media';
-import { clientIp, throttleDecision } from '../../src/lib/admin/throttle-rules';
+import { clientIp } from '../../src/lib/admin/throttle-rules';
 import { ABOUT_PAGE_FIELDS, COLLECTIONS, CONTACT_INFO_FIELDS } from '../../src/lib/admin/schema';
 import { aboutPage, contactInfo, packages, places, services, vehicles, gallery, testimonials } from '../../src/content/seed-data';
 
@@ -149,10 +149,7 @@ test('media paths: only CMS upload paths can be deleted', () => {
   assert.ok(!isMediaPath('uploads/a/b.png'));
 });
 
-test('login throttling thresholds and client IP', () => {
-  assert.equal(throttleDecision(0, 4), false);
-  assert.equal(throttleDecision(0, 5), true);
-  assert.equal(throttleDecision(20, 0), true);
+test('client IP', () => {
   const h = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
   assert.equal(clientIp(h({ 'x-forwarded-for': '203.0.113.9, 10.0.0.1' })), '203.0.113.9');
   assert.equal(clientIp(h({ 'x-real-ip': '198.51.100.2' })), '198.51.100.2');

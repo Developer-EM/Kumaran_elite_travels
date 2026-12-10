@@ -1,8 +1,8 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl } from '../html';
+import { html, richTitle } from '../html';
 import { DEFAULT_ENQUIRY_SERVICES, renderPage } from '../layout';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
-import { heroImg } from '../hero-image';
+import { bannerImg, cardImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
 /**
@@ -27,7 +27,7 @@ export function renderServices(c: SiteContent): string {
   const main = html`    <!-- HERO: slim banner + four service tiles -->
     <section class="sv-hero kb-hero">
       <div class="kb-banner">
-        ${heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264, eager: true })}
+        ${bannerImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264 })}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
@@ -66,7 +66,7 @@ ${filterBar('TAILORED SOLUTIONS', 'Services Designed for Every Journey', '.servi
 ${list.map(
   (s) => html`          <article class="service-editorial-card" id="svc-${s.slug}" data-category="${s.categories.join(' ')}">
             <div class="service-card-media">
-              <img src="${safeUrl(s.image)}" alt="${s.image_alt}" loading="lazy">
+              ${cardImg({ src: s.image, alt: s.image_alt, sizes: '(max-width: 767px) 90vw, (max-width: 1023px) 45vw, 360px', width: 360, height: 210 })}
               <span class="service-card-tag">${s.tag_label}</span>
             </div>
             <div class="service-card-body">

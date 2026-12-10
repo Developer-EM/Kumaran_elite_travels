@@ -14,6 +14,7 @@
     "test": "tsx --test tests/unit/*.test.ts",
     "test:e2e": "tsx tests/e2e/admin-cms.ts",
     "test:e2e:hero": "tsx tests/e2e/hero-announcement.ts",
+    "test:e2e:security": "tsx tests/e2e/security.ts",
     "visual:baseline": "tsx tests/visual/capture.ts baseline",
     "visual:compare": "tsx tests/visual/capture.ts current && tsx tests/visual/compare.ts"
   },
@@ -32,12 +33,14 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "dotenv": "^18.0.10",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
+    "purgecss": "8.0.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }

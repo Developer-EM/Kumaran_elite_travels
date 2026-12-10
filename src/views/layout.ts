@@ -10,7 +10,9 @@ import { waLink } from '@/lib/whatsapp';
 import { DEFAULT_TOPBAR_BG, readableTextOn } from '@/lib/site-settings';
 import { absoluteUrl } from '@/lib/site';
 import { ENQUIRY_SERVICES } from '@/lib/enquiry';
+import { optimizedUrl } from '@/lib/images';
 import { renderEnquiryModal } from './enquiry';
+import { needsFullIconFont } from './icon-subset';
 
 export type NavKey = 'home' | 'about' | 'services' | 'packages' | 'destinations' | 'gallery' | 'vehicles' | 'contact' | 'none';
 
@@ -39,15 +41,28 @@ export interface LayoutOptions {
 /** The enquiry form's services (one list: src/lib/enquiry.ts). */
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
-/** Bumped when public CSS/JS change, so browsers fetch the new file. */
+/**
+ * Production: the minified, content-hashed files made by scripts/build-assets.ts (next.config.ts
+ * puts their names in ASSET_MANIFEST at build time). Development and tests: the original files,
+ * with a version bumped when they change.
+ */
+const MANIFEST: Record<string, string> = JSON.parse(process.env.ASSET_MANIFEST || '{}');
 const ASSET_VERSION = '27';
-const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
+const v = (path: string) => MANIFEST[path.split('/').pop() ?? ''] ?? `${path}?v=${ASSET_VERSION}`;
 
 /** First message of the desktop WhatsApp button: plain text, no formatting characters. */
 const WHATSAPP_FAB_MESSAGE = 'Hi Kumaran Elite Travels, I would like to make an enquiry.';
 
-/** The one site font (Inter, weights 400/500/600). Its family name is set once in home.css (--font-sans). */
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
+/** The site font's main file (fonts.css has the rest). Its family name is set once in home.css (--font-sans). */
+const FONT_PRELOAD = '/fonts/inter-latin.v21.woff2';
+/** The complete icon library, only for pages with an icon outside the subset in fonts.css. */
+const FULL_ICON_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
+
+/** The logo (1600 px original) resized for a small slot, for 1x / 2x / 3x screens. */
+const LOGO = '/assets/kumaran_logo.png';
+function logoSrc(w1: number, w2: number, w3: number): SafeHtml {
+  return html`src="${optimizedUrl(LOGO, w2)}" srcset="${optimizedUrl(LOGO, w1)} 1x, ${optimizedUrl(LOGO, w2)} 2x, ${optimizedUrl(LOGO, w3)} 3x"`;
+}
 
 function travelAgencyJsonLd(c: ContactInfo) {
   return {
@@ -73,17 +88,21 @@ function travelAgencyJsonLd(c: ContactInfo) {
   };
 }
 
-function renderHead(o: LayoutOptions) {
+function renderHead(o: LayoutOptions, fullIcons: boolean) {
   const s = o.seo;
   const canonical = absoluteUrl(o.path);
   const ogImage = absoluteUrl(s.og_image || '/assets/kumaran_logo.png');
-  const styles =
-    o.variant === 'home' ? ['/css/style.css', '/css/home.css'] : ['/css/home.css', '/css/pages.css'];
+  const bundle = MANIFEST[o.variant === 'home' ? 'home.css' : 'inner.css'];
+  const styles = bundle
+    ? [bundle]
+    : ['/css/fonts.css', ...(o.variant === 'home' ? ['/css/style.css', '/css/home.css'] : ['/css/home.css', '/css/pages.css']), '/css/site-extras.css'].map(
+        (path) => `${path}?v=${ASSET_VERSION}`,
+      );
   const ld = [travelAgencyJsonLd(o.contact), ...(o.jsonLd ?? [])];
   return html`<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="/assets/kumaran_logo.png" type="image/png">
+  <link rel="icon" href="/assets/favicon-64.png" type="image/png">
   <title>${s.title}</title>
   <meta name="description" content="${s.description}">
 ${s.keywords ? html`  <meta name="keywords" content="${s.keywords}">` : ''}
@@ -102,12 +121,9 @@ ${s.keywords ? html`  <meta name="keywords" content="${s.keywords}">` : ''}
   <meta name="twitter:description" content="${s.og_description || s.description}">
   <meta name="twitter:image" content="${ogImage}">
 ${ld.map((obj) => html`  <script type="application/ld+json">${jsonScript(obj)}</script>`)}
-${o.preload ?? ''}  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <link rel="stylesheet" href="${FONT_CSS}">
-${styles.map((href) => html`  <link rel="stylesheet" href="${v(href)}">`)}
-  <link rel="stylesheet" href="${v('/css/site-extras.css')}">
+${o.preload ?? ''}  <link rel="preload" as="font" type="font/woff2" href="${FONT_PRELOAD}" crossorigin>
+${fullIcons ? html`  <link rel="stylesheet" href="${FULL_ICON_CSS}">` : ''}
+${styles.map((href) => html`  <link rel="stylesheet" href="${href}">`)}
 </head>`;
 }
 
@@ -207,7 +223,7 @@ function renderHeader(o: LayoutOptions) {
   <!-- NAVIGATION HEADER -->
   <nav class="home-nav" id="homeNav" aria-label="Main">
     <a href="/" class="nav-logo">
-      <img src="/assets/kumaran_logo.png" alt="Kumaran Elite Travels Logo" width="46" height="46">
+      <img ${logoSrc(48, 96, 256)} alt="Kumaran Elite Travels Logo" width="46" height="46">
       <div class="nav-logo-text">
         <div class="brand">Kumaran Elite Travels</div>
         <div class="sub">Tours and Travels</div>
@@ -274,7 +290,7 @@ function renderFooter(o: LayoutOptions) {
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-logo">
-            <img src="/assets/kumaran_logo.png" alt="Kumaran Elite Travels" height="80" width="80" loading="lazy">
+            <img ${logoSrc(96, 256, 256)} alt="Kumaran Elite Travels" height="80" width="80" loading="lazy" decoding="async">
             <div class="footer-logo-text">
               <div class="brand">Kumaran Elite Travels</div>
               <div class="sub">Premium Travel, Trichy</div>
@@ -287,7 +303,7 @@ function renderFooter(o: LayoutOptions) {
             <a ${socialHref(c.social?.instagram)} aria-label="Instagram" class="footer-social-btn" data-social="instagram"><i
                 class="fab fa-instagram" aria-hidden="true"></i></a>
             <a ${socialHref(c.social?.tripo)} aria-label="TripO" class="footer-social-btn footer-social-tripo" data-social="tripo"><img
-                src="/assets/kumaran_logo.png" alt="TripO" class="footer-social-img"></a>
+                ${logoSrc(32, 48, 64)} alt="TripO" class="footer-social-img" loading="lazy" decoding="async"></a>
             <a ${socialHref(c.social?.facebook)} aria-label="Facebook" class="footer-social-btn" data-social="facebook"><i
                 class="fab fa-facebook-f" aria-hidden="true"></i></a>
           </div>
@@ -347,20 +363,21 @@ ${c.phones.map(
 export function renderPage(o: LayoutOptions): string {
   const bodyClass = o.variant === 'home' ? 'home-page' : 'home-page inner-page';
   const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/menu.js', '/js/enquiry.js'];
-  const doc = html`<!DOCTYPE html>
-<html lang="en">
-
-${renderHead(o)}
-
-<body class="${bodyClass}" data-whatsapp="${o.contact.whatsapp_number}" data-email="${o.contact.email}" data-phone="${o.contact.phones[0]?.display ?? ''}">
+  const body = html`<body class="${bodyClass}" data-whatsapp="${o.contact.whatsapp_number}" data-email="${o.contact.email}" data-phone="${o.contact.phones[0]?.display ?? ''}">
 ${renderHeader(o)}${renderEnquiryModal(o.contact, o.enquiryServices)}
   <main>
 ${o.main}
   </main>
 ${renderFooter(o)}
 ${o.beforeScripts ?? ''}
-${scripts.map((src) => html`  <script src="${v(src)}"></script>`)}
-</body>
+${scripts.map((src) => html`  <script src="${v(src)}" defer></script>`)}
+</body>`;
+  const doc = html`<!DOCTYPE html>
+<html lang="en">
+
+${renderHead(o, needsFullIconFont(body.value))}
+
+${body}
 
 </html>`;
   return doc.value;

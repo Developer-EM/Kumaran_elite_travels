@@ -174,10 +174,10 @@ async function main() {
       await page.goto(`${BASE}/admin/vehicles`);
       check('Signed-out visitor is sent to the login page', page.url().endsWith('/admin/login'));
       await login(page, adminEmail, 'wrong-password-123');
-      await page.getByText('Incorrect email or password.').waitFor();
+      await page.getByText('Invalid email or password').waitFor();
       check('Wrong password shows a generic error', true);
       await login(page, userEmail, password);
-      await page.getByText('Incorrect email or password.').waitFor();
+      await page.getByText('Invalid email or password').waitFor();
       check('Valid non-admin account is refused with the same generic error', page.url().endsWith('/admin/login'));
       await login(page, adminEmail, password);
       await page.waitForURL(`${BASE}/admin`);
@@ -453,7 +453,7 @@ async function main() {
     await step('Login throttling', async () => {
       for (let i = 0; i < 5; i++) {
         await login(page, throttleEmail, `wrong-${i}-password`);
-        await page.getByText('Incorrect email or password.').waitFor();
+        await page.getByText('Invalid email or password').waitFor();
       }
       await login(page, throttleEmail, 'wrong-again-password');
       await page.getByText('Too many failed attempts').waitFor();
@@ -471,7 +471,7 @@ async function main() {
       .from('login_attempts')
       .delete()
       .gte('created_at', START)
-      .or(`key.like.email:e2e-%${RUN}@example.com,key.like.ip:%`);
+      .or(`key.like.email:e2e-%${RUN}@example.com,key.like.ip:%,key.like.dev:%,key.like.evt:%e2e-%${RUN}@example.com`);
 
     // Restoring through the secret key does not clear the app's content cache: do one no-op
     // save through the admin (as a fresh temporary admin) so the public pages re-read the DB.
@@ -492,7 +492,7 @@ async function main() {
         await ctx.close();
         await restore(snap);
         await svc.auth.admin.deleteUser(u.user.id);
-        await svc.from('login_attempts').delete().gte('created_at', START).like('key', `email:e2e-flush-${RUN}%`);
+        await svc.from('login_attempts').delete().gte('created_at', START).like('key', `%e2e-flush-${RUN}%`);
       }
     }
     await browser.close();

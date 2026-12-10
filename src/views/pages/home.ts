@@ -2,6 +2,7 @@ import type { SiteContent } from '@/content/types';
 import { html, raw, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
 import { renderHero, renderHeroPreload } from '../hero';
+import { cardImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
@@ -56,7 +57,7 @@ ${renderHero(c.hero, c.homeSections.hero_slides)}
 ${homeServices.map(
   (s) => html`          <a href="${safeUrl(resolveServiceLink(s.home_link, linkTargets))}" class="svc-card" data-category="${s.home_category ?? 'travels'}">
             <div class="svc-card-thumb">
-              <img src="${safeUrl(s.home_image || s.image)}" alt="${s.home_title || s.title}" loading="lazy">
+              ${cardImg({ src: s.home_image || s.image, alt: s.home_title || s.title, sizes: '(max-width: 767px) 300px, 370px', width: 370, height: 230 })}
             </div>
             <h3 class="svc-card-name">${s.home_title || s.title}</h3>
             <p class="svc-card-desc">${s.home_summary || s.summary}</p>
@@ -76,8 +77,14 @@ ${homeServices.map(
       </div>
       <div class="dest-collage">
 ${featured.map(
-  (p, i) => html`        <a href="/destinations/${p.slug}" class="dest-item${i === 0 ? ' dest-item-prominent' : ''}"><img src="${safeUrl(p.image)}"
-            alt="${p.image_alt}" loading="lazy">
+  (p, i) => html`        <a href="/destinations/${p.slug}" class="dest-item${i === 0 ? ' dest-item-prominent' : ''}">${cardImg({
+    src: p.image,
+    alt: p.image_alt,
+    // The photos fill boxes of another shape (object-fit: cover), so they are drawn wider than the box.
+    sizes: i === 0 ? '(max-width: 767px) 92vw, 600px' : '(max-width: 767px) 46vw, 340px',
+    width: 600,
+    height: 450,
+  })}
           <div class="dest-overlay"></div>
           <div class="dest-info">
             <h3>${p.name}</h3><span>${p.tagline}</span>
@@ -101,7 +108,7 @@ ${featured.map(
         <div class="fleet-grid-new">
 ${fleet.map(
   (v) => html`          <a href="/vehicles" class="fleet-item">
-            <div class="fleet-item-img"><img src="${safeUrl(v.home_image || v.image)}" alt="${v.image_alt}" loading="lazy"></div>
+            <div class="fleet-item-img">${cardImg({ src: v.home_image || v.image, alt: v.image_alt, sizes: '(max-width: 767px) 155px, 215px', width: 215, height: 115 })}</div>
             <h4>${v.home_name || v.name}</h4><span>${v.home_seats_label ?? ''}</span>
             <div class="fleet-item-cta">Enquire Now</div>
           </a>`,
@@ -122,7 +129,7 @@ ${fleet.map(
       </div>
       <div class="pkg-grid" id="pkgGrid">
 ${pkgs.map(
-  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card"><img src="${safeUrl(p.image)}" alt="${p.title}" loading="lazy">
+  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card">${cardImg({ src: p.image, alt: p.title, sizes: '(max-width: 600px) 92vw, (max-width: 1023px) 46vw, 375px', width: 375, height: 235 })}
           <div class="pkg-overlay"></div>
           <div class="pkg-info">
             <h4>${p.title}</h4><span>${p.home_duration_label || p.duration_label}</span>
@@ -183,8 +190,7 @@ ${reviews.map(
   (r) => html`            <div class="review-slide">
               <div class="review-card">
                 <div class="review-card-top">${r.avatar
-                  ? html`<img src="${safeUrl(r.avatar)}" alt="${r.name}"
-                    class="review-card-avatar" loading="lazy">`
+                  ? cardImg({ src: r.avatar, alt: r.name, className: 'review-card-avatar', sizes: '48px', width: 48, height: 48 })
                   : html`<span class="review-card-avatar review-card-avatar--initial" aria-hidden="true">${initial(r.name)}</span>`}
                   <div>
                     <div class="review-card-name">${r.name}</div>

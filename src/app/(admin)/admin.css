@@ -123,8 +123,6 @@ body.adm {
 .adm-topbar-title { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adm-topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .adm-topbar-actions form { margin: 0; }
-.adm-topbar-user { display: none; max-width: 220px; font-size: 13px; color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (min-width: 900px) { .adm-topbar-user { display: block; } }
 /* Small phones: the top bar buttons show their icon only (the label stays for screen readers). */
 @media (max-width: 559.98px) {
   .adm-topbar-actions .adm-btn { padding: 0; width: 44px; justify-content: center; }
@@ -407,3 +405,30 @@ input[type='color'].adm-input { width: 72px; height: 44px; padding: 4px; cursor:
 .adm-bulk .adm-actions { margin-top: 16px; }
 .adm-bulk .adm-row-actions .adm-btn--sm { min-height: 44px; }
 @media (max-width: 559.98px) { .adm-head-actions, .adm-head-actions .adm-btn { width: 100%; } }
+
+/* ---------------------------------------------------------------------------------------------
+   Sign-in and Account page: password show/hide, strength meter, two-factor set-up
+   --------------------------------------------------------------------------------------------- */
+.adm-password { position: relative; }
+.adm-password .adm-input { padding-right: 68px; }
+/* Edge has its own show-password button. */
+.adm-password .adm-input::-ms-reveal { display: none; }
+.adm-password-toggle {
+  position: absolute; right: 1px; top: 1px; bottom: 1px; width: 60px; border: 0; border-radius: 0 7px 7px 0;
+  background: transparent; color: var(--a-gold-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.adm-password-toggle:focus-visible { outline: none; box-shadow: var(--a-focus); }
+.adm-strength { display: grid; gap: 6px; }
+.adm-strength-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.adm-strength-bar i { height: 4px; border-radius: 2px; background: var(--a-line); }
+.adm-strength[data-level='0'] i:nth-child(1) { background: var(--a-danger); }
+.adm-strength[data-level='1'] i:nth-child(1) { background: var(--a-gold); }
+.adm-strength[data-level='2'] i:nth-child(-n + 2) { background: var(--a-gold); }
+.adm-strength[data-level='3'] i { background: var(--a-ok); }
+.adm-qr { display: block; margin: 12px 0; background: #fff; border: 1px solid var(--a-line); border-radius: var(--a-radius-sm); }
+.adm-key { overflow-wrap: anywhere; }
+.adm-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.adm-codes code { display: block; padding: 8px 12px; border: 1px solid var(--a-line); border-radius: var(--a-radius-sm); background: #faf9f6; font-size: 15px; }
+.adm-nowrap { white-space: nowrap; }
+/* Short forms: the button stays below the fields instead of following the screen. */
+.adm-actions--static { position: static; }

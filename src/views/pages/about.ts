@@ -1,5 +1,6 @@
 import type { AboutBanner, ImageSize, SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl, type SafeHtml } from '../html';
+import { avifSource } from '../hero-image';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve } from '../partials';
 import { normalizeAboutBanner } from '@/lib/about-banner';
@@ -29,7 +30,7 @@ function bannerImage(o: {
   const img = o.first
     ? html`<img class="about-banner-img" src="${fallback}"${set ? html` srcset="${set}" sizes="100vw"` : ''} alt="${o.alt}"${dims(o.size)} fetchpriority="high" loading="eager">`
     : html`<img class="about-banner-img" data-src="${fallback}"${set ? html` data-srcset="${set}" sizes="100vw"` : ''} alt="${o.alt}"${dims(o.size)} decoding="async">`;
-  return html`<picture>${source}${img}</picture>`;
+  return html`<picture>${source}${o.first ? avifSource(src, o.size?.width, '100vw') : ''}${img}</picture>`;
 }
 
 function bannerMedia(b: AboutBanner): SafeHtml {

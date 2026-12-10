@@ -1,19 +1,17 @@
 import 'server-only';
 import { getAdmin, type AdminSession } from './auth';
+import { isSameOrigin } from './session-token';
 
 /**
- * Guard for admin JSON endpoints (/api/admin/*). These live outside the /admin middleware, so
- * a signed-out caller gets a plain 401 (not a redirect to the login page).
+ * Guard for admin JSON endpoints (/api/admin/*). The middleware checks the
+ * same things first; this is the full check. A signed-out caller gets a plain 401 (not a redirect to the login page).
  *   401 — no valid admin session
  *   403 — a write coming from another site (Origin header missing or different)
  */
 export async function requireAdminApi(request: Request): Promise<AdminSession | Response> {
   const admin = await getAdmin();
   if (!admin) return json({ ok: false, message: 'Sign in as an administrator.' }, 401);
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const origin = request.headers.get('origin');
-    if (!origin || origin !== new URL(request.url).origin) return json({ ok: false, message: 'Forbidden.' }, 403);
-  }
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !isSameOrigin(request.headers)) return json({ ok: false, message: 'Forbidden.' }, 403);
   return admin;
 }
 

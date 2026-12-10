@@ -37,6 +37,7 @@ export const NAV_GROUPS: { title: string; links: NavLink[] }[] = [
     links: [
       { href: '/admin/contact', label: 'Contact settings', icon: 'contact' },
       { href: '/admin/contact#top-bar', label: 'Header & top bar', icon: 'phone' },
+      { href: '/admin/account', label: 'Account', icon: 'account' },
     ],
   },
 ];

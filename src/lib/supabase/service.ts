@@ -4,8 +4,9 @@ import { requireEnv } from '../env';
 
 /**
  * Secret-key client. BYPASSES Row Level Security — server-only (the 'server-only' import makes
- * any client-bundle import a build error). Used only for login throttling, which must work
- * before anyone is signed in.
+ * any client-bundle import a build error). Used for what must work
+ * before anyone is signed in (login throttling, the admin check, website enquiries), the security
+ * log and two-factor recovery codes.
  */
 let client: SupabaseClient | null = null;
 

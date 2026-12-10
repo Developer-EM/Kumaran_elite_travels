@@ -1,5 +1,5 @@
 import { requireAdmin } from '@/lib/admin/auth';
-import { logout } from '@/lib/admin/actions';
+import { logout } from '@/lib/admin/auth-actions';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AdminIcon } from '@/components/admin/AdminIcon';
 

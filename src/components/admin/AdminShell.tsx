@@ -13,7 +13,7 @@ interface Props {
 
 /**
  * Admin frame: dark sidebar (an off-canvas drawer below 1024 px), a slim top bar with the page
- * title, View site and the signed-in admin, and the centred content column.
+ * title, View site and Sign out, and the centred content column.
  * The drawer closes on link click, overlay click, Escape and navigation.
  */
 export function AdminShell({ email, signOut, children }: Props) {
@@ -91,9 +91,6 @@ export function AdminShell({ email, signOut, children }: Props) {
                 View site<span className="adm-sr-only"> (opens in a new tab)</span>
               </span>
             </a>
-            <span className="adm-topbar-user" title={email}>
-              {email}
-            </span>
             {signOut}
           </div>
         </header>

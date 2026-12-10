@@ -2,7 +2,7 @@ import type { Package, SiteContent } from '@/content/types';
 import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
-import { heroImg } from '../hero-image';
+import { bannerImg, pictureImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
 
 /** Category tabs in the hero: the categories the packages already use. */
@@ -36,7 +36,7 @@ export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
   const url = packageUrl(p);
   return html`          <article class="package-editorial-card"${attrs}>
             <div class="package-card-media">
-              <a href="${url}" class="pk-card-img-link">${heroImg({
+              <a href="${url}" class="pk-card-img-link">${pictureImg({
                 src: p.image,
                 alt: p.image_alt || p.title,
                 className: 'pk-card-img',
@@ -79,7 +79,7 @@ export function renderPackages(c: SiteContent): string {
   const main = html`    <!-- HERO: short banner + category tabs (the tabs filter the package cards below) -->
     <section class="pk-hero kb-hero">
       <div class="kb-banner">
-        ${heroImg({ src: '/assets/ooty.jpg', alt: 'Ooty Hill Station Tour Package', className: 'kb-banner-img', sizes: '100vw', width: 1024, height: 1024, naturalWidth: 1024, eager: true })}
+        ${bannerImg({ src: '/assets/ooty.jpg', alt: 'Ooty Hill Station Tour Package', className: 'kb-banner-img', sizes: '100vw', width: 1024, height: 1024, naturalWidth: 1024 })}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">

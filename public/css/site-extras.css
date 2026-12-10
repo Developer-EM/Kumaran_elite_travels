@@ -320,3 +320,8 @@
     margin-bottom: 64px;
   }
 }
+
+/* <picture> around a banner photo (AVIF + WebP): no box of its own, so the photo lays out as before. */
+.ket-picture {
+  display: contents;
+}

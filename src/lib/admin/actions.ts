@@ -1,20 +1,18 @@
 'use server';
 /**
- * Admin server actions. Every action:
+ * Admin server actions for the website's content (signing in: auth-actions.ts, the Account page:
+ * account-actions.ts). Every action:
  *   1. calls requireAdmin() (validated session + admin_users membership),
  *   2. validates input on the server (parseForm / explicit checks),
  *   3. writes with the admin's own Supabase session, so RLS enforces admin-only writes again,
  *   4. invalidates the cached public content so the website updates immediately.
- * Next.js rejects server-action POSTs whose Origin does not match the host (CSRF protection).
+ * Next.js rejects server-action POSTs whose Origin does not match the host (CSRF protection),
+ * and so does the middleware.
  */
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { CONTENT_TAG } from '../content';
-import { userDb } from '../supabase/server';
 import { requireAdmin } from './auth';
-import { isLoginBlocked, recordLoginAttempt } from './throttle';
-import { clientIp } from './throttle-rules';
 import { applyFields, parseForm, submittedValues, type Field, type FieldErrors, type FormValues } from './fields';
 import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from './schema';
 import { isMediaPath, MEDIA_BUCKET } from './media';
@@ -44,45 +42,6 @@ function dbFailure(fields: Field[], form: FormData, error: { code?: string; mess
   if (error.code === '23505') return invalid(fields, form, { slug: 'This URL slug is already used by another item.' });
   console.error('[admin] database error:', error.message);
   return { ok: false, message: 'The change could not be saved. Please try again.', values: submittedValues(fields, form), nonce: Date.now() };
-}
-
-// ---------------------------------------------------------------------------------------------
-// Authentication
-// ---------------------------------------------------------------------------------------------
-export async function login(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const email = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 254);
-  const password = String(form.get('password') ?? '');
-  const failed: ActionState = { ok: false, message: 'Incorrect email or password.', values: { email }, nonce: Date.now() };
-  if (!email || !password || password.length > 128) return failed;
-
-  const ip = clientIp(await headers());
-  try {
-    if (await isLoginBlocked(ip, email)) {
-      return { ok: false, message: 'Too many failed attempts. Please wait 15 minutes and try again.', values: { email }, nonce: Date.now() };
-    }
-  } catch (err) {
-    console.error('[admin] login throttle check failed:', err);
-    return { ok: false, message: 'Sign-in is temporarily unavailable.', values: { email }, nonce: Date.now() };
-  }
-
-  const db = await userDb();
-  const { data, error } = await db.auth.signInWithPassword({ email, password });
-  let isAdmin = false;
-  if (!error && data.user) {
-    const { data: row } = await db.from('admin_users').select('user_id').eq('user_id', data.user.id).maybeSingle();
-    isAdmin = Boolean(row);
-    if (!isAdmin) await db.auth.signOut();
-  }
-  await recordLoginAttempt(ip, email, isAdmin).catch((err) => console.error('[admin] could not record login attempt:', err));
-  // Same message for a wrong password, an unknown user and a non-admin user.
-  if (!isAdmin) return failed;
-  redirect('/admin');
-}
-
-export async function logout(): Promise<void> {
-  const db = await userDb();
-  await db.auth.signOut();
-  redirect('/admin/login');
 }
 
 // ---------------------------------------------------------------------------------------------

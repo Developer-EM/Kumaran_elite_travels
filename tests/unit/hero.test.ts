@@ -219,7 +219,7 @@ test('mobile menu markup: hamburger controls a nav panel (no separate close butt
   const menu = out.slice(start, out.indexOf('</nav>', start));
   assert.ok(!/aria-modal|close-menu/.test(menu) && !out.includes('homeCloseMenu'));
   assert.ok(menu.includes('id="menuEnquireBtn"'));
-  assert.match(out, /<script src="\/js\/menu\.js\?v=\d+"><\/script>/);
+  assert.match(out, /<script src="\/js\/menu\.js\?v=\d+" defer><\/script>/);
   assert.match(out, /<a href="https:\/\/wa\.me\/918940262025\?text=Hi%20Kumaran%20Elite%20Travels%2C%20I%20would%20like%20to%20make%20an%20enquiry\." target="_blank" rel="noopener noreferrer" class="whatsapp-fab"\s+aria-label="[^"]+">/);
   assert.ok(!out.includes('enquirySideTab') && !out.includes('enquiry-side-tab'), 'no floating Enquiry side tab');
   assert.ok(out.includes('id="whatsappFloatingTab"'), 'mobile WhatsApp tab still rendered');

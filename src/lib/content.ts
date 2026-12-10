@@ -109,28 +109,33 @@ async function loadFromSupabase(): Promise<SiteContent> {
     return row.data as T;
   };
 
+  // Reading the image sizes takes a request per file: all at once.
+  const settings = pageRows.find((r) => r.key === 'site_settings')?.data;
+  const [heroSized, aboutSized, gallerySized] = await Promise.all([
+    withHeroSizes(normalizeHero(must(hero, 'hero section') as Record<string, unknown>)),
+    withAboutBanner(page<AboutPageContent>('about')),
+    withGallerySizes(must(gallery, 'gallery') as GalleryItem[], normalizeGalleryCover(settings)),
+  ]);
+
   return {
     // The top bar colour (optional page_content "site_settings") travels with the contact details,
     // which every page already passes to the shared layout.
     contact: {
       ...(must(contact, 'contact info') as ContactInfo),
-      topbar_bg: normalizeSiteSettings(pageRows.find((r) => r.key === 'site_settings')?.data).topbar_bg,
+      topbar_bg: normalizeSiteSettings(settings).topbar_bg,
     },
-    hero: await withHeroSizes(normalizeHero(must(hero, 'hero section') as Record<string, unknown>)),
+    hero: heroSized,
     announcement: normalizeAnnouncement(announcement.data as Record<string, unknown> | null),
     stats: page<Stat[]>('stats'),
     homeAbout: page<HomeAboutContent>('home_about'),
-    about: await withAboutBanner(page<AboutPageContent>('about')),
+    about: aboutSized,
     contactPage: page<ContactPageContent>('contact'),
     seo: Object.fromEntries((must(seo, 'SEO meta') as SeoMeta[]).map((s) => [s.page_key, s])),
     services: must(services, 'services') as Service[],
     packages: must(packages, 'packages') as Package[],
     vehicles: must(vehicles, 'vehicles') as Vehicle[],
     places: must(places, 'destinations') as Place[],
-    ...(await withGallerySizes(
-      must(gallery, 'gallery') as GalleryItem[],
-      normalizeGalleryCover(pageRows.find((r) => r.key === 'site_settings')?.data),
-    )),
+    ...gallerySized,
     testimonials: must(testimonials, 'testimonials') as Testimonial[],
     // Optional: until it is first saved in the admin, the defaults (the current look) apply.
     homeSections: normalizeHomeSections(pageRows.find((r) => r.key === 'home_sections')?.data),

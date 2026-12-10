@@ -8,6 +8,7 @@
 # dependencies / build
 node_modules/
 .next/
+public/dist/
 .open-next/
 out/
 *.tsbuildinfo

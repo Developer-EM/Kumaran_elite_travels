@@ -1,26 +1,52 @@
 import 'server-only';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { userDb } from '../supabase/server';
+import { serviceDb } from '../supabase/service';
+import { SESSION_COOKIE, accessClaims, isAllowedEmail, readSessionToken } from './session-token';
 
 export interface AdminSession {
   db: SupabaseClient;
   userId: string;
   email: string;
+  user: User;
+}
+
+/** The user's working authenticator (2FA), if any. */
+export function verifiedFactor(user: User) {
+  return user.factors?.find((f) => f.status === 'verified' && f.factor_type === 'totp');
 }
 
 /**
- * Returns the signed-in administrator, or null.
- * getUser() validates the access token with Supabase Auth (not just the cookie), and the
- * admin_users lookup goes through RLS, which only returns the row when is_admin() is true.
+ * Returns the signed-in administrator, or null. All of these must hold:
+ *   - the signed admin cookie: at most 12 hours old, used within the last 60 minutes,
+ *   - a Supabase session that Supabase Auth confirms (getUser, not just the cookie) and that is
+ *     the one the admin cookie was made for,
+ *   - the two-factor code was entered, when the account has two-factor authentication,
+ *   - the email is on the ADMIN_EMAILS allowlist, when there is one,
+ *   - a row in admin_users, read through RLS (only returned when is_admin() is true).
  */
 export async function getAdmin(): Promise<AdminSession | null> {
+  const token = await readSessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!token) return null;
   const db = await userDb();
   const { data, error } = await db.auth.getUser();
-  if (error || !data.user) return null;
+  if (error || !data.user || data.user.id !== token.u) return null;
+  const { data: current } = await db.auth.getSession();
+  const claims = accessClaims(current.session?.access_token);
+  if (claims.session_id !== token.s) return null;
+  if (verifiedFactor(data.user) && claims.aal !== 'aal2') return null;
+  const email = data.user.email ?? '';
+  if (!isAllowedEmail(email)) return null;
   const { data: row } = await db.from('admin_users').select('email').eq('user_id', data.user.id).maybeSingle();
   if (!row) return null;
-  return { db, userId: data.user.id, email: row.email as string };
+  // After a confirmed change of the login email, admin_users follows.
+  if (email && row.email !== email) {
+    const { error: syncError } = await serviceDb().from('admin_users').update({ email }).eq('user_id', data.user.id);
+    if (syncError) console.error('[admin] could not update admin_users.email:', syncError.message);
+  }
+  return { db, userId: data.user.id, email, user: data.user };
 }
 
 /** Guard for every admin page, server action and route handler. Redirects to the login page. */
