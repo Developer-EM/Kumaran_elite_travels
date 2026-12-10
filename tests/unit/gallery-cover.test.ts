@@ -41,13 +41,13 @@ test('gallery cover: validated, stored values normalized, empty = no cover', () 
   assert.equal(parseGalleryCoverInput({ gallery_cover_image: 'https://example.com/a.webp' }).data.gallery_cover_image, 'https://example.com/a.webp');
 });
 
-test('gallery page: no cover = unchanged mosaic; a cover renders beside the title with alt fallback', async () => {
+test('gallery page: a cover comes right after the title, whole, and is not counted as a photo', async () => {
   const { renderGallery } = await import('../../src/views/pages/gallery');
   const before = renderGallery(seedContent);
   assert.ok(!before.includes('gl-cover'));
   const n = seedContent.gallery.filter((g) => g.is_published).length;
   const withCover = renderGallery({ ...seedContent, galleryCover: { image: '/assets/hero_vehicle.jpg', alt: '', size: { width: 1264, height: 848 } } });
-  const fig = withCover.match(/<figure class="gl-tile gl-cover">\s*<img ([^>]*)>/);
+  const fig = withCover.match(/<figure class="gl-tile gl-cover"[^>]*>\s*<img ([^>]*)>/);
   assert.ok(fig, 'cover figure');
   assert.match(fig![1], new RegExp(`alt="${DEFAULT_GALLERY_COVER_ALT}"`));
   assert.match(fig![1], /width="1264" height="848"/);
@@ -55,7 +55,8 @@ test('gallery page: no cover = unchanged mosaic; a cover renders beside the titl
   assert.match(fig![1], /fetchpriority="high"/);
   // The cover comes right after the title cell, before the photos; every photo is still there.
   assert.ok(withCover.indexOf('gl-cover') < withCover.indexOf('gl-caption'));
-  assert.equal((withCover.match(/<figcaption class="gl-caption">/g) ?? []).length, n);
+  assert.equal((withCover.match(/data-gl-photo/g) ?? []).length, n);
+  assert.match(withCover, /--ratio:1264 \/ 848;--rows:68/);
   const alt = renderGallery({ ...seedContent, galleryCover: { image: '/assets/hero_vehicle.jpg', alt: 'Our coach in Munnar' } });
   assert.match(alt, /alt="Our coach in Munnar"/);
 });
@@ -70,4 +71,23 @@ test('home gallery: photo sizes travel to the carousel, and never size the stage
   assert.deepEqual([data[0].w, data[0].h], [carousel[0].image_size.width, carousel[0].image_size.height]);
   // Every card is the same size (home.css: --gallery-photo-ratio), whatever the photos' shapes.
   assert.doesNotMatch(out, /id="polaroidStage"[^>]*style=/);
+});
+
+test('gallery page: every published photo in the admin order, newest first on a tie, hidden ones left out', async () => {
+  const { GALLERY_PAGE_SIZE, renderGallery } = await import('../../src/views/pages/gallery');
+  const photo = (title: string, sort_order: number, created_at: string, over = {}) => ({ ...seedContent.gallery[0], title, caption: '', sort_order, created_at, is_published: true, image_size: { width: 900, height: 1600 }, ...over });
+  const labels = (out: string) => [...out.matchAll(/data-gl-photo[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+  const out = renderGallery({
+    ...seedContent,
+    gallery: [photo('C', 110, '2026-01-01'), photo('old', 100, '2026-01-01'), photo('secret', 1, '2026-01-01', { is_published: false }), photo('', 100, '2026-03-01', { image_size: null }), photo('mid', 100, '2026-02-01')],
+  });
+  assert.deepEqual(labels(out), ['View photo 1 of 4', 'View photo 2 of 4: mid', 'View photo 3 of 4: old', 'View photo 4 of 4: C']);
+  assert.equal((out.match(/<figcaption/g) ?? []).length, 3, 'no caption without a title');
+  assert.equal((out.match(/gl-unsized/g) ?? []).length, 1);
+  assert.ok(!out.includes('data-gl-more'));
+
+  const many = renderGallery({ ...seedContent, gallery: Array.from({ length: GALLERY_PAGE_SIZE + 6 }, (_, i) => photo(`P${i}`, i, '2026-01-01')) });
+  assert.equal(labels(many).length, GALLERY_PAGE_SIZE + 6);
+  assert.equal((many.match(/<figure [^>]* hidden>/g) ?? []).length, 6);
+  assert.ok(many.includes('data-gl-more'));
 });

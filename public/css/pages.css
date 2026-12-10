@@ -3001,28 +3001,41 @@ body.inner-page {
 }
 
 /* ============================================
-   GALLERY HERO (.gl-hero) — a photo mosaic; the title, text and button sit in one cell.
-   Desktop: 4 columns, title cell 2 × 2. Tablet: 3 columns, title cell 2 × 2.
-   Phones (≤ 600 px): title cell full width on top, then 2 columns of square photos.
-   Rows have a fixed height (no layout shift while photos load); photos cover their cell.
-   gl-wide-d / -t / -m (set by the server) make the last photos 2 columns wide, so the last
-   row is always full.
+   GALLERY PAGE (.gl-*; src/views/pages/gallery.ts, public/js/gallery.js)
+   Every photo whole, in its own shape, packed like a wall of pictures: 2 columns, 3 from 1024px,
+   4 from 1440px. The title tile comes first: a full row in 2 columns, otherwise 2 columns wide.
+
+   How the packing works without scripts: a grid row is 1/100 of a column's width, and a photo
+   spans as many rows as it is tall in that unit (--rows, from the server) plus the gap
+   (--gap-rows). "dense" puts each photo in the highest free place, so the order stays the admin's.
+   The space is reserved before a photo loads: no layout shift.
    ============================================ */
 .gl-hero {
   padding: 28px 0 72px;
   background: var(--bg-white);
 }
 
+.gl-frame {
+  container-type: inline-size;
+}
+
 .gl-mosaic {
+  --cols: 2;
+  --gap: 12px;
+  --gap-rows: 8;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(170px, 16vw, 240px);
-  gap: 12px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: auto;
+  /* Browsers round a row down to 1/64 px, which adds up over a tall photo; half a step more = nearest. */
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) / 100 + 0.008px);
+  grid-auto-flow: row dense;
+  column-gap: var(--gap);
 }
 
 .gl-title-cell {
-  grid-column: span 2;
-  grid-row: span 2;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: var(--gap);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -3075,10 +3088,17 @@ body.inner-page {
 
 .gl-tile {
   position: relative;
+  grid-row: span calc(var(--rows) + var(--gap-rows));
+  align-self: start;
+  aspect-ratio: var(--ratio);
   margin: 0;
   overflow: hidden;
   border-radius: 16px;
   background: var(--cream);
+}
+
+.gl-tile[hidden] {
+  display: none;
 }
 
 .gl-img {
@@ -3086,7 +3106,7 @@ body.inner-page {
   width: 100%;
   height: 100%;
   max-width: none;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.6s ease;
 }
 
@@ -3107,68 +3127,40 @@ body.inner-page {
   color: #ffffff;
 }
 
-/* Optional cover image (admin: Gallery → cover image), beside the title cell: 2 × 2 on
-   desktops, 1 column × 2 rows on tablets, a full row on phones. It fills its frame (cover). */
-.gl-cover {
-  grid-column: span 2;
-  grid-row: span 2;
+/* The button covers the whole tile. */
+.gl-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: zoom-in;
 }
 
-/* Desktop */
-@media (min-width: 1025px) {
-  .gl-wide-d {
-    grid-column: span 2;
-  }
+.gl-open:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--charcoal);
 }
 
-/* Tablet */
-@media (min-width: 601px) and (max-width: 1024px) {
-  .gl-mosaic {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: clamp(150px, 24vw, 220px);
-  }
-
-  .gl-wide-t {
-    grid-column: span 2;
-  }
-
-  .gl-cover {
-    grid-column: span 1;
-  }
+.gl-more {
+  margin-top: 28px;
+  text-align: center;
 }
 
-/* Phones: title on top, full width; then 2 columns of square photos */
 @media (max-width: 600px) {
   .gl-hero {
     padding: 16px 0 48px;
   }
 
-  .gl-mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: auto;
-    gap: 10px;
-  }
-
   .gl-title-cell {
-    grid-column: 1 / -1;
-    grid-row: auto;
     padding: 24px 20px;
   }
 
   .gl-tile {
-    aspect-ratio: 1 / 1;
     border-radius: 14px;
-  }
-
-  .gl-wide-m {
-    grid-column: 1 / -1;
-    aspect-ratio: 2 / 1;
-  }
-
-  .gl-cover {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    aspect-ratio: 16 / 10;
   }
 
   .gl-caption {
@@ -3177,9 +3169,228 @@ body.inner-page {
   }
 }
 
+/* --gap-rows: as many rows as make about 14 px at that column width. */
+@media (min-width: 420px) {
+  .gl-mosaic {
+    --gap-rows: 7;
+  }
+}
+
+@media (min-width: 480px) {
+  .gl-mosaic {
+    --gap: 14px;
+    --gap-rows: 5;
+  }
+}
+
+@media (min-width: 640px) {
+  .gl-mosaic {
+    --gap-rows: 4;
+  }
+}
+
+@media (min-width: 900px) {
+  .gl-mosaic {
+    --gap-rows: 3;
+  }
+}
+
+/* From 3 columns on the title tile is part of the packing; --rows leaves room for its text. */
+@media (min-width: 1024px) {
+  .gl-mosaic {
+    --cols: 3;
+    --gap-rows: 4;
+    grid-template-rows: none;
+  }
+
+  .gl-title-cell {
+    --rows: 120;
+    grid-column: span 2;
+    grid-row: span calc(var(--rows) + var(--gap-rows));
+    margin-bottom: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) / 100 * var(--gap-rows));
+  }
+}
+
+@media (min-width: 1280px) {
+  .gl-mosaic {
+    --gap-rows: 3;
+  }
+}
+
+@media (min-width: 1440px) {
+  .gl-mosaic {
+    --cols: 4;
+    --gap-rows: 5;
+  }
+
+  .gl-title-cell {
+    --rows: 150;
+  }
+}
+
+/* Photo viewer (built by public/js/gallery.js). gl-gutter: there was a scrollbar; its place is
+   kept (and darkened) so the page does not jump. */
+.gl-gutter {
+  background: #141414;
+  scrollbar-gutter: stable;
+}
+
+.gl-locked body.home-page {
+  overflow: hidden;
+}
+
+.gl-box {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.92);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+}
+
+.gl-box.is-open {
+  opacity: 1;
+}
+
+.gl-box[hidden],
+.gl-box [hidden] {
+  display: none;
+}
+
+/* The old and the new photo share one cell while they cross-fade. */
+.gl-box-stage {
+  display: grid;
+  place-items: center;
+  min-width: 90vw;
+  min-height: 120px;
+}
+
+.gl-box-stage > * {
+  grid-area: 1 / 1;
+}
+
+/* Never larger than the file, never cropped. 132px: the counter above and the caption below. */
+.gl-box-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 90vw;
+  max-height: min(85vh, calc(100vh - 132px));
+  object-fit: contain;
+  opacity: 0;
+  transform: translateX(var(--from, 0));
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.gl-box-img.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.gl-box-spinner {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: gl-spin 0.8s linear infinite;
+}
+
+.gl-box.is-loading .gl-box-spinner {
+  display: block;
+}
+
+@keyframes gl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gl-box-error,
+.gl-box-caption,
+.gl-box-count {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gl-box-caption {
+  max-width: 90vw;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gl-box-caption:empty,
+.gl-box-error:empty {
+  display: none;
+}
+
+.gl-box-count {
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  line-height: 48px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-box-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.6);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.gl-box-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.gl-box-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.gl-box-close {
+  top: 12px;
+  right: 12px;
+}
+
+.gl-box-prev,
+.gl-box-next {
+  top: calc(50% - 24px);
+}
+
+.gl-box-prev {
+  left: 12px;
+}
+
+.gl-box-next {
+  right: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gl-img,
-  .gl-tile:hover .gl-img {
+  .gl-tile:hover .gl-img,
+  .gl-box,
+  .gl-box-img {
     transition: none;
     transform: none;
   }

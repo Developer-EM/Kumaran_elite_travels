@@ -1,8 +1,8 @@
-import type { GalleryItem, SeoMeta, SiteContent } from '@/content/types';
-import { html, type SafeHtml } from '../html';
+import type { GalleryItem, ImageSize, SeoMeta, SiteContent } from '@/content/types';
+import { html, safeUrl, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { heroImg } from '../hero-image';
-import { DEFAULT_GALLERY_COVER_ALT, type GalleryCover } from '@/lib/gallery-cover';
+import { DEFAULT_GALLERY_COVER_ALT } from '@/lib/gallery-cover';
+import { isOptimizable, optimizedUrl } from '@/lib/images';
 import { byOrder } from '@/lib/sort';
 
 /** Used until a "gallery" row is added to the SEO settings. */
@@ -16,79 +16,99 @@ const FALLBACK_SEO: SeoMeta = {
   og_image: null,
 };
 
-/**
- * The mosaic has no empty cells. The title cell is 2 columns × 2 rows (desktop, tablet) or a full
- * row of its own (phones). The optional cover image (admin: Gallery → cover image) sits beside
- * it: 2 × 2 on desktops, 1 column × 2 rows on tablets, a full row on phones. The cells left over
- * in the last row are filled by making the last photos 2 columns wide. Returns, per breakpoint,
- * how many of the last photos are wide.
- */
-function wideCounts(n: number, cover: boolean): { d: number; t: number; m: number } {
-  const fill = (cols: number, used: number) => (cols - (used % cols)) % cols;
-  return {
-    d: Math.min(n, fill(4, 4 + (cover ? 4 : 0) + n)), // desktop: 4 columns, title 2 × 2
-    t: Math.min(n, fill(3, 4 + (cover ? 2 : 0) + n)), // tablet: 3 columns, title 2 × 2
-    m: Math.min(n, fill(2, n)), // phones: 2 columns, title (and cover) a full row of their own
-  };
+/** Photos shown at first, and added by each click on "Load more". */
+export const GALLERY_PAGE_SIZE = 24;
+/** Widths the photos are offered in (allowed by Next.js' image optimizer). */
+const WIDTHS = [256, 384, 640, 828, 1200];
+const SIZES = '(min-width: 1440px) 285px, (min-width: 1024px) 30vw, 45vw';
+/** Shape of the tile until the photo has loaded, when its size could not be read. */
+const UNKNOWN_SIZE: ImageSize = { width: 4, height: 3 };
+
+interface TileOptions {
+  src: string;
+  alt: string;
+  size: ImageSize | null | undefined;
+  /** What the photo's button says to screen readers. */
+  label: string;
+  /** Title over the photo and in the viewer, and the longer text for the viewer only. */
+  title: string;
+  caption: string;
+  isCover?: boolean;
+  /** In the first row: loaded at once, with priority. */
+  eager: boolean;
+  /** Waiting behind "Load more". */
+  hidden?: boolean;
 }
 
-/** The admin-chosen cover: a designed hero frame, so the photo is cropped to fill it. */
-function coverTile(cover: GalleryCover): SafeHtml {
-  return html`        <figure class="gl-tile gl-cover">
-          ${heroImg({
-            src: cover.image ?? '',
-            alt: cover.alt || DEFAULT_GALLERY_COVER_ALT,
-            className: 'gl-img',
-            sizes: '(max-width: 600px) 100vw, (max-width: 1024px) 34vw, 50vw',
-            width: cover.size?.width ?? 1600,
-            height: cover.size?.height ?? 1000,
-            naturalWidth: cover.size?.width,
-            eager: true,
-          })}
-        </figure>
+/**
+ * One photo, whole: the tile has the photo's own shape. --rows is its height in hundredths of
+ * the column width, which is what the grid's rows are (public/css/pages.css, .gl-mosaic).
+ * public/js/gallery.js opens data-full, the stored file, in the viewer.
+ */
+function tile(o: TileOptions): SafeHtml {
+  const src = safeUrl(o.src);
+  const { width, height } = o.size ?? UNKNOWN_SIZE;
+  // No copy wider than the photo itself.
+  const widths = WIDTHS.filter((w, i) => !o.size || i === 0 || WIDTHS[i - 1] < width);
+  const set = isOptimizable(src) ? widths.map((w) => `${optimizedUrl(src, w)} ${o.size ? Math.min(w, width) : w}w`).join(', ') : '';
+  return html`          <figure class="gl-tile${o.isCover ? ' gl-cover' : ''}${o.size ? '' : ' gl-unsized'}" style="--ratio:${width} / ${height};--rows:${Math.ceil((height / width) * 100)}"${o.hidden ? html` hidden` : ''}>
+            <img class="gl-img" src="${optimizedUrl(src, 640)}"${set ? html` srcset="${set}" sizes="${SIZES}"` : ''} alt="${o.alt}" width="${width}" height="${height}"${
+              o.eager ? html` fetchpriority="high" loading="eager"` : html` loading="lazy" decoding="async"`
+            }>
+${o.title && !o.isCover ? html`            <figcaption class="gl-caption">${o.title}</figcaption>\n` : ''}            <button type="button" class="gl-open"${o.isCover ? '' : html` data-gl-photo`} data-full="${src}" data-alt="${o.alt}" data-title="${o.title}" data-caption="${o.caption}" aria-haspopup="dialog" aria-label="${o.label}"></button>
+          </figure>
 `;
 }
 
-function tile(g: GalleryItem, i: number, n: number, wide: { d: number; t: number; m: number }, eager: boolean): SafeHtml {
-  const fromEnd = n - i; // 1 = last photo
-  const cls = ['gl-tile', fromEnd <= wide.d ? 'gl-wide-d' : '', fromEnd <= wide.t ? 'gl-wide-t' : '', fromEnd <= wide.m ? 'gl-wide-m' : '']
-    .filter(Boolean)
-    .join(' ');
-  return html`        <figure class="${cls}">
-          ${heroImg({
-            src: g.image,
-            alt: g.caption ? `${g.title} — ${g.caption}` : g.title,
-            className: 'gl-img',
-            sizes: '(max-width: 600px) 50vw, (max-width: 1024px) 34vw, 25vw',
-            width: 600,
-            height: 450,
-            eager,
-          })}
-          <figcaption class="gl-caption">${g.title}</figcaption>
-        </figure>`;
+/** Admin "Order", lowest first; the same number: newest first. */
+export function galleryOrder(a: GalleryItem, b: GalleryItem): number {
+  return byOrder('sort_order')(a, b) || (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0);
 }
 
 export function renderGallery(c: SiteContent): string {
-  const photos = c.gallery.filter((g) => g.is_published).sort(byOrder('sort_order'));
+  const photos = c.gallery.filter((g) => g.is_published).sort(galleryOrder);
   const cover = c.galleryCover.image ? c.galleryCover : null;
-  const wide = wideCounts(photos.length, Boolean(cover));
+  // The first row is the title tile and at most two photos.
+  const eagerPhotos = cover ? 1 : 2;
 
-  const main = html`    <!-- HERO: photo mosaic; the title, text and button sit in one cell of the grid -->
+  const main = html`    <!-- HERO: every published photo, uncropped; the title, text and button sit in the first tile -->
     <section class="gl-hero" aria-labelledby="galleryTitle">
       <div class="inner-container">
-        <div class="gl-mosaic">
-          <div class="gl-title-cell">
-            <div class="section-eyebrow eyebrow-gold">
-              <span class="eyebrow-line"></span>
-              <span class="eyebrow-text">OUR GALLERY</span>
+        <div class="gl-frame">
+          <div class="gl-mosaic">
+            <div class="gl-title-cell">
+              <div class="section-eyebrow eyebrow-gold">
+                <span class="eyebrow-line"></span>
+                <span class="eyebrow-text">OUR GALLERY</span>
+              </div>
+              <h1 class="gl-title" id="galleryTitle">Moments From Our Journeys</h1>
+              <p class="gl-text">Hill stations, temple towns and coastal getaways across South India, travelled with our guests from Trichy.</p>
+              <a href="/packages" class="btn-pill-gold gl-btn">View Tour Packages <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </div>
-            <h1 class="gl-title" id="galleryTitle">Moments From Our Journeys</h1>
-            <p class="gl-text">Hill stations, temple towns and coastal getaways across South India, travelled with our guests from Trichy.</p>
-            <a href="/packages" class="btn-pill-gold gl-btn">View Tour Packages <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-          </div>
-${cover ? coverTile(cover) : ''}${photos.map((g, i) => tile(g, i, photos.length, wide, !cover && i === 0))}
+${
+  cover
+    ? tile({ src: cover.image ?? '', alt: cover.alt || DEFAULT_GALLERY_COVER_ALT, size: cover.size, label: `View photo: ${cover.alt || DEFAULT_GALLERY_COVER_ALT}`, title: cover.alt, caption: '', isCover: true, eager: true })
+    : ''
+}${photos.map((g, i) =>
+  tile({
+    src: g.image,
+    alt: g.caption ? `${g.title} — ${g.caption}` : g.title,
+    size: g.image_size,
+    label: `View photo ${i + 1} of ${photos.length}${g.title ? `: ${g.title}` : ''}`,
+    title: g.title,
+    caption: g.caption,
+    eager: i < eagerPhotos,
+    hidden: i >= GALLERY_PAGE_SIZE,
+  }),
+)}          </div>
         </div>
-      </div>
+${
+  photos.length > GALLERY_PAGE_SIZE
+    ? html`        <div class="gl-more"><button type="button" class="btn-pill-gold" data-gl-more="${GALLERY_PAGE_SIZE}">Load more photos</button></div>
+        <noscript><style>.gl-tile[hidden]{display:block}.gl-more{display:none}</style></noscript>
+`
+    : ''
+}      </div>
     </section>
 `;
 
@@ -100,5 +120,6 @@ ${cover ? coverTile(cover) : ''}${photos.map((g, i) => tile(g, i, photos.length,
     contact: c.contact,
     announcement: c.announcement,
     main,
+    scripts: ['/js/pages.js', '/js/gallery.js'],
   });
 }
