@@ -64,18 +64,18 @@ export async function withAboutBanner(about: AboutPageContent): Promise<AboutPag
 }
 
 /**
- * Adds the natural pixel size of the Home carousel photos (shown uncropped, so the page needs
- * their shape before they load) and of the Gallery page cover. Reads only the first bytes of
+ * Adds the natural pixel size of the gallery photos (shown uncropped on the Gallery page and in
+ * the Home carousel, so the pages need their shape before they load) and of the Gallery page cover. Reads only the first bytes of
  * each file; cached with the rest of the content.
  */
 export async function withGallerySizes(gallery: GalleryItem[], cover: GalleryCover): Promise<{ gallery: GalleryItem[]; galleryCover: GalleryCover }> {
   const origin = siteUrl();
   const [coverSize, ...sizes] = await Promise.all([
     probeImageSize(cover.image, origin),
-    ...gallery.map((g) => (g.show_in_home_carousel ? probeImageSize(g.image, origin) : null)),
+    ...gallery.map((g) => probeImageSize(g.image, origin)),
   ]);
   return {
-    gallery: gallery.map((g, i) => (g.show_in_home_carousel ? { ...g, image_size: sizes[i] ?? null } : g)),
+    gallery: gallery.map((g, i) => ({ ...g, image_size: sizes[i] ?? null })),
     galleryCover: { ...cover, size: coverSize ?? null },
   };
 }

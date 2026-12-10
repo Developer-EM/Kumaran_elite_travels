@@ -304,7 +304,8 @@ export interface GalleryItem {
   show_in_home_carousel: boolean;
   sort_order: number;
   is_published: boolean;
-  /** Natural pixel size (Home carousel photos; added by the content loader, not a column). */
+  created_at?: string;
+  /** Natural pixel size (added by the content loader, not a column). */
   image_size?: ImageSize | null;
 }
 
