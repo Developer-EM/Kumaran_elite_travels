@@ -222,12 +222,17 @@ body.home-page section {
   outline-offset: 3px;
 }
 
-/* In the menu panel (under 1024 px) the pill sits below the links. */
+/* In the menu panel (under 1024 px): full width, below the phone number. */
 .home-mobile-menu .nav-enquire-btn--menu {
-  margin-top: 8px;
+  justify-content: center;
+  width: 100%;
   min-height: 48px;
-  padding: 0 32px;
   font-size: 16px;
+}
+
+.home-mobile-menu .nav-enquire-btn--menu:hover {
+  transform: none;
+  box-shadow: none;
 }
 
 /* Utility bar (≥ 1024 px): the phone number on the left, Contact Us on the right. Scrolls away;
@@ -406,41 +411,123 @@ body.home-page section {
   transform: translateY(-7px) rotate(-45deg);
 }
 
+/* Menu panel (under 1024 px): a plain white list right below the sticky header (menu.js sets
+   --ket-menu-top to the header's bottom edge). It is as tall as its content, at most the rest of
+   the screen, and then scrolls inside itself. It sits just under the header (z-index 1000), so it
+   slides out from behind it, and above the floating buttons (996). Closed: visibility hidden
+   keeps its links out of the Tab order and screen readers. */
 .home-mobile-menu {
   position: fixed;
-  inset: 0;
-  background: #ffffff;
-  z-index: 9999;
+  inset: var(--ket-menu-top, 62px) 0 auto 0;
+  z-index: 999;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 20px;
-  transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  padding: 72px 24px 36px;
+  max-height: calc(100vh - var(--ket-menu-top, 62px));
+  max-height: calc(100dvh - var(--ket-menu-top, 62px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  box-sizing: border-box;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--black);
+  font-family: var(--font-sans);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
 }
 
 .home-mobile-menu.open,
 .home-mobile-menu.active {
-  transform: translateX(0);
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.home-mobile-menu a {
-  font-family: var(--font-sans);
-  font-size: 20px;
-  font-weight: 600;
-  color: #171717;
-  transition: color var(--transition);
-  text-decoration: none;
-  text-align: center;
+.home-mobile-menu > a {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 52px;
+  padding: 0 24px;
+  font-size: 17px;
+  font-weight: 500;
 }
 
-.home-mobile-menu a:hover {
-  color: #71717a;
+.home-mobile-menu > a + a {
+  border-top: 1px solid var(--border-light);
+}
+
+/* Current page: a gold bar on the left (gold text on white would be under 4.5:1). */
+.home-mobile-menu > a[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.home-mobile-menu a:active {
+  background: var(--gold-bg);
+}
+
+@media (hover: hover) {
+  .home-mobile-menu > a:hover {
+    background: var(--bg-off);
+  }
+
+  .home-mobile-menu > a:active {
+    background: var(--gold-bg);
+  }
+}
+
+/* Inside the row: the panel clips anything drawn outside it. */
+.home-mobile-menu a:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: -4px;
+  border-radius: 2px;
+}
+
+.home-mobile-foot {
+  flex: none;
+  padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-light);
+}
+
+.home-mobile-phone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* The dimmed page below the panel; a tap on it closes the menu (menu.js: a tap outside).
+   cursor: pointer makes iOS Safari send that tap as a click. */
+.home-mobile-backdrop {
+  position: fixed;
+  inset: var(--ket-menu-top, 62px) 0 0 0;
+  z-index: 998;
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+}
+
+.home-mobile-menu.open + .home-mobile-backdrop {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mobile-menu,
+  .home-mobile-menu.open,
+  .home-mobile-backdrop,
+  .home-mobile-menu.open + .home-mobile-backdrop {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ===========================
@@ -449,8 +536,9 @@ body.home-page section {
    The card's height follows the viewport, not the images: 70svh within 460–720 px (phones:
    at least 420 px), so nothing shifts while images load. Every image covers the card
    (object-fit: cover) under a dark overlay that keeps the white title readable.
+   Under 1024 px the title and the search bar are one group, centred above the controls row.
    One slide: no arrows or dots. Several: crossfade, arrows on the card's edges (≥ 768 px) or
-   beside the dots under the search bar (phones), dots at the bottom centre.
+   beside the dots at the bottom (phones), dots at the bottom centre.
    =========================== */
 :root {
   --ket-nav-h: 70px; /* .home-nav height; smaller below 1024 / 768 px (end of this section) */
@@ -789,9 +877,40 @@ body.home-page section {
   }
 }
 
+/* Under 1024 px: title, tagline and search bar are one group in the middle of the card. The
+   bottom padding (the 44 px controls row + 16 px) keeps the group clear of the dots. */
 @media (max-width: 1023px) {
   :root {
     --ket-nav-h: 64px;
+  }
+
+  .ket-hero-banner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ket-hero-banner.is-carousel {
+    padding-bottom: calc(44px + 16px);
+  }
+
+  .ket-hero-content,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 100%;
+    padding: 0 72px; /* clears the arrows on the card's edges */
+  }
+
+  .ket-hero-search,
+  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin-top: 20px;
+    transform: none;
   }
 }
 
@@ -839,9 +958,8 @@ body.home-page section {
 }
 
 /* Phones (≤ 767 px): a compact card. 12 px margins, a 16 px radius, min(78svh, 560 px) tall
-   (at least 440 px). From the bottom: the controls row (32 px arrows beside 6 px dots, 16 px
-   from the bottom), then 12 px, then the 48 px search pill (44 px under 360 px), and the title
-   centred in the space above it. */
+   (at least 440 px). The controls row (32 px arrows beside 6 px dots) sits 16 px from the
+   bottom; the title and the 48 px search pill are centred above it. */
 @media (max-width: 767px) {
   :root {
     --ket-nav-h: 62px;
@@ -864,15 +982,9 @@ body.home-page section {
     object-position: var(--hero-m-pos, center);
   }
 
-  /* Title area: everything above the search pill (60 px + 48 px from the bottom). */
   .ket-hero-content,
   .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    inset: 0 16px 108px;
-    padding-top: 40px; /* clears the optional slide caption */
-  }
-
-  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    bottom: 72px;
+    padding: 0 16px;
   }
 
   /* 28 px on a 320–400 px phone, 40 px at 571 px and wider */
@@ -894,18 +1006,13 @@ body.home-page section {
     font-size: 13px;
   }
 
-  /* Search pill: 60 px from the bottom = 16 px + the 32 px controls + 12 px. */
   .ket-hero-search,
   .ket-hero-banner:not(.is-carousel) .ket-hero-search {
-    bottom: 60px;
     gap: 8px;
     width: calc(100% - 32px);
+    max-width: 560px;
     height: 48px;
     padding: 0 6px 0 16px;
-  }
-
-  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
-    bottom: 24px;
   }
 
   .ket-hero-search-icon {
@@ -982,33 +1089,18 @@ body.home-page section {
   }
 }
 
-/* Small phones (< 360 px): a 44 px search pill. */
-@media (max-width: 359px) {
+/* Short landscape screens: a smaller title and tighter spacing, so the group stays compact. */
+@media (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  .ket-hero-title {
+    max-width: none;
+    font-size: 1.75rem;
+    gap: 0.3em;
+  }
+
   .ket-hero-search,
   .ket-hero-banner:not(.is-carousel) .ket-hero-search {
-    height: 44px;
-    bottom: 60px;
-  }
-
-  .ket-hero-banner:not(.is-carousel) .ket-hero-search {
-    bottom: 24px;
-  }
-
-  .ket-hero-search-input {
-    height: 40px;
-  }
-
-  .ket-hero-search-btn {
-    height: 34px;
-  }
-
-  .ket-hero-content,
-  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    bottom: 104px;
-  }
-
-  .ket-hero-banner:not(.is-carousel) .ket-hero-content {
-    bottom: 68px;
+    max-width: min(560px, 100% - 144px); /* clears the floating WhatsApp button */
+    margin-top: 16px;
   }
 }
 
@@ -2680,50 +2772,47 @@ body.home-page #backToTop {
   pointer-events: auto;
 }
 
-/* The frame wraps the photo: as wide as the photo + 10 px each side, centred in the card. */
+/* The frame: the same size for every photo (the full card width). */
 .pl-print {
-  width: fit-content;
-  max-width: 100%;
-  margin: 10px auto 0;
+  margin: 10px 0 0;
   background: #fbfaf7;
   padding: 10px 10px 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
   border-radius: 2px;
-  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s ease;
+  transition: filter 0.4s ease;
 }
 
 .pl-card[data-on="0"] .pl-print {
-  transform: scale(0.92);
   filter: saturate(0.75) brightness(0.9);
 }
 
+/* The photo window: one fixed shape (--gallery-photo-ratio, GALLERY CARD SIZES at the end of
+   this file) with a soft cream matte around photos of another shape. */
 .pl-shot {
   position: relative;
+  aspect-ratio: var(--gallery-photo-ratio);
   overflow: hidden;
-  background: #2a2a2a;
-  line-height: 0;
+  background: #f5f2ea;
+  color: #2b2823; /* alt text */
 }
 
-/* Uncropped: the photo keeps its own shape (--r = width ÷ height, set per photo by home.js;
-   4:3.2 until it is known). It is as wide as the card allows, and narrower when it would be
-   taller than --pl-maxh; the frame above shrinks with it. */
+/* The whole photo, centred: never cropped or stretched. */
 .pl-shot img {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: min(calc(var(--pl-cw, 260px) - 20px), calc(var(--pl-maxh, 560px) * var(--r, 1.25)));
-  max-width: none;
-  height: auto;
-  aspect-ratio: var(--r, 1.25);
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  object-position: center;
   pointer-events: none;
 }
 
+/* One line, always 44 px tall. */
 .pl-note {
   height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 0 6px;
-  font: 500 15px/1.1 var(--font-sans);
+  font: 500 15px/44px var(--font-sans);
   color: #2b2823;
   white-space: nowrap;
   overflow: hidden;
@@ -3125,46 +3214,12 @@ body.home-page #backToTop {
    BLACK & WHITE THEME REFINEMENTS & COMPONENT UPDATES
    ======================================================== */
 
-/* 2. Navigation: keyboard access and the off-canvas menu */
+/* 2. Navigation: keyboard access and the page lock (the menu panel: section 2 above) */
 .home-nav a:focus-visible,
-.home-hamburger:focus-visible,
-.home-mobile-menu a:focus-visible,
-.home-mobile-menu button:focus-visible {
+.home-hamburger:focus-visible {
   outline: 2px solid #000000;
   outline-offset: 3px;
   border-radius: 2px;
-}
-
-/* Closed menu sits off-screen: keep its links out of the Tab order and screen readers. */
-.home-mobile-menu {
-  visibility: hidden;
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s linear 0.35s;
-}
-
-.home-mobile-menu.open,
-.home-mobile-menu.active {
-  visibility: visible;
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* The panel sits right below the sticky header (menu.js sets --ket-menu-top to the header's
-   bottom edge), full width, above everything else on the page (floating tabs, back-to-top),
-   and scrolls inside itself when it is taller than the screen. */
-.home-mobile-menu {
-  inset: var(--ket-menu-top, 62px) 0 0 0;
-  z-index: 10000;
-  gap: 0;
-  padding: 24px 24px calc(36px + env(safe-area-inset-bottom, 0px));
-  overscroll-behavior: contain;
-}
-
-/* Each link is a 44 px tall tap target (same spacing as before: the gap became the height). */
-.home-mobile-menu a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  flex: none;
 }
 
 /* While the menu is open the page behind it does not scroll (menu.js also blocks touch moves
@@ -3174,12 +3229,6 @@ body.home-page #backToTop {
    container, unstick the header and lose the scroll position. */
 html.ket-menu-open body {
   overflow: hidden;
-}
-
-.home-mobile-menu a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
 }
 
 /* 4. Sticky Floating WhatsApp Side Tab (Clean Black & White) */
@@ -3785,11 +3834,10 @@ html.ket-menu-open body {
 
 /* ===========================
    GALLERY CARD SIZES
-   The card width (--pl-cw) and the tallest a photo may be (--pl-maxh) are set here per
-   breakpoint; home.js reads the card width from the cards. Photos are uncropped, so the
-   tallest photo sets the stage height, which then stays the same for every slide:
-   --pl-ih = its height = min(--pl-maxh, (--pl-cw − 20 px) ÷ --pl-rmin), where --pl-rmin is
-   the smallest width ÷ height ratio among the photos (set by the server; 1.25 until known).
+   Every card is the same size. The photo window's shape (--gallery-photo-ratio) is set once
+   here and the card width (--pl-cw) per breakpoint; home.js reads the card width from the
+   cards. The window's height is --pl-ih = (--pl-cw − 20 px) ÷ --gallery-photo-ratio, so the
+   stage height below never depends on the photos.
    A card is --pl-ih + 72 px tall (10 px pin gap, 10 px frame, 44 px caption strip, 8 px).
    home.js hangs the centre card's top at 0.16 × stage height + sag − 6 (sag: 44 px, 32 px
    under 600 px), so each stage height below solves
@@ -3801,8 +3849,8 @@ html.ket-menu-open body {
    =========================== */
 .polaroid-stage {
   --pl-cw: min(600px, 100vw - 96px);
-  --pl-maxh: min(70svh, 560px);
-  --pl-ih: min(var(--pl-maxh), (var(--pl-cw) - 20px) / var(--pl-rmin, 1.25));
+  --gallery-photo-ratio: 5 / 4;
+  --pl-ih: calc((var(--pl-cw) - 20px) / (var(--gallery-photo-ratio)));
   height: calc((var(--pl-ih) + 232px) / 0.84);
 }
 
@@ -3827,7 +3875,6 @@ html.ket-menu-open body {
 
 @media (max-width: 767px) {
   .polaroid-stage {
-    --pl-maxh: min(70svh, 480px);
     height: calc((var(--pl-ih) + 206px) / 0.84);
   }
 }
@@ -3836,5 +3883,12 @@ html.ket-menu-open body {
   .polaroid-stage {
     --pl-cw: min(88vw, 420px);
     height: calc((var(--pl-ih) + 194px) / 0.84);
+  }
+}
+
+/* Short landscape phones: a smaller card, so the whole photo fits on the screen. */
+@media (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  .polaroid-stage {
+    --pl-cw: min(420px, 70svh * (var(--gallery-photo-ratio)) + 20px);
   }
 }

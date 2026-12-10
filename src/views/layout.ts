@@ -40,7 +40,7 @@ export interface LayoutOptions {
 export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
 
 /** Bumped when public CSS/JS change, so browsers fetch the new file. */
-const ASSET_VERSION = '24';
+const ASSET_VERSION = '25';
 const v = (path: string) => `${path}?v=${ASSET_VERSION}`;
 
 /** First message of the desktop WhatsApp button: plain text, no formatting characters. */
@@ -202,6 +202,7 @@ const ENQUIRE_BTN = (inMenu: boolean) =>
 
 function renderHeader(o: LayoutOptions) {
   const a = o.active;
+  const phone = o.contact.phones[0];
   return html`${renderUtilityBar(o.contact)}
   <!-- NAVIGATION HEADER -->
   <nav class="home-nav" id="homeNav" aria-label="Main">
@@ -224,12 +225,16 @@ ${NAV_ITEMS.map(([href, label, key]) => html`        ${navLink(href, label, key,
       aria-controls="homeMobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
   </nav>
 
-  <!-- Mobile Menu (under 1024 px): a full-width panel below the header; the hamburger above
-       turns into its close icon (menu.js). -->
+  <!-- Mobile Menu (under 1024 px): a full-width panel below the header, over a dimmed page; the
+       hamburger above turns into its close icon (menu.js). -->
   <nav class="home-mobile-menu" id="homeMobileMenu" aria-label="Site menu">
 ${NAV_ITEMS.map(([href, label, key]) => html`    ${mobileLink(href, label, key, a)}
-`)}    ${ENQUIRE_BTN(true)}
+`)}    <div class="home-mobile-foot">
+${phone ? html`      <a href="tel:${phone.tel}" class="home-mobile-phone">${icon('phone', 'home-mobile-phone-icon', 18)}<span>${phone.display}</span></a>` : ''}
+      ${ENQUIRE_BTN(true)}
+    </div>
   </nav>
+  <div class="home-mobile-backdrop" aria-hidden="true"></div>
 `;
 }
 

@@ -60,7 +60,7 @@ test('gallery page: no cover = unchanged mosaic; a cover renders beside the titl
   assert.match(alt, /alt="Our coach in Munnar"/);
 });
 
-test('home gallery: photo sizes travel to the carousel for uncropped display', async () => {
+test('home gallery: photo sizes travel to the carousel, and never size the stage', async () => {
   const { renderHome } = await import('../../src/views/pages/home');
   const gallery = seedContent.gallery.map((g, i) => ({ ...g, image_size: i === 0 ? { width: 800, height: 1200 } : { width: 1600, height: 900 } }));
   const out = renderHome({ ...seedContent, gallery });
@@ -68,7 +68,6 @@ test('home gallery: photo sizes travel to the carousel for uncropped display', a
   const carousel = gallery.filter((g) => g.show_in_home_carousel);
   assert.equal(data.length, carousel.length);
   assert.deepEqual([data[0].w, data[0].h], [carousel[0].image_size.width, carousel[0].image_size.height]);
-  // The stage is sized for the tallest photo (smallest width ÷ height).
-  const tallest = Math.min(...carousel.map((g) => g.image_size.width / g.image_size.height));
-  assert.match(out, new RegExp(`id="polaroidStage"[^>]*style="--pl-rmin:${tallest.toFixed(4)}"`));
+  // Every card is the same size (home.css: --gallery-photo-ratio), whatever the photos' shapes.
+  assert.doesNotMatch(out, /id="polaroidStage"[^>]*style=/);
 });

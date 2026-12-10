@@ -348,19 +348,7 @@
     }
 
     // Photo widths for srcset: the card widths in home.css (--pl-cw).
-    const PL_SIZES = '(min-width: 1440px) 640px, (min-width: 1024px) 600px, (min-width: 600px) 500px, 88vw';
-
-    // Photos are shown uncropped, at their own shape (--r = width ÷ height; home.css sizes the
-    // photo and the frame from it). The server sends each photo's size; when it is unknown, the
-    // shape is read once the photo loads, and the stage grows if it is the tallest one
-    // (--pl-rmin = the smallest ratio).
-    function onShotLoad(img) {
-      if (!img.naturalWidth || !img.naturalHeight) return;
-      const r = img.naturalWidth / img.naturalHeight;
-      img.style.setProperty('--r', r.toFixed(4));
-      const rmin = parseFloat(stage.style.getPropertyValue('--pl-rmin')) || Infinity;
-      if (r < rmin) stage.style.setProperty('--pl-rmin', r.toFixed(4));
-    }
+    const PL_SIZES = '(min-width: 1440px) 640px, (min-width: 1024px) 600px, (min-width: 600px) 500px, (min-width: 478px) 420px, 88vw';
 
     // Build DOM elements for each card
     container.innerHTML = '';
@@ -376,17 +364,11 @@
         '<div class="pl-print">' +
         '<div class="pl-shot"><img src="' + esc(slide.image) + '"' +
         (slide.set ? ' srcset="' + esc(slide.set) + '" sizes="' + PL_SIZES + '"' : '') +
-        (known ? ' width="' + slide.w + '" height="' + slide.h + '" style="--r:' + (slide.w / slide.h).toFixed(4) + '"' : '') +
+        (known ? ' width="' + slide.w + '" height="' + slide.h + '"' : '') +
         ' alt="' + esc(slide.title) + '" loading="lazy" decoding="async" draggable="false"></div>' +
         '<div class="pl-note">' + esc(slide.title) + '</div>' +
         '</div>' +
         '<div class="pl-peg"></div>';
-
-      if (!known) {
-        const img = card.querySelector('img');
-        if (img.complete) onShotLoad(img);
-        else img.addEventListener('load', () => onShotLoad(img), { once: true });
-      }
 
       container.appendChild(card);
       cardElements.push(card);
