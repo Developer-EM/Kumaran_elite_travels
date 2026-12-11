@@ -24,6 +24,37 @@
   /* The site font: change this one line to swap it. Loaded in src/views/layout.ts (FONT_CSS). */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Section spacing: the one place for the space between page sections (every page; see docs/SPACING_AFTER.md).
+     --section-y       the gap between two sections on the same background. Each such section pads half of it
+                       above and half below (--section-y-half), so the gap is never doubled.
+     --section-block-y the inner padding of a section on its own background colour (cream, dark, off-white).
+     The section right after a hero or banner (or next to one on the same colour) takes the whole --section-y on its top.
+     Most sections open with a small label (.section-eyebrow, inline-flex in a 25px line), which starts about 10px
+     below the padding: --section-y is set so that the visible gap lands in the middle of its target
+     (45 / 62 / 78 / 95px for 40-48 / 56-64 / 72-80 / 88-96). */
+  --section-y: 36px;
+  --section-y-half: calc(var(--section-y) / 2);
+  --section-block-y: 40px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --section-y: 52px;
+    --section-block-y: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-y: 68px;
+    --section-block-y: 72px;
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --section-y: 84px;
+  }
 }
 
 *,
@@ -36,6 +67,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* In-page links (#services, #fleet…) stop below the sticky header (62–70px), not under it */
+  scroll-padding-top: 72px;
 }
 
 body.home-page {
@@ -1116,9 +1149,22 @@ body.home-page section {
    4. SECTION SHARED STYLES
    =========================== */
 .home-section {
-  padding: 48px 5% 50px;
+  padding: var(--section-y-half) 5%;
   max-width: 1300px;
   margin: 0 auto;
+}
+
+/* Inside Services and Fleet, .home-section only centres the content: the section owns the vertical space. */
+.services-section-home > .home-section,
+.fleet-section-new > .home-section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* The section right after the hero takes the whole gap on its top (the hero keeps its own height). */
+.home-hero + .services-section-home,
+.home-hero + .home-section {
+  padding-top: var(--section-y);
 }
 
 .section-heading {
@@ -1261,6 +1307,8 @@ body.home-page section {
    =========================== */
 .fleet-section-new {
   background: var(--bg-off);
+  padding-top: var(--section-block-y);
+  padding-bottom: var(--section-block-y);
 }
 
 .fleet-grid-new {
@@ -1271,6 +1319,9 @@ body.home-page section {
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   padding: 6px 4px 18px;
+  /* The bottom padding is room for the card shadows (a scroller clips them); it sits inside the section's padding
+     rather than adding to it. */
+  margin-bottom: -18px;
   /* Still scrolls sideways (swipe, trackpad, drag); only the visible bar is hidden. */
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -1709,10 +1760,6 @@ body.home-page #backToTop {
     height: 220px;
   }
 
-  .home-section {
-    padding: 38px 5%;
-  }
-
   .reviews-container {
     padding: 38px 5%;
   }
@@ -1935,7 +1982,7 @@ body.home-page #backToTop {
   .fleet-grid-new {
     gap: 14px;
     padding: 6px 4% 16px;
-    margin: 0 -4%;
+    margin: 0 -4% -16px; /* the bottom: shadow room inside the section's padding (see the base rule) */
   }
 
   .fleet-item {
@@ -1978,7 +2025,8 @@ body.home-page #backToTop {
   }
 
   .home-section {
-    padding: 32px 4%;
+    padding-left: 4%;
+    padding-right: 4%;
   }
 
   .reviews-container {
@@ -2063,10 +2111,6 @@ body.home-page #backToTop {
 
   .pkg-card {
     height: 195px;
-  }
-
-  .home-section {
-    padding: 24px 4%;
   }
 
   .reviews-container {
@@ -2584,7 +2628,7 @@ body.home-page #backToTop {
    SERVICES SECTION (3 Interactive Filter Tabs)
    ======================================================== */
 .services-section-home {
-  padding: 48px 0 32px;
+  padding: var(--section-y-half) 0;
   background: #ffffff;
 }
 
@@ -2707,7 +2751,7 @@ body.home-page #backToTop {
    GALLERY SECTION: HANGING POLAROID CAROUSEL
    ======================================================== */
 .gallery-section {
-  padding: 64px 0 48px;
+  padding: var(--section-block-y) 0;
   background: var(--gallery-bg, #171719); /* admin: Home page → Gallery section */
   color: #ffffff;
   overflow: hidden;
@@ -2958,7 +3002,7 @@ body.home-page #backToTop {
    REVIEWS SECTION (Horizontal Carousel)
    ======================================================== */
 .reviews-section {
-  padding: 64px 0 54px;
+  padding: var(--section-block-y) 0;
   background: #fbfaf7;
   overflow: hidden;
 }
@@ -3646,11 +3690,6 @@ html.ket-menu-open body {
     font-size: 11.5px !important;
   }
 
-  /* Compact Services Cards on Mobile */
-  .services-section-home {
-    padding: 32px 0 20px !important;
-  }
-
   .services-header-home {
     margin-bottom: 20px !important;
     gap: 12px !important;
@@ -3704,7 +3743,7 @@ html.ket-menu-open body {
   .fleet-grid-new {
     gap: 10px !important;
     padding: 4px 14px 12px !important;
-    margin: 0 -14px !important;
+    margin: 0 -14px -12px !important; /* the bottom: shadow room inside the section's padding */
   }
 
   .fleet-item {
@@ -3747,7 +3786,9 @@ html.ket-menu-open body {
     flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 12px;
-    margin: 0 -4vw; /* full-bleed: the section is padded 4% on phones */
+    /* full-bleed: the section is padded 4% on phones. The bottom padding is room for the card shadows: it sits
+       inside the section's padding (negative bottom margin) rather than adding to it. */
+    margin: 0 -4vw -12px;
     padding: 4px 4vw 12px; /* the first card lines up with the heading */
     scroll-padding-inline: 4vw;
     overflow-x: auto;

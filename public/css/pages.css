@@ -22,9 +22,11 @@ body.inner-page {
 }
 
 /* --- Editorial Section Headers --- */
+/* Vertical space: the shared section tokens in home.css (:root). A white section pads half the gap on each side;
+   a section on its own colour keeps its full inner padding. */
 .page-section {
   position: relative;
-  padding: 72px 0;
+  padding: var(--section-y-half) 0;
   background: var(--bg-white);
 }
 
@@ -39,6 +41,20 @@ body.inner-page {
 .page-section--dark {
   background: var(--charcoal);
   color: #ffffff;
+}
+
+.page-section--cream,
+.page-section--warm,
+.page-section--dark {
+  padding-top: var(--section-block-y);
+  padding-bottom: var(--section-block-y);
+}
+
+/* The section right after a page's banner takes the whole gap on its top (the banner keeps its own height), and
+   so does Contact's details section, on the same cream as the map/form block above it. */
+.kb-hero + .page-section,
+.ct-hero + .page-section {
+  padding-top: var(--section-y);
 }
 
 .section-intro {
@@ -1429,7 +1445,7 @@ body.inner-page {
 .cta-band {
   background: var(--charcoal);
   color: #ffffff;
-  padding: 64px 0 72px;
+  padding: var(--section-block-y) 0;
 }
 
 .cta-band-box {
@@ -1498,10 +1514,6 @@ body.inner-page {
 }
 
 @media (max-width: 768px) {
-  .page-section {
-    padding: 52px 0;
-  }
-
   .page-hero {
     padding: 36px 0 48px;
   }
@@ -1755,11 +1767,7 @@ body.inner-page {
   }
 }
 
-/* --- Section rhythm (mobile first: 48 / 64 / 80px). No cards: open layouts with hairlines --- */
-.about-section {
-  padding: 48px 0;
-}
-
+/* --- Section rhythm: the shared section tokens (.page-section--cream / --dark). No cards: open layouts with hairlines --- */
 /* Thin gold outline around an icon (why us, vision & mission) */
 .about-why .panel-icon-circle,
 .about-purpose .panel-icon-circle {
@@ -1814,8 +1822,8 @@ body.inner-page {
 }
 
 .about-story-body {
-  padding-top: 48px;
-  padding-bottom: 48px;
+  padding-top: 48px; /* below the photo, inside the section */
+  padding-bottom: var(--section-y-half);
 }
 
 .about-story-copy {
@@ -2120,13 +2128,8 @@ body.inner-page {
 
 /* --- Tablet and up --- */
 @media (min-width: 768px) {
-  .about-section {
-    padding: 64px 0;
-  }
-
   .about-story-body {
     padding-top: 64px;
-    padding-bottom: 64px;
   }
 
   .about-trust-list {
@@ -2202,13 +2205,8 @@ body.inner-page {
 
 /* --- Desktop --- */
 @media (min-width: 1024px) {
-  .about-section {
-    padding: 80px 0;
-  }
-
   .about-story-body {
     padding-top: 80px;
-    padding-bottom: 80px;
   }
 
   /* Why us: four columns split by vertical hairlines */
@@ -2557,6 +2555,11 @@ body.inner-page {
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     padding-bottom: 12px; /* room for the card shadow */
+  }
+
+  /* The banner ends with the cards' 12px shadow room: the next section's top takes the rest of the gap. */
+  .ds-hero + .page-section {
+    padding-top: calc(var(--section-y) - 12px);
   }
 
   .ds-cards::-webkit-scrollbar {
@@ -2960,8 +2963,9 @@ body.inner-page {
 
 /* Phones: map on top (280px), the card below it, full width, not floating */
 @media (max-width: 600px) {
+  /* No bottom padding: the next section (same cream) owns the gap. */
   .ct-hero {
-    padding: 0 0 32px;
+    padding: 0;
   }
 
   .ct-map {
@@ -3011,7 +3015,7 @@ body.inner-page {
    The space is reserved before a photo loads: no layout shift.
    ============================================ */
 .gl-hero {
-  padding: 28px 0 72px;
+  padding: 28px 0 var(--section-y-half);
   background: var(--bg-white);
 }
 
@@ -3152,7 +3156,7 @@ body.inner-page {
 
 @media (max-width: 600px) {
   .gl-hero {
-    padding: 16px 0 48px;
+    padding-top: 16px;
   }
 
   .gl-title-cell {
@@ -3403,7 +3407,7 @@ body.inner-page {
    Every rule is scoped to .pkd / .pkd-* (the "More packages" cards reuse the package card).
    ============================================ */
 .pkd {
-  padding: 20px 0 48px;
+  padding: 20px 0 var(--section-y-half);
   background: var(--bg-white);
 }
 
@@ -3752,7 +3756,7 @@ body.inner-page {
 
 @media (min-width: 768px) {
   .pkd {
-    padding: 28px 0 64px;
+    padding-top: 28px;
   }
 
   .pkd-thumb {
@@ -3763,7 +3767,7 @@ body.inner-page {
 
 @media (min-width: 1024px) {
   .pkd {
-    padding: 32px 0 80px;
+    padding-top: 32px;
   }
 
   .pkd-layout {
@@ -3862,10 +3866,6 @@ body.inner-page {
 }
 
 /* --- Fleet: 1 column, 2 from 600px, 3 from 1024px; cards in a row share one height --- */
-.veh-fleet {
-  padding-top: 56px;
-}
-
 .veh-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -4102,7 +4102,8 @@ body.inner-page {
   .veh-ways-row {
     display: flex;
     gap: 14px;
-    padding: 4px 2px 12px;
+    padding: 4px 2px 12px; /* the bottom 12px is room for the card shadows… */
+    margin-bottom: -12px; /* …inside the section's bottom padding, not added to it */
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -4121,7 +4122,7 @@ body.inner-page {
 
 /* --- Why our fleet: cream band, 2 x 2, 4 columns from 1024px --- */
 .veh-trust {
-  padding: 48px 0 40px;
+  padding: var(--section-block-y) 0;
   background: var(--cream);
 }
 
@@ -4162,10 +4163,6 @@ body.inner-page {
 }
 
 @media (max-width: 599px) {
-  .veh-trust {
-    padding: 36px 0 28px;
-  }
-
   .veh-trust-grid {
     gap: 20px 14px;
   }
