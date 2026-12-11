@@ -1,7 +1,7 @@
 import type { GalleryItem, ImageSize, SeoMeta, SiteContent } from '@/content/types';
 import { html, safeUrl, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { compactBanner } from '../page-hero';
+import { compactBanner, heroButtons, heroTitle, resolveHeroText } from '../page-hero';
 import { DEFAULT_GALLERY_COVER_ALT } from '@/lib/gallery-cover';
 import { isOptimizable, optimizedUrl } from '@/lib/images';
 import { byOrder } from '@/lib/sort';
@@ -72,6 +72,7 @@ export function renderGallery(c: SiteContent): string {
   // The first row is the title tile and at most two photos.
   const eagerPhotos = cover ? 1 : 2;
 
+  const hero = resolveHeroText('gallery', c);
   const main = html`${compactBanner('gallery', c)}    <!-- HERO: every published photo, uncropped; the title, text and button sit in the first tile -->
     <section class="gl-hero" aria-labelledby="galleryTitle">
       <div class="inner-container">
@@ -80,12 +81,12 @@ export function renderGallery(c: SiteContent): string {
             <div class="gl-title-cell">
               <div class="section-eyebrow eyebrow-gold">
                 <span class="eyebrow-line"></span>
-                <span class="eyebrow-text">OUR GALLERY</span>
+                <span class="eyebrow-text">${hero.eyebrow}</span>
               </div>
-              <h1 class="gl-title" id="galleryTitle">Moments From Our Journeys</h1>
-              <p class="gl-text">Hill stations, temple towns and coastal getaways across South India, travelled with our guests from Trichy.</p>
-              <a href="/packages" class="btn-pill-gold gl-btn">View Tour Packages <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-            </div>
+              <h1 class="gl-title" id="galleryTitle">${heroTitle(hero)}</h1>
+              <p class="gl-text">${hero.description}</p>
+${heroButtons(hero).map((b) => html`              <a href="${safeUrl(b.href)}" class="btn-pill-gold gl-btn"${/^https?:/i.test(b.href) ? html` target="_blank" rel="noopener noreferrer"` : ''}>${b.label}${b.icon ? html` <i class="${b.icon}" aria-hidden="true"></i>` : ''}</a>
+`)}            </div>
 ${
   cover
     ? tile({ src: cover.image ?? '', alt: cover.alt || DEFAULT_GALLERY_COVER_ALT, size: cover.size, label: `View photo: ${cover.alt || DEFAULT_GALLERY_COVER_ALT}`, title: cover.alt, caption: '', isCover: true, eager: true })

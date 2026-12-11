@@ -3,10 +3,13 @@
  * One banner component for all of them: the About banner's media (one image with an optional phone
  * image, or a crossfading slideshow driven by public/js/pages.js), placed inside each page's own
  * banner markup and CSS. While a page still has its original image, its original markup is kept.
+ * The hero texts (eyebrow, heading and highlight, description, buttons, trust row) come from the
+ * same record, over each page's current text (resolveHeroText).
  */
 import type { ImageSize, SiteContent } from '@/content/types';
 import { defaultPageHero, PAGE_HERO_PAGES, type PageHero, type PageHeroKey } from '@/lib/page-hero';
 import { normalizeAboutBanner } from '@/lib/about-banner';
+import { findHighlight, mergeHeroText, splitStarTitle, type PageHeroText } from '@/lib/page-hero-text';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { html, safeUrl, type SafeHtml } from './html';
 import { avifSource } from './hero-image';
@@ -15,8 +18,54 @@ import { avifSource } from './hero-image';
 export function resolvePageHero(key: PageHeroKey, c: SiteContent): PageHero {
   const stored = c.pageHeroes?.[key];
   if (stored) return stored;
-  if (key === 'about') return { ...(c.about.banner ?? normalizeAboutBanner(c.about)), enabled: true };
+  if (key === 'about') return { ...(c.about.banner ?? normalizeAboutBanner(c.about)), enabled: true, text: {} };
   return defaultPageHero(key);
+}
+
+type HeroDocs = { about?: SiteContent['about'] | null; contactPage?: SiteContent['contactPage'] | null };
+
+/**
+ * The page's current hero text, before anything is saved in its Page hero card: the code default,
+ * or for About and Contact the texts of their page documents (where they were edited until now).
+ */
+export function defaultHeroText(key: PageHeroKey, docs: HeroDocs): PageHeroText {
+  const base = PAGE_HERO_PAGES[key].text;
+  const hero = key === 'about' ? docs.about?.hero : key === 'contact' ? docs.contactPage?.hero : undefined;
+  if (!hero) return base;
+  const text = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
+  const title = typeof hero.title === 'string' && hero.title.trim() ? splitStarTitle(hero.title.trim()) : { heading: base.heading, highlight: base.highlight };
+  const out: PageHeroText = { ...base, ...title, eyebrow: text(hero.eyebrow, base.eyebrow), description: text(hero.description, base.description) };
+  if (key === 'about' && docs.about) {
+    const a = docs.about.hero;
+    if (Array.isArray(a.actions)) {
+      out.buttons = a.actions
+        .slice(0, 2)
+        .filter(Boolean)
+        .map((b) => ({ label: b.label, href: b.href ?? '', show: true, ...(b.icon ? { icon: b.icon } : {}) }));
+    }
+    if (Array.isArray(a.meta)) {
+      out.trust = a.meta.slice(0, 5).map((m) => ({ text: m.text, icon: m.icon }));
+      out.trust_enabled = a.meta.length > 0;
+    }
+  }
+  return out;
+}
+
+/** The hero text a page shows: what was saved in its Page hero card, over its current text. */
+export function resolveHeroText(key: PageHeroKey, c: SiteContent): PageHeroText {
+  return mergeHeroText(defaultHeroText(key, c), resolvePageHero(key, c).text ?? {});
+}
+
+/** The heading, with the highlighted words in the accent colour (none when they are not in it). Plain text, escaped. */
+export function heroTitle(t: Pick<PageHeroText, 'heading' | 'highlight'>, accentClass = 'gold-accent'): SafeHtml {
+  const at = findHighlight(t.heading, t.highlight);
+  if (!at) return html`${t.heading}`;
+  return html`${t.heading.slice(0, at.start)}<span class="${accentClass}">${t.heading.slice(at.start, at.end)}</span>${t.heading.slice(at.end)}`;
+}
+
+/** The hero's shown buttons, as the site's button links (icon after the label). */
+export function heroButtons(t: PageHeroText): { label: string; href: string; icon?: string }[] {
+  return t.buttons.filter((b) => b.show && b.label && b.href).map((b) => ({ label: b.label, href: b.href, ...(b.icon ? { icon: b.icon } : {}) }));
 }
 
 /** Whether the page shows a banner image at all. */
@@ -136,18 +185,34 @@ export function compactBanner(key: PageHeroKey, c: SiteContent): SafeHtml | '' {
 }
 
 /**
- * The Vehicles page's framed image beside the title (shown from 768 px). `original` renders the
- * original image exactly as before. Switched off: nothing (the title then uses the full width).
+ * The About page's banner, shared with the Vehicles page: a full-width image (or slideshow) under a
+ * dark gradient, with the eyebrow and heading on the left and an optional paragraph below them. Same
+ * height rules on both pages (--about-hero-* in pages.css). Switched off: the text on the dark
+ * background. `extraClass` adjusts it for one page (Vehicles: a darker shade for its paragraph, slide
+ * dots clear of its tabs); `tag` is its element (Vehicles: a div inside its hero section).
  */
-export function vehiclesHeroMedia(c: SiteContent, original: () => SafeHtml): SafeHtml | '' {
-  if (!pageHeroShown('vehicles', c)) return '';
-  const h = resolvePageHero('vehicles', c);
-  const media = isOriginalHero('vehicles', h)
-    ? original()
-    : html`<div class="veh-hero-frame">
-              ${bannerMedia(h, { id: 'vehiclesBannerSlides', sizes: '(min-width: 1024px) 400px, 280px', fallback: PAGE_HERO_PAGES.vehicles.image })}
-            </div>`;
-  return html`          <div class="veh-hero-media">
-            ${media}
-          </div>`;
+export function aboutStyleBanner(
+  key: PageHeroKey,
+  c: SiteContent,
+  o: { fallback: string; tag?: 'section' | 'div'; extraClass?: string; leadClass?: string },
+): SafeHtml {
+  const t = resolveHeroText(key, c);
+  const media = pageHeroShown(key, c) ? bannerMedia(resolvePageHero(key, c), { id: `${key}BannerSlides`, fallback: o.fallback }) : '';
+  const lead = o.leadClass && t.description ? html`
+          <p class="${o.leadClass}">${t.description}</p>` : '';
+  const body = html`
+      ${media}
+      <div class="about-banner-shade" aria-hidden="true"></div>
+      <div class="inner-container about-banner-inner">
+        <div class="about-banner-copy">
+          <div class="section-eyebrow eyebrow-gold">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">${t.eyebrow}</span>
+          </div>
+          <h1 class="about-banner-title">${heroTitle(t)}</h1>${lead}
+        </div>
+      </div>
+    `;
+  const cls = `about-banner${o.extraClass ? ` ${o.extraClass}` : ''}`;
+  return o.tag === 'div' ? html`<div class="${cls}">${body}</div>` : html`<section class="${cls}">${body}</section>`;
 }

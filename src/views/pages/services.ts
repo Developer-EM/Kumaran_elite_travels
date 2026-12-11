@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle } from '../html';
+import { html } from '../html';
 import { DEFAULT_ENQUIRY_SERVICES, renderPage } from '../layout';
-import { kbBannerMedia } from '../page-hero';
+import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
 import { bannerImg, cardImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -25,6 +25,7 @@ export function renderServices(c: SiteContent): string {
   // Hero tiles: a jump to the service's card below when it is listed, otherwise its page.
   const tileHref = (t: (typeof SERVICE_TILES)[number]) => (t.slug && list.some((s) => s.slug === t.slug) ? `#svc-${t.slug}` : t.fallback);
 
+  const hero = resolveHeroText('services', c);
   const main = html`    <!-- HERO: slim banner + four service tiles -->
     <section class="sv-hero kb-hero">
       <div class="kb-banner">
@@ -33,10 +34,10 @@ export function renderServices(c: SiteContent): string {
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
-            <span class="eyebrow-text">WHAT WE OFFER</span>
+            <span class="eyebrow-text">${hero.eyebrow}</span>
           </div>
-          <h1 class="kb-title">${richTitle('Complete Travel & *Taxi Services* in Trichy')}</h1>
-          <p class="kb-lead">From punctual Trichy International Airport transfers and fixed-rate one-way drops to customized South India tour packages, hotel assistance, corporate transport, and group vehicle rentals.</p>
+          <h1 class="kb-title">${heroTitle(hero)}</h1>
+          <p class="kb-lead">${hero.description}</p>
         </div>
       </div>
       <div class="inner-container">

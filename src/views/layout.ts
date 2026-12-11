@@ -47,7 +47,7 @@ export const DEFAULT_ENQUIRY_SERVICES = ENQUIRY_SERVICES.map((s) => s.name);
  * with a version bumped when they change.
  */
 const MANIFEST: Record<string, string> = JSON.parse(process.env.ASSET_MANIFEST || '{}');
-const ASSET_VERSION = '30';
+const ASSET_VERSION = '31';
 const v = (path: string) => MANIFEST[path.split('/').pop() ?? ''] ?? `${path}?v=${ASSET_VERSION}`;
 
 /** First message of the desktop WhatsApp button: plain text, no formatting characters. */

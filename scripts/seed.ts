@@ -9,7 +9,7 @@
  */
 import { config } from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
-import { PAGE_HERO_KEYS, defaultPageHero, pageHeroRow } from '../src/lib/page-hero';
+import { PAGE_HERO_KEYS, PAGE_HERO_PAGES, defaultPageHero, pageHeroRow } from '../src/lib/page-hero';
 import { normalizeAboutBanner } from '../src/lib/about-banner';
 import {
   aboutPage,
@@ -71,13 +71,14 @@ async function main() {
     ]),
   );
   await check('seo_meta', db.from('seo_meta').upsert(seoMeta));
-  // Page banners as the website shows them today (Contact and Gallery: off).
+  // Page heroes as the website shows them today (Contact and Gallery: no banner image).
   await check(
     'page_hero',
     db.from('page_hero').upsert(
       PAGE_HERO_KEYS.map((key) => {
         const hero = key === 'about' ? { ...normalizeAboutBanner(aboutPage), enabled: true } : defaultPageHero(key);
-        return pageHeroRow(key, hero.enabled ? hero : { ...hero, image: '' });
+        // With each page's current hero text (eyebrow, heading, description, buttons, trust row).
+        return pageHeroRow(key, { ...(hero.enabled ? hero : { ...hero, image: '' }), ...PAGE_HERO_PAGES[key].text });
       }),
     ),
   );

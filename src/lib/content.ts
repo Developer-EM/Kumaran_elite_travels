@@ -82,7 +82,7 @@ async function loadPageHero(key: PageHeroKey): Promise<PageHero | null> {
 
 /** One cache entry per page, tagged per page: saving one page's hero refreshes only that page. */
 const pageHeroCaches = Object.fromEntries(
-  PAGE_HERO_KEYS.map((key) => [key, unstable_cache(() => loadPageHero(key), ['page-hero-v1', key], { tags: [pageHeroTag(key)], revalidate: 3600 })]),
+  PAGE_HERO_KEYS.map((key) => [key, unstable_cache(() => loadPageHero(key), ['page-hero-v2', key], { tags: [pageHeroTag(key)], revalidate: 3600 })]),
 ) as Record<PageHeroKey, () => Promise<PageHero | null>>;
 
 /**

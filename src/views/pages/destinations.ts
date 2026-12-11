@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle } from '../html';
+import { html } from '../html';
 import { renderPage } from '../layout';
-import { kbBannerMedia } from '../page-hero';
+import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
 import { bannerImg, cardImg, heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -13,6 +13,7 @@ export function renderDestinations(c: SiteContent): string {
   const featured = list.filter((p) => p.is_featured).sort(byOrder('featured_sort_order'));
   const heroCards = [...featured, ...list.filter((p) => !p.is_featured)].slice(0, 4);
 
+  const hero = resolveHeroText('destinations', c);
   const main = html`    <!-- HERO: slim banner + destination cards overlapping its bottom edge -->
     <section class="ds-hero kb-hero">
       <div class="kb-banner">
@@ -21,10 +22,10 @@ export function renderDestinations(c: SiteContent): string {
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
-            <span class="eyebrow-text">EXPLORE SOUTH INDIA</span>
+            <span class="eyebrow-text">${hero.eyebrow}</span>
           </div>
-          <h1 class="kb-title">${richTitle('Scenic Hills, Sacred Cities & *Coastal* Gateways')}</h1>
-          <p class="kb-lead">Travel comfortably from Trichy across more than 120 South Indian cities — from misty tea sanctuaries in the Western Ghats to timeless temple corridors and ocean horizons.</p>
+          <h1 class="kb-title">${heroTitle(hero)}</h1>
+          <p class="kb-lead">${hero.description}</p>
         </div>
       </div>
       <div class="inner-container">

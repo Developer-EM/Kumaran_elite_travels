@@ -1,7 +1,7 @@
 import type { Package, SiteContent } from '@/content/types';
-import { html, richTitle, type SafeHtml } from '../html';
+import { html, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
-import { kbBannerMedia } from '../page-hero';
+import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
 import { bannerImg, pictureImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -77,6 +77,7 @@ export function renderPackages(c: SiteContent): string {
   const list = c.packages.filter((p) => p.is_published).sort(byOrder('sort_order'));
   const phone = c.contact.phones[0];
 
+  const hero = resolveHeroText('packages', c);
   const main = html`    <!-- HERO: short banner + category tabs (the tabs filter the package cards below) -->
     <section class="pk-hero kb-hero">
       <div class="kb-banner">
@@ -85,10 +86,10 @@ export function renderPackages(c: SiteContent): string {
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
-            <span class="eyebrow-text">CURATED ITINERARIES</span>
+            <span class="eyebrow-text">${hero.eyebrow}</span>
           </div>
-          <h1 class="kb-title">${richTitle('South India *Tour Packages*')}</h1>
-          <p class="kb-lead">Discover curated travel packages from Trichy to misty hill stations, sacred temple towns, coastal landmarks, and Tamil Nadu heritage circuits — tailored to your dates and group size.</p>
+          <h1 class="kb-title">${heroTitle(hero)}</h1>
+          <p class="kb-lead">${hero.description}</p>
           <div class="kb-actions">
             ${ctaButton(
               { label: 'Plan Custom Package', enquire: { service: 'South India Tour Package', message: 'I would like to plan a custom tour package.' } },

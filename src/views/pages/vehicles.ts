@@ -1,9 +1,10 @@
 import type { SiteContent, Vehicle } from '@/content/types';
-import { html, richTitle, type SafeHtml } from '../html';
+import { html, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve, sectionIntro } from '../partials';
 import { heroImg } from '../hero-image';
-import { pageHeroShown, vehiclesHeroMedia } from '../page-hero';
+import { aboutStyleBanner } from '../page-hero';
+import { PAGE_HERO_PAGES } from '@/lib/page-hero';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
 import { VEHICLE_BOOKING_SERVICE } from '@/lib/enquiry';
@@ -107,21 +108,9 @@ export function renderVehicles(c: SiteContent): string {
   const wa = c.contact.whatsapp_number;
   const tabs = categoryTabs(list);
 
-  const main = html`    <!-- HERO: short dark banner + category tabs (the tabs filter the fleet below) -->
+  const main = html`    <!-- HERO: the About page's banner (admin: Vehicles → Page hero) + category tabs (the tabs filter the fleet below) -->
     <section class="kb-hero veh-hero">
-      <div class="kb-banner veh-banner">
-        <div class="inner-container veh-hero-grid${pageHeroShown('vehicles', c) ? '' : ' veh-hero-grid--text'}">
-          <div class="kb-banner-inner">
-            <div class="section-eyebrow eyebrow-gold">
-              <span class="eyebrow-line"></span>
-              <span class="eyebrow-text">OUR FLEET</span>
-            </div>
-            <h1 class="kb-title">${richTitle('Well-Maintained *Vehicles* for Every Trip')}</h1>
-            <p class="kb-lead veh-lead">Choose from clean, air-conditioned hatchbacks, sedans, spacious SUVs, Toyota Innova Hycross MPVs, and 12–14 seater Tempo Travellers driven by experienced Tamil Nadu chauffeurs.</p>
-          </div>
-${vehiclesHeroMedia(c, () => heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Premium Taxi Fleet', className: 'veh-hero-img', sizes: '420px', width: 1264, height: 848, naturalWidth: 1264 }))}
-        </div>
-      </div>
+      ${aboutStyleBanner('vehicles', c, { fallback: PAGE_HERO_PAGES.vehicles.image, tag: 'div', extraClass: 'veh-banner', leadClass: 'kb-lead veh-lead' })}
 ${
   list.length
     ? html`      <div class="inner-container pk-tabs-wrap">

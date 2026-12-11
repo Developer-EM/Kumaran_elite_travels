@@ -3072,6 +3072,11 @@ body.inner-page {
   color: #ffffff;
 }
 
+/* Highlighted words of the heading (admin: Gallery → Page hero) */
+.gl-title .gold-accent {
+  color: var(--gold-light);
+}
+
 .gl-text {
   max-width: 440px;
   margin: 12px 0 0;
@@ -3795,55 +3800,35 @@ body.inner-page {
    Breakpoints: 600, 768, 1024.
    ============================================ */
 
-/* --- Hero: short dark banner, fleet photo on the right from 768px --- */
-.veh-banner {
-  min-height: 0;
-  padding: 48px 0 72px;
-  background: var(--charcoal);
+/* --- Hero: the About page's banner (.about-banner: same height rules, image and text placement),
+   with the paragraph below the heading and the tabs on its bottom edge (as on Packages) --- */
+
+/* A darker shade than About's (the Packages banner's): the paragraph keeps 4.5:1 on any photo */
+.veh-banner .about-banner-shade {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.58) 50%, rgba(0, 0, 0, 0.42) 100%);
 }
 
-.veh-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  width: 100%;
+/* The text centres in the part above the tabs */
+.veh-banner .about-banner-inner {
+  padding-bottom: 30px;
 }
 
-.veh-hero-media {
-  display: none;
+/* The tabs overlap the bottom edge: the slide dots go top right */
+.veh-banner .about-banner-dots {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  transform: none;
 }
 
-.veh-hero-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1264 / 848;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-}
-
-@media (min-width: 768px) {
-  .veh-hero-grid {
-    grid-template-columns: minmax(0, 1fr) 280px;
+@media (max-width: 767px) {
+  .veh-banner .about-banner-shade {
+    background: rgba(0, 0, 0, 0.62);
   }
 
-  .veh-hero-media {
-    display: block;
-  }
-}
-
-@media (min-width: 1024px) {
-  .veh-hero-grid {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    gap: 56px;
-  }
-}
-
-@media (max-width: 768px) {
-  .veh-banner {
-    padding: 32px 0 56px;
+  .veh-banner .about-banner-inner {
+    padding-bottom: 0;
   }
 }
 
@@ -4230,18 +4215,3 @@ body.inner-page {
   transform: none;
 }
 
-/* Vehicles: the framed image beside the title */
-.veh-hero-frame {
-  position: relative;
-  aspect-ratio: 1264 / 848;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  background: var(--charcoal);
-}
-
-@media (min-width: 768px) {
-  .veh-hero-grid--text {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

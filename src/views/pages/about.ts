@@ -1,33 +1,23 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl } from '../html';
+import { html, safeUrl } from '../html';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve } from '../partials';
 import { FALLBACK_ABOUT_BANNER_IMAGE } from '@/lib/about-banner';
-import { bannerMedia, pageHeroShown, resolvePageHero } from '../page-hero';
+import { aboutStyleBanner, heroButtons, resolveHeroText } from '../page-hero';
 import { fallbackUrl, srcSet } from '@/lib/images';
 
 export function renderAbout(c: SiteContent): string {
   const a = c.about;
-  const banner = resolvePageHero('about', c);
+  const t = resolveHeroText('about', c);
+  const buttons = heroButtons(t);
+  const trust = t.trust_enabled ? t.trust : [];
   const phone = c.contact.phones[0]?.display ?? '';
   const storySrc = safeUrl(a.story.image);
   const storySet = srcSet(storySrc);
   const storyFallback = storySet ? fallbackUrl(storySrc, 1200) : storySrc;
 
   const main = html`    <!-- BANNER: one image or a slideshow (admin: About page → Page hero) -->
-    <section class="about-banner">
-      ${pageHeroShown('about', c) ? bannerMedia(banner, { id: 'aboutBannerSlides', fallback: a.hero.image || FALLBACK_ABOUT_BANNER_IMAGE }) : ''}
-      <div class="about-banner-shade" aria-hidden="true"></div>
-      <div class="inner-container about-banner-inner">
-        <div class="about-banner-copy">
-          <div class="section-eyebrow eyebrow-gold">
-            <span class="eyebrow-line"></span>
-            <span class="eyebrow-text">${a.hero.eyebrow}</span>
-          </div>
-          <h1 class="about-banner-title">${richTitle(a.hero.title)}</h1>
-        </div>
-      </div>
-    </section>
+    ${aboutStyleBanner('about', c, { fallback: a.hero.image || FALLBACK_ABOUT_BANNER_IMAGE })}
 
     <!-- STORY: a full-width image as tall as the banner (shared height, pages.css), then the text -->
     <section class="about-story">
@@ -58,22 +48,22 @@ ${a.story.paragraphs.map((p) => html`            <p>${p}</p>`)}
         <!-- Intro text and buttons (CMS: About → Hero). Kept for the editor; hidden because the
              story above says the same and the closing call to action has the same two links. -->
         <div class="about-intro-box">
-          <p class="page-hero-desc">${a.hero.description}</p>
+          <p class="page-hero-desc">${t.description}</p>
           <div class="page-hero-actions">
-            ${ctaButton(a.hero.actions[0], 'btn-pill-primary')}
-            ${ctaButton(a.hero.actions[1], 'btn-pill-secondary')}
+            ${ctaButton(buttons[0], 'btn-pill-primary')}
+            ${ctaButton(buttons[1], 'btn-pill-secondary')}
           </div>
         </div>
       </div>
     </section>
 ${
-  a.hero.meta.length
+  trust.length
     ? html`
     <!-- TRUST STRIP: the hero highlights in one slim row -->
     <section class="about-trust">
       <div class="inner-container">
         <ul class="page-hero-meta about-trust-list">
-${a.hero.meta.map((m) => html`          <li class="hero-meta-item"><i class="${m.icon}" aria-hidden="true"></i> ${m.text}</li>`)}
+${trust.map((m) => html`          <li class="hero-meta-item"><i class="${m.icon}" aria-hidden="true"></i> ${m.text}</li>`)}
         </ul>
       </div>
     </section>

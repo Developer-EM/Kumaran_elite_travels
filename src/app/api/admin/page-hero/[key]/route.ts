@@ -5,7 +5,7 @@ import { PAGE_HERO_PAGES, defaultPageHero, fromPageHeroRow, isPageHeroKey, norma
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ key: string }> };
-const MIGRATION = 'The database needs an update first: run supabase/migrations/20261211000000_page_hero.sql in the Supabase SQL Editor.';
+const MIGRATION = 'The database needs an update first: run supabase/migrations/20261211000000_page_hero.sql (if not done yet), then 20261212000000_page_hero_text.sql, in the Supabase SQL Editor.';
 
 /** One page's hero (admin only). */
 export async function GET(request: Request, { params }: Params) {
@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: Params) {
   return json({ ok: true, hero: data ? normalizePageHero(key, fromPageHeroRow(data)) : defaultPageHero(key) });
 }
 
-/** Saves one page's hero (admin only). Body: JSON PageHero. Validated here, again by the table's constraints. */
+/** Saves one page's hero, image and texts (admin only). Body: JSON PageHeroInput. Validated here, again by the table's constraints. */
 export async function PUT(request: Request, { params }: Params) {
   const admin = await requireAdminApi(request);
   if (admin instanceof Response) return admin;
@@ -31,7 +31,7 @@ export async function PUT(request: Request, { params }: Params) {
   } catch {
     return json({ ok: false, message: 'Invalid request.' }, 400);
   }
-  const { data, errors } = parsePageHeroInput(input);
+  const { data, errors } = parsePageHeroInput(key, input);
   if (Object.keys(errors).length) return json({ ok: false, message: 'Please fix the highlighted fields.', errors }, 400);
 
   const { error } = await admin.db.from('page_hero').upsert(pageHeroRow(key, data));

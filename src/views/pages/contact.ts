@@ -1,7 +1,7 @@
 import type { SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl } from '../html';
+import { html, safeUrl } from '../html';
 import { renderPage } from '../layout';
-import { compactBanner } from '../page-hero';
+import { compactBanner, heroTitle, resolveHeroText } from '../page-hero';
 import { ctaBand, ctaButton, curve } from '../partials';
 import { waLink } from '@/lib/whatsapp';
 
@@ -10,6 +10,7 @@ export function renderContact(c: SiteContent): string {
   const info = c.contact;
   const phone = info.phones[0];
 
+  const hero = resolveHeroText('contact', c);
   const main = html`${compactBanner('contact', c)}    <!-- HERO: the office map full width, the enquiry form card floating over it (below it on phones) -->
     <section class="ct-hero" id="contact-form-section">
       <div class="ct-map">
@@ -27,10 +28,10 @@ export function renderContact(c: SiteContent): string {
         <div class="ct-card contact-form-panel">
           <div class="section-eyebrow eyebrow-gold">
             <span class="eyebrow-line"></span>
-            <span class="eyebrow-text">${p.hero.eyebrow}</span>
+            <span class="eyebrow-text">${hero.eyebrow}</span>
           </div>
-          <h1 class="ct-title">${richTitle(p.hero.title)}</h1>
-          <p class="ct-lead">${p.hero.description}</p>
+          <h1 class="ct-title">${heroTitle(hero)}</h1>
+          <p class="ct-lead">${hero.description}</p>
           <div class="ct-quick">
 ${
   phone
