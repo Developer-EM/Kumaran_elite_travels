@@ -19,7 +19,7 @@ to its padding + 10px. Rows without a mark are informational: "header → …" (
 and keeps its own height) and two full-bleed blocks joined by design (0 + 0). For "… → footer", only the section's
 side is checked: the footer's inner layout is out of scope.
 
-**126 of 288 section boundaries within target.**
+**127 of 288 section boundaries within target.**
 
 ## home (`/`)
 
@@ -44,8 +44,8 @@ side is checked: the footer's inner layout is out of scope.
 | section.about-trust → section.page-section | change | 77 (20+57) ✗ | 77 (19+58) ✗ | 77 (19+58) ✗ | 95 (21+74) ✗ | 111 (22+89) ✗ | 110 (21+89) ✗ | 110 (21+89) ✗ | 110 (21+89) ✗ |
 | section.page-section → section.page-section | change | 106 (48+58) ✗ | 105 (48+57) ✗ | 106 (48+58) ✗ | 138 (64+74) ✗ | 169 (80+89) ✗ | 169 (80+89) ✗ | 170 (80+90) ✗ | 170 (80+90) ✗ |
 | section.page-section → section.page-section | change | 95 (48+47) ✓ | 95 (48+47) ✓ | 95 (48+47) ✓ | 127 (64+63) ✓ | 159 (80+79) ✓ | 159 (80+79) ✓ | 159 (80+79) ✓ | 159 (80+79) ✓ |
-| section.page-section → div.about-cta | change | 83 (48+0) ✗ | 83 (48+0) ✗ | 83 (48+0) ✗ | 99 (64+0) ✗ | 133 (80+0) ✗ | 133 (80+0) ✗ | 133 (80+0) ✗ | 133 (80+0) ✗ |
-| div.about-cta → footer | change | 48 (0+48) ✗ | 48 (0+48) ✗ | 48 (0+48) ✗ | 63 (0+63) ✗ | 79 (0+79) ✗ | 79 (0+79) ✗ | 79 (0+79) ✗ | 79 (0+79) ✗ |
+| section.page-section → section.cta-band | change | 157 (48+74) ✗ | 156 (48+73) ✗ | 156 (48+73) ✗ | 172 (64+73) ✗ | 206 (80+73) ✓ | 207 (80+74) ✓ | 207 (80+74) ✓ | 207 (80+74) ✓ |
+| section.cta-band → footer | change | 120 (72+48) ✗ | 120 (72+48) ✗ | 120 (72+48) ✗ | 135 (72+63) ✗ | 154 (75+79) ✓ | 154 (75+79) ✓ | 155 (76+79) ✓ | 155 (76+79) ✓ |
 
 ## services (`/services`)
 
@@ -92,7 +92,7 @@ side is checked: the footer's inner layout is out of scope.
 | header → section.kb-hero | same | 9 (9+0) | 9 (9+0) | 9 (9+0) | 9 (9+0) | 11 (11+0) | 11 (11+0) | 11 (11+0) | 11 (11+0) |
 | section.kb-hero → section#fleet-listing | same | 65 (0+65) ✗ | 66 (0+66) ✗ | 65 (0+65) ✗ | 65 (0+65) ✓ | 66 (0+66) ✗ | 66 (0+66) ✗ | 66 (0+66) ✗ | 66 (0+66) ✗ |
 | section#fleet-listing → section.page-section | same | 114 (52+62) ✗ | 114 (52+62) ✗ | 115 (52+63) ✗ | 114 (52+62) ✗ | 154 (72+82) ✗ | 154 (72+82) ✗ | 154 (72+82) ✗ | 155 (72+83) ✗ |
-| section.page-section → section.veh-trust | change | 88 (52+36) ✓ | 100 (64+36) ✗ | 88 (52+36) ✓ | 58 (10+48) ✗ | 104 (56+48) ✓ | 120 (72+48) ✓ | 120 (72+48) ✓ | 120 (72+48) ✓ |
+| section.page-section → section.veh-trust | change | 100 (64+36) ✗ | 100 (64+36) ✗ | 100 (64+36) ✗ | 100 (52+48) ✓ | 120 (72+48) ✓ | 120 (72+48) ✓ | 120 (72+48) ✓ | 120 (72+48) ✓ |
 | section.veh-trust → section.cta-band | change | 138 (30+73) ✗ | 139 (31+73) ✗ | 138 (30+73) ✗ | 150 (42+73) ✗ | 168 (42+73) ✓ | 169 (42+74) ✓ | 169 (43+73) ✓ | 169 (43+73) ✓ |
 | section.cta-band → footer | change | 120 (72+48) ✗ | 120 (72+48) ✗ | 120 (72+48) ✗ | 135 (72+63) ✗ | 151 (72+79) ✓ | 154 (75+79) ✓ | 155 (76+79) ✓ | 155 (76+79) ✓ |
 
@@ -101,7 +101,7 @@ side is checked: the footer's inner layout is out of scope.
 | Pair | Bg | 360 | 375 | 414 | 768 | 1024 | 1280 | 1440 | 1920 |
 |---|---|---|---|---|---|---|---|---|---|
 | header → section.gl-hero | same | 25 (9+16) | 25 (9+16) | 25 (9+16) | 37 (9+28) | 39 (11+28) | 39 (11+28) | 39 (11+28) | 39 (11+28) |
-| section.gl-hero → footer | change | 87 (39+48) ✓ | 88 (40+48) ✓ | 89 (41+48) ✓ | 128 (65+63) ✓ | 141 (62+79) ✓ | 141 (62+79) ✓ | 144 (65+79) ✓ | 142 (63+79) ✓ |
+| section.gl-hero → footer | change | 109 (61+48) ✗ | 110 (62+48) ✗ | 111 (63+48) ✗ | 150 (87+63) ✗ | 163 (84+79) ✓ | 163 (84+79) ✓ | 166 (87+79) ✗ | 164 (85+79) ✗ |
 
 ## contact (`/contact`)
 
@@ -114,11 +114,99 @@ side is checked: the footer's inner layout is out of scope.
 
 ## Other checks
 
-- about @360: section.about-banner → section.about-story content only 0px apart
-- about @375: section.about-banner → section.about-story content only 0px apart
-- about @414: section.about-banner → section.about-story content only 0px apart
-- about @768: section.about-banner → section.about-story content only 0px apart
-- about @1024: section.about-banner → section.about-story content only 0px apart
-- about @1280: section.about-banner → section.about-story content only 0px apart
-- about @1440: section.about-banner → section.about-story content only 0px apart
-- about @1920: section.about-banner → section.about-story content only 0px apart
+- home @360: #home lands under the header (0 < 62)
+- home @360: #services lands under the header (0 < 62)
+- home @360: #destinations lands under the header (0 < 62)
+- home @360: #fleet lands under the header (0 < 62)
+- home @360: #packages lands under the header (0 < 62)
+- home @360: #gallery lands under the header (0 < 62)
+- home @360: #reviews lands under the header (0 < 62)
+- services @360: #all-services lands under the header (0 < 62)
+- packages @360: #packages-list lands under the header (0 < 62)
+- destinations @360: #destination-collections lands under the header (0 < 62)
+- vehicles @360: #fleet-listing lands under the header (0 < 62)
+- contact @360: #contact-form-section lands under the header (0 < 62)
+- home @375: #home lands under the header (0 < 62)
+- home @375: #services lands under the header (0 < 62)
+- home @375: #destinations lands under the header (0 < 62)
+- home @375: #fleet lands under the header (0 < 62)
+- home @375: #packages lands under the header (0 < 62)
+- home @375: #gallery lands under the header (0 < 62)
+- home @375: #reviews lands under the header (0 < 62)
+- services @375: #all-services lands under the header (0 < 62)
+- packages @375: #packages-list lands under the header (0 < 62)
+- destinations @375: #destination-collections lands under the header (0 < 62)
+- vehicles @375: #fleet-listing lands under the header (0 < 62)
+- contact @375: #contact-form-section lands under the header (0 < 62)
+- home @414: #home lands under the header (0 < 62)
+- home @414: #services lands under the header (0 < 62)
+- home @414: #destinations lands under the header (0 < 62)
+- home @414: #fleet lands under the header (0 < 62)
+- home @414: #packages lands under the header (0 < 62)
+- home @414: #gallery lands under the header (0 < 62)
+- home @414: #reviews lands under the header (0 < 62)
+- services @414: #all-services lands under the header (0 < 62)
+- packages @414: #packages-list lands under the header (0 < 62)
+- destinations @414: #destination-collections lands under the header (0 < 62)
+- vehicles @414: #fleet-listing lands under the header (0 < 62)
+- contact @414: #contact-form-section lands under the header (0 < 62)
+- home @768: #home lands under the header (0 < 62)
+- home @768: #services lands under the header (0 < 62)
+- home @768: #destinations lands under the header (0 < 62)
+- home @768: #fleet lands under the header (0 < 62)
+- home @768: #packages lands under the header (0 < 62)
+- home @768: #gallery lands under the header (0 < 62)
+- home @768: #reviews lands under the header (0 < 62)
+- services @768: #all-services lands under the header (0 < 62)
+- packages @768: #packages-list lands under the header (0 < 62)
+- destinations @768: #destination-collections lands under the header (0 < 62)
+- vehicles @768: #fleet-listing lands under the header (0 < 62)
+- contact @768: #contact-form-section lands under the header (0 < 62)
+- home @1024: #home lands under the header (0 < 70)
+- home @1024: #services lands under the header (0 < 70)
+- home @1024: #destinations lands under the header (0 < 70)
+- home @1024: #fleet lands under the header (0 < 70)
+- home @1024: #packages lands under the header (0 < 70)
+- home @1024: #gallery lands under the header (0 < 70)
+- home @1024: #reviews lands under the header (0 < 70)
+- services @1024: #all-services lands under the header (0 < 70)
+- packages @1024: #packages-list lands under the header (0 < 70)
+- destinations @1024: #destination-collections lands under the header (0 < 70)
+- vehicles @1024: #fleet-listing lands under the header (0 < 70)
+- contact @1024: #contact-form-section lands under the header (0 < 70)
+- home @1280: #home lands under the header (0 < 70)
+- home @1280: #services lands under the header (0 < 70)
+- home @1280: #destinations lands under the header (0 < 70)
+- home @1280: #fleet lands under the header (0 < 70)
+- home @1280: #packages lands under the header (0 < 70)
+- home @1280: #gallery lands under the header (0 < 70)
+- home @1280: #reviews lands under the header (0 < 70)
+- services @1280: #all-services lands under the header (0 < 70)
+- packages @1280: #packages-list lands under the header (0 < 70)
+- destinations @1280: #destination-collections lands under the header (0 < 70)
+- vehicles @1280: #fleet-listing lands under the header (0 < 70)
+- contact @1280: #contact-form-section lands under the header (0 < 70)
+- home @1440: #home lands under the header (0 < 70)
+- home @1440: #services lands under the header (0 < 70)
+- home @1440: #destinations lands under the header (0 < 70)
+- home @1440: #fleet lands under the header (0 < 70)
+- home @1440: #packages lands under the header (0 < 70)
+- home @1440: #gallery lands under the header (0 < 70)
+- home @1440: #reviews lands under the header (0 < 70)
+- services @1440: #all-services lands under the header (0 < 70)
+- packages @1440: #packages-list lands under the header (0 < 70)
+- destinations @1440: #destination-collections lands under the header (0 < 70)
+- vehicles @1440: #fleet-listing lands under the header (0 < 70)
+- contact @1440: #contact-form-section lands under the header (0 < 70)
+- home @1920: #home lands under the header (0 < 70)
+- home @1920: #services lands under the header (0 < 70)
+- home @1920: #destinations lands under the header (0 < 70)
+- home @1920: #fleet lands under the header (0 < 70)
+- home @1920: #packages lands under the header (0 < 70)
+- home @1920: #gallery lands under the header (0 < 70)
+- home @1920: #reviews lands under the header (0 < 70)
+- services @1920: #all-services lands under the header (0 < 70)
+- packages @1920: #packages-list lands under the header (0 < 70)
+- destinations @1920: #destination-collections lands under the header (0 < 70)
+- vehicles @1920: #fleet-listing lands under the header (0 < 70)
+- contact @1920: #contact-form-section lands under the header (0 < 70)

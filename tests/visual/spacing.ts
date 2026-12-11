@@ -39,7 +39,10 @@ export const SPACING_PAGES = [
   { name: "gallery", path: "/gallery" },
   { name: "contact", path: "/contact" },
 ];
-const WIDTHS = [360, 375, 414, 768, 1024, 1280, 1440, 1920];
+/** WIDTHS=375,1440 limits a run (a quick probe). */
+const WIDTHS = process.env.WIDTHS
+  ? process.env.WIDTHS.split(",").map(Number)
+  : [360, 375, 414, 768, 1024, 1280, 1440, 1920];
 /** Widths with a saved full-page screenshot (the before/after visual comparison). */
 const SHOT_WIDTHS = [375, 414, 768, 1024, 1440, 1920];
 
@@ -114,9 +117,23 @@ async function settle(page: Page) {
     .waitForFunction(
       () => Array.from(document.images).every((img) => img.complete),
       null,
-      { timeout: 15000 },
+      { timeout: 30000 },
     )
     .catch(() => console.warn("  some images still loading"));
+  // Loaded is not painted: wait until every image is decoded too (a lazy photo was still black in a screenshot).
+  // Only images that have loaded (decode() never settles for one that has not), and a real 5 s limit on the Node
+  // side, as the page's clock is faked.
+  await Promise.race([
+    page.evaluate(() =>
+      Promise.all(
+        Array.from(document.images)
+          .filter((img) => img.complete && img.naturalWidth > 0)
+          .map((img) => img.decode().catch(() => {})),
+      ),
+    ),
+    new Promise((resolve) => setTimeout(resolve, 5000)),
+  ]);
+  await page.clock.runFor(300);
 }
 
 /** Runs in the page: blocks with their content extents. */
@@ -152,14 +169,17 @@ function readBlocks(): { blocks: Block[]; hScroll: boolean; height: number } {
         : "";
     return e.tagName.toLowerCase() + (e.id ? "#" + e.id : cls ? "." + cls : "");
   };
-  /** The vertical/horizontal window an element is visible through (overflow-clipping ancestors). */
-  const clipOf = (el: Element, stop: Element) => {
+  /**
+   * The vertical/horizontal window an element is visible through (overflow-clipping ancestors). For text, its own
+   * element clips it too (line-clamped text, text pushed out of an overflow-hidden tile).
+   */
+  const clipOf = (el: Element, stop: Element, self: boolean) => {
     let top = -Infinity,
       bottom = Infinity,
       left = 0,
       right = vw;
     for (
-      let e = el.parentElement;
+      let e = self ? el : el.parentElement;
       e && e !== stop.parentElement;
       e = e.parentElement
     ) {
@@ -183,9 +203,10 @@ function readBlocks(): { blocks: Block[]; hScroll: boolean; height: number } {
     const add = (
       r: { top: number; bottom: number; left: number; right: number },
       el: Element,
+      text = false,
     ) => {
       if (r.bottom - r.top <= 1 || r.right - r.left <= 1) return; // also skips 1px screen-reader-only text
-      const c = clipOf(el, root);
+      const c = clipOf(el, root, text);
       const t = Math.max(r.top, c.top),
         b = Math.min(r.bottom, c.bottom);
       const l = Math.max(r.left, c.left),
@@ -231,7 +252,8 @@ function readBlocks(): { blocks: Block[]; hScroll: boolean; height: number } {
         ) {
           const range = document.createRange();
           range.selectNodeContents(n);
-          for (const tr of Array.from(range.getClientRects())) add(tr, el);
+          for (const tr of Array.from(range.getClientRects()))
+            add(tr, el, true);
         } else if (n.nodeType === Node.ELEMENT_NODE) walk(n as Element);
       }
     };
@@ -245,9 +267,16 @@ function readBlocks(): { blocks: Block[]; hScroll: boolean; height: number } {
   const footer = document.querySelector("footer")!;
   const els: Element[] = [
     header,
-    ...Array.from(main.children).filter(
-      (c) => !c.classList.contains("curve-divider"),
-    ),
+    ...Array.from(main.children)
+      .filter((c) => !c.classList.contains("curve-divider"))
+      // A wrapper around a single section (About: div.about-cta > section.cta-band) is measured as that section.
+      .map((c) =>
+        c.tagName === "DIV" &&
+        c.children.length === 1 &&
+        c.firstElementChild!.tagName === "SECTION"
+          ? c.firstElementChild!
+          : c,
+      ),
     footer,
   ];
   const blocks = els.map((el, i) => {
@@ -333,7 +362,32 @@ async function measure(label: string) {
       await page.goto(BASE + p.path, { waitUntil: "load" });
       await settle(page);
       const { blocks, hScroll, height } = await page.evaluate(readBlocks);
+      // The screenshot comes first, while the page is still in its first-load state (the header changes once the
+      // page has been scrolled). Hidden for it: the floating buttons, which are fixed to the viewport and so land
+      // somewhere else on a page of another height (their CSS is not touched). Masked: the map, the polaroid stage
+      // and the Home gallery's timed background slideshow.
+      if (SHOT_WIDTHS.includes(width)) {
+        const hide = await page.addStyleTag({
+          content:
+            ".whatsapp-floating-tab, .whatsapp-fab, .back-to-top-btn { visibility: hidden !important; }",
+        });
+        await page.screenshot({
+          path: path.join(dir, `${p.name}-${width}.png`),
+          fullPage: true,
+          animations: "disabled",
+          mask: [
+            page.locator("iframe"),
+            page.locator("#polaroidStage"),
+            page.locator(".gallery-bg"),
+          ],
+        });
+        await hide.evaluate((el) => (el as Element).remove());
+      }
       // Anchor targets: every id'd block of <main>; after jumping to it, its top must sit below the sticky header.
+      // The jump is instant (the site scrolls smoothly, which would be read mid-way); scroll-margin-top still applies.
+      await page.evaluate(
+        () => (document.documentElement.style.scrollBehavior = "auto"),
+      );
       const ids = await page.evaluate(() =>
         Array.from(document.querySelectorAll("main > [id]")).map((e) => e.id),
       );
@@ -358,19 +412,6 @@ async function measure(label: string) {
             };
           }, id),
         );
-      }
-      await page.evaluate(() => {
-        history.replaceState(null, "", location.pathname);
-        window.scrollTo(0, 0);
-      });
-      await page.clock.runFor(300);
-      if (SHOT_WIDTHS.includes(width)) {
-        await page.screenshot({
-          path: path.join(dir, `${p.name}-${width}.png`),
-          fullPage: true,
-          animations: "disabled",
-          mask: [page.locator("iframe"), page.locator("#polaroidStage")],
-        });
       }
       results.push({
         page: p.name,
@@ -556,7 +597,9 @@ function checks(results: Measure[]) {
         issues.push(
           `${r.page} @${r.width}: ${pairKey(p)} overlap ${p.boxGap}px`,
         );
-      if (p.gap !== null && p.gap < 16)
+      // Two full-bleed blocks joined by design (0 + 0, About's banner on its story photo) are not "too close".
+      const joined = p.gap === 0 && p.above === 0 && p.below === 0;
+      if (p.gap !== null && p.gap < 16 && !joined)
         issues.push(
           `${r.page} @${r.width}: ${pairKey(p)} content only ${p.gap}px apart`,
         );
