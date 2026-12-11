@@ -187,13 +187,28 @@
     if (list) list.scrollIntoView({ block: 'start', behavior: 'instant' }); // jump to the results
   })();
 
-  // --- ABOUT BANNER SLIDESHOW ---
+  // --- BANNER SLIDESHOWS (About, and every page hero set to Slideshow in the admin) ---
   // Crossfades every data-interval seconds, pauses on hover/focus and while the tab is hidden.
   // Slides after the first load only after the page has loaded. With reduced motion only the
   // first image shows (pages.css hides the rest) and nothing runs.
-  (function initAboutSlideshow() {
-    const media = document.getElementById('aboutBannerSlides');
-    if (!media) return;
+  // A banner image that cannot be loaded shows the page's default image instead.
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    function useFallback() {
+      const fallback = img.getAttribute('data-fallback');
+      if (!fallback) return;
+      img.removeAttribute('data-fallback');
+      const picture = img.parentElement;
+      if (picture && picture.tagName === 'PICTURE') picture.querySelectorAll('source').forEach(function (s) { s.remove(); });
+      img.removeAttribute('srcset');
+      img.removeAttribute('data-srcset');
+      img.removeAttribute('data-src');
+      img.src = fallback;
+    }
+    img.addEventListener('error', useFallback);
+    if (img.complete && img.getAttribute('src') && img.naturalWidth === 0) useFallback();
+  });
+
+  document.querySelectorAll('[data-banner-slides]').forEach(function initBannerSlideshow(media) {
     const slides = Array.from(media.querySelectorAll('.about-banner-slide'));
     const dotsBox = media.parentElement.querySelector('.about-banner-dots');
     if (slides.length < 2 || !dotsBox) return;
@@ -267,7 +282,7 @@
 
     dotsBox.hidden = false;
     start();
-  })();
+  });
 
   // --- CONTACT PAGE FORM VALIDATION & SUBMISSION ---
   const contactForm = document.getElementById('contactPageForm');

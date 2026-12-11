@@ -6,5 +6,5 @@ export const dynamic = 'force-static';
 export const revalidate = 3600;
 
 export function GET() {
-  return htmlPage(renderServices);
+  return htmlPage(renderServices, 200, 'services');
 }

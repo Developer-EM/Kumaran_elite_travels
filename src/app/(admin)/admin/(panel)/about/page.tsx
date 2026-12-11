@@ -3,19 +3,18 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { PAGE_DOCS } from '@/lib/admin/schema';
 import { toFormValues } from '@/lib/admin/fields';
 import { savePageDoc } from '@/lib/admin/actions';
-import { loadPageDoc } from '@/lib/admin/load';
+import { loadPageDoc, loadPageHeroForAdmin } from '@/lib/admin/load';
 import { EntityForm } from '@/components/admin/EntityForm';
-import { AboutBannerEditor } from '@/components/admin/AboutBannerEditor';
-import { normalizeAboutBanner } from '@/lib/about-banner';
-import type { AboutPageContent } from '@/content/types';
+import { PageHeroCard } from '@/components/admin/PageHeroCard';
 
 export const metadata: Metadata = { title: 'About' };
 
 export default async function AboutEditor() {
   const { db } = await requireAdmin();
-  const doc = await loadPageDoc(db, 'about');
+  const docLoad = loadPageDoc(db, 'about');
+  // Until the page has a page_hero row, its hero is the banner kept in page_content.
+  const [doc, hero] = await Promise.all([docLoad, loadPageHeroForAdmin(db, 'about', docLoad)]);
   const fields = [...PAGE_DOCS.about.fields];
-  const banner = normalizeAboutBanner((doc ?? {}) as AboutPageContent);
   return (
     <>
       <div className="adm-head">
@@ -30,9 +29,7 @@ export default async function AboutEditor() {
           </p>
         </div>
       </div>
-      <div className="adm-card">
-        <AboutBannerEditor initial={banner} />
-      </div>
+      <PageHeroCard pageKey="about" loaded={hero} />
       <div className="adm-card">
         <EntityForm fields={fields} initial={toFormValues(fields, doc)} action={savePageDoc.bind(null, 'about', '/admin/about')} />
       </div>

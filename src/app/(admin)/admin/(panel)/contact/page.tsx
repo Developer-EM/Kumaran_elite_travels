@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { CONTACT_INFO_FIELDS, PAGE_DOCS } from '@/lib/admin/schema';
 import { toFormValues } from '@/lib/admin/fields';
 import { savePageDoc, saveSingleton } from '@/lib/admin/actions';
-import { loadPageDoc, loadSingleton } from '@/lib/admin/load';
+import { loadPageDoc, loadPageHeroForAdmin, loadSingleton } from '@/lib/admin/load';
+import { PageHeroCard } from '@/components/admin/PageHeroCard';
 import { EntityForm } from '@/components/admin/EntityForm';
 import { TopBarEditor } from '@/components/admin/TopBarEditor';
 import { PhoneSyncKey, PhoneSyncProvider } from '@/components/admin/PhoneSync';
@@ -13,7 +14,12 @@ export const metadata: Metadata = { title: 'Contact settings' };
 
 export default async function ContactEditor() {
   const { db } = await requireAdmin();
-  const [info, page, settings] = await Promise.all([loadSingleton(db, 'contact_info'), loadPageDoc(db, 'contact'), loadPageDoc(db, 'site_settings')]);
+  const [info, page, settings, hero] = await Promise.all([
+    loadSingleton(db, 'contact_info'),
+    loadPageDoc(db, 'contact'),
+    loadPageDoc(db, 'site_settings'),
+    loadPageHeroForAdmin(db, 'contact'),
+  ]);
   const pageFields = [...PAGE_DOCS.contact.fields];
   const phones = (Array.isArray(info?.phones) ? info.phones : []) as { display?: string }[];
   const phoneDisplay = (i: number) => String(phones[i]?.display ?? '');
@@ -31,6 +37,7 @@ export default async function ContactEditor() {
           </p>
         </div>
       </div>
+      <PageHeroCard pageKey="contact" loaded={hero} />
       <div className="adm-card">
         <h2>Contact details</h2>
         <p className="adm-card-help">Phone numbers, WhatsApp, email, address, map and social links.</p>

@@ -9,6 +9,8 @@
  */
 import { config } from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
+import { PAGE_HERO_KEYS, defaultPageHero, pageHeroRow } from '../src/lib/page-hero';
+import { normalizeAboutBanner } from '../src/lib/about-banner';
 import {
   aboutPage,
   announcementBar,
@@ -69,6 +71,16 @@ async function main() {
     ]),
   );
   await check('seo_meta', db.from('seo_meta').upsert(seoMeta));
+  // Page banners as the website shows them today (Contact and Gallery: off).
+  await check(
+    'page_hero',
+    db.from('page_hero').upsert(
+      PAGE_HERO_KEYS.map((key) => {
+        const hero = key === 'about' ? { ...normalizeAboutBanner(aboutPage), enabled: true } : defaultPageHero(key);
+        return pageHeroRow(key, hero.enabled ? hero : { ...hero, image: '' });
+      }),
+    ),
+  );
   await replaceCollection('services', services);
   await replaceCollection('packages', packages);
   await replaceCollection('vehicles', vehicles);

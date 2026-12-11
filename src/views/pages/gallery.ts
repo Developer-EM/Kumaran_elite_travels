@@ -1,6 +1,7 @@
 import type { GalleryItem, ImageSize, SeoMeta, SiteContent } from '@/content/types';
 import { html, safeUrl, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
+import { compactBanner } from '../page-hero';
 import { DEFAULT_GALLERY_COVER_ALT } from '@/lib/gallery-cover';
 import { isOptimizable, optimizedUrl } from '@/lib/images';
 import { byOrder } from '@/lib/sort';
@@ -71,7 +72,7 @@ export function renderGallery(c: SiteContent): string {
   // The first row is the title tile and at most two photos.
   const eagerPhotos = cover ? 1 : 2;
 
-  const main = html`    <!-- HERO: every published photo, uncropped; the title, text and button sit in the first tile -->
+  const main = html`${compactBanner('gallery', c)}    <!-- HERO: every published photo, uncropped; the title, text and button sit in the first tile -->
     <section class="gl-hero" aria-labelledby="galleryTitle">
       <div class="inner-container">
         <div class="gl-frame">

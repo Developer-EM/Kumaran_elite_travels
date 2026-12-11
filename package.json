@@ -14,6 +14,7 @@
     "test": "tsx --test tests/unit/*.test.ts",
     "test:e2e": "tsx tests/e2e/admin-cms.ts",
     "test:e2e:hero": "tsx tests/e2e/hero-announcement.ts",
+    "test:e2e:page-hero": "tsx tests/e2e/page-hero.ts",
     "test:e2e:security": "tsx tests/e2e/security.ts",
     "visual:baseline": "tsx tests/visual/capture.ts baseline",
     "visual:compare": "tsx tests/visual/capture.ts current && tsx tests/visual/compare.ts"

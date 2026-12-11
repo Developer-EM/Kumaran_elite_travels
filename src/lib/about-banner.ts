@@ -25,10 +25,21 @@ const urlOrNull = (v: unknown): string | null => {
  * values) get the About page's existing hero image, so the page always has a banner.
  */
 export function normalizeAboutBanner(about: Pick<AboutPageContent, 'banner' | 'hero'>): AboutBanner {
-  const b = (about.banner ?? {}) as unknown as Record<string, unknown>;
   const heroImage = urlOrNull(about.hero?.image);
-  const image = urlOrNull(b.image) ?? heroImage ?? FALLBACK_ABOUT_BANNER_IMAGE;
-  const image_alt = (typeof b.image_alt === 'string' ? str(b.image_alt) : image === heroImage ? str(about.hero?.image_alt) : '').slice(0, MAX_ALT);
+  return normalizeBannerFields(
+    (about.banner ?? {}) as unknown as Record<string, unknown>,
+    heroImage ?? FALLBACK_ABOUT_BANNER_IMAGE,
+    heroImage ? str(about.hero?.image_alt) : '',
+  );
+}
+
+/**
+ * Stored banner fields → AboutBanner (also used for the other pages' heroes, page-hero.ts). A missing
+ * or unusable image falls back to `fallbackImage`, whose alt text is `fallbackAlt`.
+ */
+export function normalizeBannerFields(b: Record<string, unknown>, fallbackImage: string, fallbackAlt: string): AboutBanner {
+  const image = urlOrNull(b.image) ?? fallbackImage;
+  const image_alt = (typeof b.image_alt === 'string' ? str(b.image_alt) : image === fallbackImage ? fallbackAlt : '').slice(0, MAX_ALT);
   const slides: AboutBannerSlide[] = (Array.isArray(b.slides) ? b.slides : [])
     .map((s) => s as Record<string, unknown>)
     .map((s) => ({ image: urlOrNull(s?.image) ?? '', alt: str(s?.alt).slice(0, MAX_ALT) }))
@@ -43,8 +54,11 @@ export function normalizeAboutBanner(about: Pick<AboutPageContent, 'banner' | 'h
 
 export type BannerErrors = Record<string, string>;
 
-/** Validates the admin editor's JSON on the server (and in the browser before saving). */
-export function parseAboutBannerInput(input: unknown): { data: AboutBanner; errors: BannerErrors } {
+/**
+ * Validates the admin editor's JSON on the server (and in the browser before saving).
+ * requireImage: false when the banner image is switched off (page heroes), so none is needed.
+ */
+export function parseAboutBannerInput(input: unknown, { requireImage = true }: { requireImage?: boolean } = {}): { data: AboutBanner; errors: BannerErrors } {
   const i = (input ?? {}) as Record<string, unknown>;
   const errors: BannerErrors = {};
   const badUrl = 'Use an uploaded file, a path starting with /, or an https:// link.';
@@ -74,9 +88,9 @@ export function parseAboutBannerInput(input: unknown): { data: AboutBanner; erro
   if (rawSlides.length > MAX_SLIDES) errors.slides = `At most ${MAX_SLIDES} slides.`;
   const slides = rawSlides.slice(0, MAX_SLIDES).map((s, n) => {
     const r = (s ?? {}) as Record<string, unknown>;
-    return { image: url(r.image, `slides.${n}.image`, mode === 'slideshow') ?? '', alt: alt(r.alt, `slides.${n}.alt`) };
+    return { image: url(r.image, `slides.${n}.image`, requireImage && mode === 'slideshow') ?? '', alt: alt(r.alt, `slides.${n}.alt`) };
   });
-  if (mode === 'slideshow' && slides.length < MIN_SLIDES) errors.slides = `A slideshow needs at least ${MIN_SLIDES} slides.`;
+  if (requireImage && mode === 'slideshow' && slides.length < MIN_SLIDES) errors.slides = `A slideshow needs at least ${MIN_SLIDES} slides.`;
 
   const n = Number(i.interval);
   const intervalOk = Number.isInteger(n) && n >= MIN_INTERVAL && n <= MAX_INTERVAL;
@@ -84,7 +98,7 @@ export function parseAboutBannerInput(input: unknown): { data: AboutBanner; erro
 
   const data: AboutBanner = {
     mode: mode ?? 'single',
-    image: url(i.image, 'image', mode !== 'slideshow') ?? '',
+    image: url(i.image, 'image', requireImage && mode !== 'slideshow') ?? '',
     image_mobile: url(i.image_mobile, 'image_mobile', false),
     image_alt: alt(i.image_alt, 'image_alt'),
     // Slides without an image are dropped in single-image mode (they are not shown anyway).

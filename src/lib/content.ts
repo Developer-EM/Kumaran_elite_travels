@@ -9,6 +9,7 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
 import type {
+  AboutBanner,
   AboutPageContent,
   ContactInfo,
   ContactPageContent,
@@ -29,6 +30,7 @@ import { publicDb } from './supabase/public';
 import { heroImage, normalizeAnnouncement, normalizeHero } from './hero';
 import { probeImageSize } from './image-size';
 import { normalizeAboutBanner } from './about-banner';
+import { PAGE_HERO_KEYS, fromPageHeroRow, normalizePageHero, pageHeroTag, type PageHero, type PageHeroKey } from './page-hero';
 import { normalizeHomeSections } from './home-sections';
 import { normalizeSiteSettings } from './site-settings';
 import { normalizeGalleryCover, type GalleryCover } from './gallery-cover';
@@ -53,14 +55,43 @@ export async function withHeroSizes(hero: HeroSection): Promise<HeroSection> {
  * natural pixel size of its images, for width/height attributes. Cached with the rest of the content.
  */
 export async function withAboutBanner(about: AboutPageContent): Promise<AboutPageContent> {
-  const b = normalizeAboutBanner(about);
+  return { ...about, banner: await withBannerSizes(normalizeAboutBanner(about)) };
+}
+
+/** Adds the natural pixel size of a banner's images (About banner, page heroes), for width/height attributes. */
+export async function withBannerSizes<T extends AboutBanner>(b: T): Promise<T> {
   const origin = siteUrl();
   const [image_size, image_mobile_size, ...slideSizes] = await Promise.all([
     b.mode === 'single' ? probeImageSize(b.image, origin) : null,
     b.mode === 'single' ? probeImageSize(b.image_mobile, origin) : null,
     ...b.slides.map((s) => (b.mode === 'slideshow' ? probeImageSize(s.image, origin) : null)),
   ]);
-  return { ...about, banner: { ...b, image_size, image_mobile_size, slides: b.slides.map((s, i) => ({ ...s, size: slideSizes[i] ?? null })) } };
+  return { ...b, image_size, image_mobile_size, slides: b.slides.map((s, i) => ({ ...s, size: slideSizes[i] ?? null })) };
+}
+
+/** Reads one page's hero row. null: no row yet, or the table does not exist yet (migration not run). */
+async function loadPageHero(key: PageHeroKey): Promise<PageHero | null> {
+  const { data, error } = await publicDb().from('page_hero').select('*').eq('page_key', key).maybeSingle();
+  if (error) {
+    // Before supabase/migrations/20261211000000_page_hero.sql is run, the page keeps its current image.
+    if (!/page_hero|does not exist|schema cache/i.test(error.message)) console.error(`[content] page hero "${key}":`, error.message);
+    return null;
+  }
+  return data ? withBannerSizes(normalizePageHero(key, fromPageHeroRow(data as Record<string, unknown>))) : null;
+}
+
+/** One cache entry per page, tagged per page: saving one page's hero refreshes only that page. */
+const pageHeroCaches = Object.fromEntries(
+  PAGE_HERO_KEYS.map((key) => [key, unstable_cache(() => loadPageHero(key), ['page-hero-v1', key], { tags: [pageHeroTag(key)], revalidate: 3600 })]),
+) as Record<PageHeroKey, () => Promise<PageHero | null>>;
+
+/**
+ * A page's hero, or null when none is stored (the page then shows what it shows today: see
+ * resolvePageHero in views/page-hero.ts). The seed content has none.
+ */
+export async function getPageHero(key: PageHeroKey): Promise<PageHero | null> {
+  if ((process.env.CONTENT_SOURCE ?? 'supabase') === 'seed') return null;
+  return pageHeroCaches[key]();
 }
 
 /**

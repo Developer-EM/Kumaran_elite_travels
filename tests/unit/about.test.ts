@@ -128,7 +128,7 @@ test('About page: slideshow loads only the first slide up front; dots are button
   assert.match(media, /data-interval="6"/);
   assert.equal((media.match(/<img class="about-banner-img" src=/g) ?? []).length, 1, 'only slide 1 has a src');
   assert.equal((media.match(/<img class="about-banner-img" data-src=/g) ?? []).length, 2);
-  assert.match(media, /alt="One" width="2000" height="700" fetchpriority="high"/);
+  assert.match(media, /alt="One" width="2000" height="700"( data-fallback="[^"]+")? fetchpriority="high"/);
   assert.equal((media.match(/aria-hidden="true"/g) ?? []).length, 2, 'inactive slides hidden from screen readers');
   assert.match(media, /<div class="about-banner-dots" role="group" aria-label="Banner slides" hidden>/);
   assert.equal((media.match(/<button type="button" class="about-banner-dot" aria-label="Show slide \d of 3"/g) ?? []).length, 3);

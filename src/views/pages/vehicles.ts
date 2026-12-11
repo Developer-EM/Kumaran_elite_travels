@@ -3,6 +3,7 @@ import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve, sectionIntro } from '../partials';
 import { heroImg } from '../hero-image';
+import { pageHeroShown, vehiclesHeroMedia } from '../page-hero';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
 import { VEHICLE_BOOKING_SERVICE } from '@/lib/enquiry';
@@ -109,7 +110,7 @@ export function renderVehicles(c: SiteContent): string {
   const main = html`    <!-- HERO: short dark banner + category tabs (the tabs filter the fleet below) -->
     <section class="kb-hero veh-hero">
       <div class="kb-banner veh-banner">
-        <div class="inner-container veh-hero-grid">
+        <div class="inner-container veh-hero-grid${pageHeroShown('vehicles', c) ? '' : ' veh-hero-grid--text'}">
           <div class="kb-banner-inner">
             <div class="section-eyebrow eyebrow-gold">
               <span class="eyebrow-line"></span>
@@ -118,9 +119,7 @@ export function renderVehicles(c: SiteContent): string {
             <h1 class="kb-title">${richTitle('Well-Maintained *Vehicles* for Every Trip')}</h1>
             <p class="kb-lead veh-lead">Choose from clean, air-conditioned hatchbacks, sedans, spacious SUVs, Toyota Innova Hycross MPVs, and 12–14 seater Tempo Travellers driven by experienced Tamil Nadu chauffeurs.</p>
           </div>
-          <div class="veh-hero-media">
-            ${heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Premium Taxi Fleet', className: 'veh-hero-img', sizes: '420px', width: 1264, height: 848, naturalWidth: 1264 })}
-          </div>
+${vehiclesHeroMedia(c, () => heroImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Premium Taxi Fleet', className: 'veh-hero-img', sizes: '420px', width: 1264, height: 848, naturalWidth: 1264 }))}
         </div>
       </div>
 ${

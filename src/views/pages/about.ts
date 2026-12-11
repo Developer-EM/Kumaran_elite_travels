@@ -1,81 +1,22 @@
-import type { AboutBanner, ImageSize, SiteContent } from '@/content/types';
-import { html, richTitle, safeUrl, type SafeHtml } from '../html';
-import { avifSource } from '../hero-image';
+import type { SiteContent } from '@/content/types';
+import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
 import { ctaBand, ctaButton, curve } from '../partials';
-import { normalizeAboutBanner } from '@/lib/about-banner';
+import { FALLBACK_ABOUT_BANNER_IMAGE } from '@/lib/about-banner';
+import { bannerMedia, pageHeroShown, resolvePageHero } from '../page-hero';
 import { fallbackUrl, srcSet } from '@/lib/images';
-
-const dims = (size: ImageSize | null | undefined): SafeHtml | '' => (size ? html` width="${size.width}" height="${size.height}"` : '');
-
-/**
- * One banner image. The first is loaded at once with high priority; the other slides carry their
- * URLs in data-* attributes and pages.js loads them after the page has loaded.
- */
-function bannerImage(o: {
-  src: string;
-  alt: string;
-  size?: ImageSize | null;
-  mobile?: string | null;
-  mobileSize?: ImageSize | null;
-  first: boolean;
-}): SafeHtml {
-  const src = safeUrl(o.src);
-  const set = srcSet(src, o.size?.width);
-  const fallback = fallbackUrl(src, o.size?.width);
-  const mobile = o.mobile ? safeUrl(o.mobile) : null;
-  const source = mobile
-    ? html`<source media="(max-width: 767px)" srcset="${srcSet(mobile, o.mobileSize?.width) || mobile}" sizes="100vw"${dims(o.mobileSize)}>`
-    : '';
-  const img = o.first
-    ? html`<img class="about-banner-img" src="${fallback}"${set ? html` srcset="${set}" sizes="100vw"` : ''} alt="${o.alt}"${dims(o.size)} fetchpriority="high" loading="eager">`
-    : html`<img class="about-banner-img" data-src="${fallback}"${set ? html` data-srcset="${set}" sizes="100vw"` : ''} alt="${o.alt}"${dims(o.size)} decoding="async">`;
-  return html`<picture>${source}${o.first ? avifSource(src, o.size?.width, '100vw') : ''}${img}</picture>`;
-}
-
-function bannerMedia(b: AboutBanner): SafeHtml {
-  if (b.mode !== 'slideshow') {
-    return html`<div class="about-banner-media">
-        <div class="about-banner-slide is-active">${bannerImage({
-          src: b.image,
-          alt: b.image_alt,
-          size: b.image_size,
-          mobile: b.image_mobile,
-          mobileSize: b.image_mobile_size,
-          first: true,
-        })}</div>
-      </div>`;
-  }
-  const n = b.slides.length;
-  return html`<div class="about-banner-media" id="aboutBannerSlides" data-interval="${b.interval}">
-${b.slides.map(
-  (s, i) => html`        <div class="about-banner-slide${i === 0 ? ' is-active' : ''}"${i === 0 ? '' : html` aria-hidden="true"`}>${bannerImage({
-    src: s.image,
-    alt: s.alt,
-    size: s.size,
-    first: i === 0,
-  })}</div>`,
-)}
-      </div>
-      <div class="about-banner-dots" role="group" aria-label="Banner slides" hidden>
-${b.slides.map(
-  (_, i) =>
-    html`        <button type="button" class="about-banner-dot" aria-label="Show slide ${i + 1} of ${n}" aria-pressed="${i === 0 ? 'true' : 'false'}"></button>`,
-)}
-      </div>`;
-}
 
 export function renderAbout(c: SiteContent): string {
   const a = c.about;
-  const banner = a.banner ?? normalizeAboutBanner(a);
+  const banner = resolvePageHero('about', c);
   const phone = c.contact.phones[0]?.display ?? '';
   const storySrc = safeUrl(a.story.image);
   const storySet = srcSet(storySrc);
   const storyFallback = storySet ? fallbackUrl(storySrc, 1200) : storySrc;
 
-  const main = html`    <!-- BANNER: one image or a slideshow (CMS: About page → Banner) -->
+  const main = html`    <!-- BANNER: one image or a slideshow (admin: About page → Page hero) -->
     <section class="about-banner">
-      ${bannerMedia(banner)}
+      ${pageHeroShown('about', c) ? bannerMedia(banner, { id: 'aboutBannerSlides', fallback: a.hero.image || FALLBACK_ABOUT_BANNER_IMAGE }) : ''}
       <div class="about-banner-shade" aria-hidden="true"></div>
       <div class="inner-container about-banner-inner">
         <div class="about-banner-copy">

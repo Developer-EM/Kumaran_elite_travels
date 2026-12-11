@@ -4208,3 +4208,40 @@ body.inner-page {
     transition: none;
   }
 }
+
+/* ============================================
+   PAGE HEROES (admin: "Page hero" card; src/views/page-hero.ts)
+   The About banner's media (.about-banner-media, slides and dots, above) placed in each page's
+   own banner. Only used once an admin changes a page's image; the original images keep their
+   original markup.
+   ============================================ */
+
+/* Services, Packages, Destinations: full-bleed behind the text, like .kb-banner-img */
+.kb-banner > .about-banner-media {
+  z-index: -2;
+}
+
+/* The tabs or tiles below overlap the banner's bottom edge: the slide dots go top right */
+.kb-banner > .about-banner-dots {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+
+/* Vehicles: the framed image beside the title */
+.veh-hero-frame {
+  position: relative;
+  aspect-ratio: 1264 / 848;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  background: var(--charcoal);
+}
+
+@media (min-width: 768px) {
+  .veh-hero-grid--text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

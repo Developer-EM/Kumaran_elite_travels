@@ -1,6 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle } from '../html';
 import { DEFAULT_ENQUIRY_SERVICES, renderPage } from '../layout';
+import { kbBannerMedia } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
 import { bannerImg, cardImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -27,7 +28,7 @@ export function renderServices(c: SiteContent): string {
   const main = html`    <!-- HERO: slim banner + four service tiles -->
     <section class="sv-hero kb-hero">
       <div class="kb-banner">
-        ${bannerImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264 })}
+        ${kbBannerMedia('services', c, () => bannerImg({ src: '/assets/hero_vehicle.jpg', alt: 'Kumaran Elite Travels Chauffeur Driven Taxi', className: 'kb-banner-img', sizes: '100vw', width: 1264, height: 848, naturalWidth: 1264 }))}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">

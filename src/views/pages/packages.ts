@@ -1,6 +1,7 @@
 import type { Package, SiteContent } from '@/content/types';
 import { html, richTitle, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
+import { kbBannerMedia } from '../page-hero';
 import { ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
 import { bannerImg, pictureImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -79,7 +80,7 @@ export function renderPackages(c: SiteContent): string {
   const main = html`    <!-- HERO: short banner + category tabs (the tabs filter the package cards below) -->
     <section class="pk-hero kb-hero">
       <div class="kb-banner">
-        ${bannerImg({ src: '/assets/ooty.jpg', alt: 'Ooty Hill Station Tour Package', className: 'kb-banner-img', sizes: '100vw', width: 1024, height: 1024, naturalWidth: 1024 })}
+        ${kbBannerMedia('packages', c, () => bannerImg({ src: '/assets/ooty.jpg', alt: 'Ooty Hill Station Tour Package', className: 'kb-banner-img', sizes: '100vw', width: 1024, height: 1024, naturalWidth: 1024 }))}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">

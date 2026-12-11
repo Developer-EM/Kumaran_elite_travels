@@ -34,7 +34,8 @@ const ADMIN_PAGES = ['', '/account', '/home', '/about', '/contact', '/enquiries'
   (p) => `/admin${p}`,
 );
 const ADMIN_API: [string, string][] = [
-  ['PUT', 'about-banner'],
+  ['PUT', 'page-hero/about'],
+  ['PUT', 'page-hero/contact'],
   ['POST', 'gallery-bulk'],
   ['POST', 'gallery-bulk/upload'],
   ['PUT', 'gallery-cover'],
@@ -42,6 +43,7 @@ const ADMIN_API: [string, string][] = [
   ['PUT', 'hero'],
   ['PUT', 'home-sections'],
   ['POST', 'preview/hero'],
+  ['POST', 'preview/page-hero/services'],
   ['PUT', 'site-settings'],
   ['POST', 'upload'],
 ];

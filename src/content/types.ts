@@ -1,6 +1,7 @@
 /** Row shapes — identical to the Supabase tables (see supabase/migrations). */
 import type { HomeSections } from '../lib/home-sections';
 import type { GalleryCover } from '../lib/gallery-cover';
+import type { PageHero, PageHeroKey } from '../lib/page-hero';
 
 export interface Phone {
   display: string;
@@ -340,4 +341,9 @@ export interface SiteContent {
   homeSections: HomeSections;
   /** Optional Gallery page cover image (page_content "site_settings"); image null = none. */
   galleryCover: GalleryCover;
+  /**
+   * The rendered page's hero (table page_hero), loaded per page by htmlPage(): only the page being
+   * rendered is present. Missing = the page shows its current image (views/page-hero.ts).
+   */
+  pageHeroes?: Partial<Record<PageHeroKey, PageHero>>;
 }

@@ -1,6 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle, safeUrl } from '../html';
 import { renderPage } from '../layout';
+import { compactBanner } from '../page-hero';
 import { ctaBand, ctaButton, curve } from '../partials';
 import { waLink } from '@/lib/whatsapp';
 
@@ -9,7 +10,7 @@ export function renderContact(c: SiteContent): string {
   const info = c.contact;
   const phone = info.phones[0];
 
-  const main = html`    <!-- HERO: the office map full width, the enquiry form card floating over it (below it on phones) -->
+  const main = html`${compactBanner('contact', c)}    <!-- HERO: the office map full width, the enquiry form card floating over it (below it on phones) -->
     <section class="ct-hero" id="contact-form-section">
       <div class="ct-map">
         <iframe

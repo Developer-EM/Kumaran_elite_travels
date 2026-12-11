@@ -1,6 +1,7 @@
 import type { SiteContent } from '@/content/types';
 import { html, richTitle } from '../html';
 import { renderPage } from '../layout';
+import { kbBannerMedia } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
 import { bannerImg, cardImg, heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
@@ -15,7 +16,7 @@ export function renderDestinations(c: SiteContent): string {
   const main = html`    <!-- HERO: slim banner + destination cards overlapping its bottom edge -->
     <section class="ds-hero kb-hero">
       <div class="kb-banner">
-        ${bannerImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200 })}
+        ${kbBannerMedia('destinations', c, () => bannerImg({ src: '/assets/munnar.jpg', alt: 'Munnar Hill Station Tea Valleys', className: 'kb-banner-img', sizes: '100vw', width: 1200, height: 896, naturalWidth: 1200 }))}
         <div class="kb-banner-shade" aria-hidden="true"></div>
         <div class="inner-container kb-banner-inner">
           <div class="section-eyebrow eyebrow-gold">
