@@ -6,14 +6,20 @@ import { getCollection } from '@/lib/admin/schema';
 import { deleteCollectionItem, setPublished } from '@/lib/admin/actions';
 import { ConfirmSubmit, PendingSubmit } from '@/components/admin/ConfirmSubmit';
 import { GalleryCoverEditor } from '@/components/admin/GalleryCoverEditor';
-import { loadPageDoc } from '@/lib/admin/load';
+import { loadPageDoc, loadPageHeroForAdmin } from '@/lib/admin/load';
+import { PageHeroCard } from '@/components/admin/PageHeroCard';
+import { isPageHeroKey } from '@/lib/page-hero';
 import { normalizeGalleryCover } from '@/lib/gallery-cover';
 import { FeaturedToggle } from '@/components/admin/FeaturedToggle';
 import { GalleryBulkUpload } from '@/components/admin/GalleryBulkUpload';
 import { BULK_ORDER_STEP } from '@/lib/gallery-bulk';
+import { optimizedUrl } from '@/lib/images';
+
+/** Rows per page of a list. */
+const ROWS_PER_PAGE = 50;
 
 type Params = Promise<{ collection: string }>;
-type Search = Promise<{ deleted?: string; featured?: string; bulk?: string }>;
+type Search = Promise<{ deleted?: string; featured?: string; bulk?: string; page?: string }>;
 
 /** Gallery list filter (?featured=yes|no); "Featured" = shown in the Home page gallery. */
 const FEATURED_FILTERS = [
@@ -29,17 +35,37 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CollectionList({ params, searchParams }: { params: Params; searchParams: Search }) {
   const def = getCollection((await params).collection);
   if (!def) notFound();
-  const { deleted, featured, bulk } = await searchParams;
+  const { deleted, featured, bulk, page: pageParam } = await searchParams;
   const { db } = await requireAdmin();
   const isGallery = def.key === 'gallery';
   const showBulk = isGallery && bulk === '1';
   const featuredFilter = isGallery && (featured === 'yes' || featured === 'no') ? featured : '';
   const columns = ['id', 'is_published', def.titleColumn, def.orderColumn, def.imageColumn, ...def.listColumns.map((c) => c.column), ...(isGallery ? ['show_in_home_carousel'] : [])];
-  const { data, error } = await db.from(def.table).select([...new Set(columns)].join(', ')).order(def.orderColumn).order(def.titleColumn);
-  const allRows = (data ?? []) as unknown as Record<string, unknown>[];
-  const rows = featuredFilter ? allRows.filter((r) => (r.show_in_home_carousel === true) === (featuredFilter === 'yes')) : allRows;
-  // Gallery: the page's optional cover image is edited above the list.
-  const cover = def.key === 'gallery' ? normalizeGalleryCover(await loadPageDoc(db, 'site_settings')) : null;
+  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
+  const from = (page - 1) * ROWS_PER_PAGE;
+  let query = db.from(def.table).select([...new Set(columns)].join(', '), { count: 'exact' });
+  if (featuredFilter) query = query.eq('show_in_home_carousel', featuredFilter === 'yes');
+  // One page of rows, the Gallery cover and the bulk upload's numbers, all at once.
+  const heroKey = isPageHeroKey(def.key) ? def.key : null;
+  const [{ data, error, count }, coverDoc, bulkRows, hero] = await Promise.all([
+    query.order(def.orderColumn).order(def.titleColumn).order('id').range(from, from + ROWS_PER_PAGE - 1),
+    // Gallery: the page's optional cover image is edited above the list.
+    isGallery ? loadPageDoc(db, 'site_settings') : null,
+    showBulk ? db.from(def.table).select('sort_order, category').then((r) => (r.data ?? []) as Record<string, unknown>[]) : [],
+    // The page's banner ("Page hero" card), for the modules that have a page of their own.
+    heroKey ? loadPageHeroForAdmin(db, heroKey) : null,
+  ]);
+  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  const total = count ?? rows.length;
+  const pages = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+  const cover = isGallery ? normalizeGalleryCover(coverDoc) : null;
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    if (featuredFilter) q.set('featured', featuredFilter);
+    if (n > 1) q.set('page', String(n));
+    const qs = q.toString();
+    return `/admin/${def.key}${qs ? `?${qs}` : ''}`;
+  };
 
   return (
     <>
@@ -71,10 +97,11 @@ export default async function CollectionList({ params, searchParams }: { params:
       </div>
       {showBulk ? (
         <GalleryBulkUpload
-          nextOrder={Math.max(0, ...allRows.map((r) => Number(r.sort_order) || 0)) + BULK_ORDER_STEP}
-          categories={[...new Set(allRows.map((r) => String(r.category ?? '').trim()).filter(Boolean))].sort()}
+          nextOrder={Math.max(0, ...bulkRows.map((r) => Number(r.sort_order) || 0)) + BULK_ORDER_STEP}
+          categories={[...new Set(bulkRows.map((r) => String(r.category ?? '').trim()).filter(Boolean))].sort()}
         />
       ) : null}
+      {heroKey && hero ? <PageHeroCard pageKey={heroKey} loaded={hero} /> : null}
       {cover ? (
         <div className="adm-card">
           <GalleryCoverEditor initial={{ image: cover.image, alt: cover.alt }} />
@@ -85,7 +112,7 @@ export default async function CollectionList({ params, searchParams }: { params:
           Deleted.
         </div>
       ) : null}
-      {isGallery && !error && allRows.length > 0 ? (
+      {isGallery && !error && (total > 0 || featuredFilter) ? (
         <nav className="adm-filter" aria-label="Filter photos">
           {FEATURED_FILTERS.map(([value, label]) => (
             <Link
@@ -144,7 +171,7 @@ export default async function CollectionList({ params, searchParams }: { params:
                   <tr key={id}>
                     <td>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {r[def.imageColumn] ? <img src={String(r[def.imageColumn])} alt="" loading="lazy" /> : null}
+                      {r[def.imageColumn] ? <img src={optimizedUrl(String(r[def.imageColumn]), 256)} alt="" loading="lazy" decoding="async" width={72} height={48} /> : null}
                     </td>
                     <td>
                       <Link href={`/admin/${def.key}/${id}`}>{title}</Link>
@@ -181,6 +208,23 @@ export default async function CollectionList({ params, searchParams }: { params:
           </table>
         </div>
       )}
+      {pages > 1 ? (
+        <nav className="adm-row-actions" aria-label={`${def.label} pages`} style={{ marginTop: 16 }}>
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className="adm-btn adm-btn--ghost adm-btn--sm">
+              ← Previous
+            </Link>
+          ) : null}
+          <span className="adm-muted">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className="adm-btn adm-btn--ghost adm-btn--sm">
+              Next →
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </>
   );
 }

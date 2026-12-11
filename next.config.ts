@@ -99,6 +99,8 @@ const nextConfig: NextConfig = {
       { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // File names change with their content (scripts/build-assets.ts, public/css/fonts.css).
       { source: '/(dist|fonts)/:path*', headers: [{ key: 'Cache-Control', value: IMMUTABLE }] },
+      // The admin's live preview is a sandboxed frame (origin null): fonts are requested with CORS.
+      { source: '/fonts/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
       {
         source: '/(assets|css|js)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { uploadImage } from '@/lib/admin/actions';
 import { prepareImage } from './prepare-image';
+import { thumbUrl } from '@/lib/thumb';
 
 interface Props {
   id: string;
@@ -55,7 +56,7 @@ export function ImageInput({ id, name, defaultValue, ...aria }: Props) {
     <div className="adm-image adm-image--stack">
       <div className="adm-image-top">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {url ? <img className="adm-thumb" src={url} alt="" /> : <span className="adm-thumb" aria-hidden="true" />}
+        {url ? <img className="adm-thumb" src={thumbUrl(url)} alt="" decoding="async" /> : <span className="adm-thumb" aria-hidden="true" />}
         <div className="adm-image-side">
           <label className={`adm-btn adm-btn--ghost adm-btn--sm${pending ? ' is-busy' : ''}`}>
             {pending ? 'Uploading…' : 'Upload image'}

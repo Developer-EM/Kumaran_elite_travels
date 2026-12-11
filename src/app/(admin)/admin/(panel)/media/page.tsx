@@ -1,19 +1,29 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/admin/auth';
 import { deleteImage } from '@/lib/admin/actions';
 import { MEDIA_BUCKET } from '@/lib/admin/media';
 import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
 import { MediaUploader } from '@/components/admin/MediaUploader';
+import { optimizedUrl } from '@/lib/images';
+
+/** Images per page. */
+const IMAGES_PER_PAGE = 60;
 
 export const metadata: Metadata = { title: 'Images' };
 
-type Search = Promise<{ deleted?: string; inuse?: string }>;
+type Search = Promise<{ deleted?: string; inuse?: string; page?: string }>;
 
 export default async function MediaLibrary({ searchParams }: { searchParams: Search }) {
-  const { deleted, inuse } = await searchParams;
+  const { deleted, inuse, page: pageParam } = await searchParams;
+  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const { db } = await requireAdmin();
-  const { data, error } = await db.storage.from(MEDIA_BUCKET).list('uploads', { limit: 500, sortBy: { column: 'created_at', order: 'desc' } });
-  const files = (data ?? []).filter((f) => f.id && f.name !== '.emptyFolderPlaceholder');
+  // One more than a page, to know whether there is a next page.
+  const { data, error } = await db.storage
+    .from(MEDIA_BUCKET)
+    .list('uploads', { limit: IMAGES_PER_PAGE + 1, offset: (page - 1) * IMAGES_PER_PAGE, sortBy: { column: 'created_at', order: 'desc' } });
+  const hasNext = (data ?? []).length > IMAGES_PER_PAGE;
+  const files = (data ?? []).slice(0, IMAGES_PER_PAGE).filter((f) => f.id && f.name !== '.emptyFolderPlaceholder');
 
   return (
     <>
@@ -53,7 +63,14 @@ export default async function MediaLibrary({ searchParams }: { searchParams: Sea
             return (
               <figure key={f.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" loading="lazy" />
+                <img
+                  src={optimizedUrl(url, 384)}
+                  srcSet={`${optimizedUrl(url, 384)} 384w, ${optimizedUrl(url, 640)} 640w`}
+                  sizes="(max-width: 480px) 100vw, 300px"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <figcaption>
                   <input className="adm-input adm-copy" readOnly value={url} aria-label={`URL of ${f.name}`} />
                   <span className="adm-muted">{Math.round(((f.metadata?.size as number) ?? 0) / 1024)} KB</span>
@@ -66,6 +83,21 @@ export default async function MediaLibrary({ searchParams }: { searchParams: Sea
           })}
         </div>
       )}
+      {page > 1 || hasNext ? (
+        <nav className="adm-row-actions" aria-label="Image pages" style={{ marginTop: 16 }}>
+          {page > 1 ? (
+            <Link href={page > 2 ? `/admin/media?page=${page - 1}` : '/admin/media'} className="adm-btn adm-btn--ghost adm-btn--sm">
+              ← Newer
+            </Link>
+          ) : null}
+          <span className="adm-muted">Page {page}</span>
+          {hasNext ? (
+            <Link href={`/admin/media?page=${page + 1}`} className="adm-btn adm-btn--ghost adm-btn--sm">
+              Older →
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </>
   );
 }

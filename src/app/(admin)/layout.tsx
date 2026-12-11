@@ -8,7 +8,7 @@ import './admin.css';
 export const metadata: Metadata = {
   title: { default: 'Admin · Kumaran Elite Travels', template: '%s · Admin · Kumaran Elite Travels' },
   robots: { index: false, follow: false },
-  icons: { icon: '/assets/kumaran_logo.png' },
+  icons: { icon: '/assets/favicon-64.png' },
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {

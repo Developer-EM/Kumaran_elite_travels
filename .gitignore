@@ -19,3 +19,4 @@ tests/visual/baseline/
 tests/visual/current/
 tests/visual/diff/
 tests/visual/spacing/
+tests/perf/out/

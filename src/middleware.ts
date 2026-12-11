@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { hardenCookie } from './lib/supabase/cookie-options';
-import { SESSION_COOKIE, SESSION_MAX_SECONDS, accessClaims, isAllowedEmail, isSameOrigin, nowSeconds, readSessionToken, signToken, tokenCookie, type SessionToken } from './lib/admin/session-token';
+import { SESSION_COOKIE, SESSION_MAX_SECONDS, isAllowedEmail, isSameOrigin, nowSeconds, readSessionToken, signToken, tokenCookie, type SessionToken } from './lib/admin/session-token';
 
 /** Admin pages for people who are not signed in. */
 const SIGNED_OUT_PAGES = ['/admin/login', '/admin/forgot-password', '/admin/reset-password', '/admin/auth/confirm'];
@@ -58,12 +58,14 @@ export async function middleware(request: NextRequest) {
   const hadSession = request.cookies.has(SESSION_COOKIE);
   let unreachable = false;
   if (session) {
-    const { data, error } = await db.auth.getUser();
+    // getClaims refreshes an expired access token, then checks its signature against Supabase's
+    // published keys (fetched once, then kept in memory) without a round trip to Supabase Auth.
+    // The page itself still asks Supabase Auth (requireAdmin), so a session ended elsewhere is
+    // refused there.
+    const { data, error } = await db.auth.getClaims();
     unreachable = error?.name === 'AuthRetryableFetchError';
-    if (data.user?.id === session.u && isAllowedEmail(data.user.email)) {
-      const { data: current } = await db.auth.getSession();
-      if (accessClaims(current.session?.access_token).session_id === session.s) return keepAlive(response, session);
-    }
+    const claims = data?.claims;
+    if (claims?.sub === session.u && isAllowedEmail(claims.email) && claims.session_id === session.s) return keepAlive(response, session);
   }
 
   // Over time or not allowed: end the Supabase session too, not only the cookies.

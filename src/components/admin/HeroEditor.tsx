@@ -5,6 +5,7 @@ import { MAX_ALT, parseHeroInput, type HeroErrors } from '@/lib/hero';
 import { MAX_UPLOAD_BYTES } from '@/lib/admin/media';
 import { LivePreview } from './LivePreview';
 import { prepareImage } from './prepare-image';
+import { thumbUrl } from '@/lib/thumb';
 
 const MB = 1024 * 1024;
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -95,7 +96,7 @@ export function ImagePicker(props: {
       <div className="adm-image">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="adm-thumb" src={value} alt="" />
+          <img className="adm-thumb" src={thumbUrl(value)} alt="" decoding="async" />
         ) : (
           <span className="adm-thumb" aria-hidden="true" />
         )}

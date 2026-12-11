@@ -4,6 +4,12 @@ import { usePathname } from 'next/navigation';
 import { AdminIcon } from './AdminIcon';
 import { AdminNav, pageTitle } from './AdminNav';
 
+/** The 1600 px logo (1.5 MB), resized by the image optimizer for its 34 px slot. */
+const logo = (w: number) => `/_next/image?url=%2Fassets%2Fkumaran_logo.png&w=${w}&q=75`;
+const LOGO_48 = logo(48);
+const LOGO_96 = logo(96);
+const LOGO_128 = logo(128);
+
 interface Props {
   email: string;
   /** The sign-out form (a server action), rendered by the server layout. */
@@ -52,7 +58,7 @@ export function AdminShell({ email, signOut, children }: Props) {
         <div className="adm-side-head">
           <div className="adm-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/kumaran_logo.png" alt="" width={34} height={34} />
+            <img src={LOGO_96} srcSet={`${LOGO_48} 1x, ${LOGO_96} 2x, ${LOGO_128} 3x`} alt="" width={34} height={34} />
             <div>
               Kumaran Elite Travels<span>Website admin</span>
             </div>
