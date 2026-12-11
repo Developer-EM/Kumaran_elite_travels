@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'About' };
 export default async function AboutEditor() {
   const { db } = await requireAdmin();
   const docLoad = loadPageDoc(db, 'about');
-  // Until the page has a page_hero row, its hero is the banner kept in page_content.
+  // Until the page has a page_hero row, its hero is the banner and texts kept in page_content.
   const [doc, hero] = await Promise.all([docLoad, loadPageHeroForAdmin(db, 'about', docLoad)]);
   const fields = [...PAGE_DOCS.about.fields];
   return (

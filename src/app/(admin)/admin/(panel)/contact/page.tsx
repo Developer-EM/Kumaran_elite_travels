@@ -14,11 +14,13 @@ export const metadata: Metadata = { title: 'Contact settings' };
 
 export default async function ContactEditor() {
   const { db } = await requireAdmin();
+  const pageLoad = loadPageDoc(db, 'contact');
   const [info, page, settings, hero] = await Promise.all([
     loadSingleton(db, 'contact_info'),
-    loadPageDoc(db, 'contact'),
+    pageLoad,
     loadPageDoc(db, 'site_settings'),
-    loadPageHeroForAdmin(db, 'contact'),
+    // Its page document holds the hero texts shown until the Page hero card saves its own.
+    loadPageHeroForAdmin(db, 'contact', pageLoad),
   ]);
   const pageFields = [...PAGE_DOCS.contact.fields];
   const phones = (Array.isArray(info?.phones) ? info.phones : []) as { display?: string }[];

@@ -3,11 +3,24 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { MAX_ALT } from '@/lib/hero';
 import { DEFAULT_INTERVAL, MAX_INTERVAL, MAX_SLIDES, MIN_INTERVAL, MIN_SLIDES, type BannerErrors } from '@/lib/about-banner';
 import { PAGE_HERO_PAGES, parsePageHeroInput, type PageHero, type PageHeroKey } from '@/lib/page-hero';
+import {
+  findHighlight,
+  MAX_BUTTON_LABEL,
+  MAX_DESCRIPTION,
+  MAX_EYEBROW,
+  MAX_HEADING,
+  MAX_TRUST_ITEMS,
+  MAX_TRUST_TEXT,
+  TRUST_ICON,
+  type HeroButton,
+  type PageHeroText,
+} from '@/lib/page-hero-text';
 import { ImagePicker } from './HeroEditor';
 import { LivePreview } from './LivePreview';
 
 type Toast = { ok: boolean; text: string } | null;
 type Slide = { key: number; image: string | null; alt: string };
+type TrustRow = { key: number; text: string; icon: string };
 
 const SIZE_HELP = 'Landscape, ideally 1920 px wide or more. JPEG, PNG or WebP, up to 5 MB, saved as WebP.';
 
@@ -18,12 +31,24 @@ function FieldError({ text }: { text?: string }) {
   return text ? <span className="adm-error">{text}</span> : null;
 }
 
+/** "12 / 120 characters", shown under a text field. */
+const count = (v: string, max: number) => `${v.trim().length} / ${max} characters`;
+
+/** The button slots a page's hero has: its saved or current buttons, padded with hidden empty ones. */
+function buttonSlots(list: HeroButton[], n: number): HeroButton[] {
+  const out = list.slice(0, n).map((b) => ({ ...b }));
+  while (out.length < n) out.push({ label: '', href: '', show: false });
+  return out;
+}
+
 /**
  * "Page hero" card of the About, Services, Packages, Destinations, Gallery, Vehicles and Contact
- * modules: one image (plus optional phone image) or a 2–6 image slideshow, an on/off switch, and the
- * live preview of the real page. Saved through PUT /api/admin/page-hero/<page>.
+ * modules: one image (plus optional phone image) or a 2–6 image slideshow, an on/off switch, the
+ * hero's texts (eyebrow, heading with highlighted words, description; buttons and the trust row on
+ * the pages that have them), and the live preview of the real page. Saved through
+ * PUT /api/admin/page-hero/<page>.
  */
-export function PageHeroEditor({ pageKey, initial }: { pageKey: PageHeroKey; initial: PageHero }) {
+export function PageHeroEditor({ pageKey, initial, initialText }: { pageKey: PageHeroKey; initial: PageHero; initialText: PageHeroText }) {
   const page = PAGE_HERO_PAGES[pageKey];
   const baseId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -41,6 +66,14 @@ export function PageHeroEditor({ pageKey, initial }: { pageKey: PageHeroKey; ini
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [armed, setArmed] = useState<number | null>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
+  const [eyebrow, setEyebrow] = useState(initialText.eyebrow);
+  const [heading, setHeading] = useState(initialText.heading);
+  const [highlight, setHighlight] = useState(initialText.highlight);
+  const [description, setDescription] = useState(initialText.description);
+  const [buttons, setButtons] = useState<HeroButton[]>(() => buttonSlots(initialText.buttons, page.parts.buttons));
+  const [trustEnabled, setTrustEnabled] = useState(initialText.trust_enabled);
+  const [trust, setTrust] = useState<TrustRow[]>(() => initialText.trust.map((t) => ({ key: nextKey++, ...t })));
+  const highlightMissing = highlight.trim() !== '' && heading.trim() !== '' && !findHighlight(heading, highlight);
 
   const onBusy = (busy: boolean) => setBusyCount((n) => Math.max(0, n + (busy ? 1 : -1)));
   const announce = (text: string) => {
@@ -55,12 +88,22 @@ export function PageHeroEditor({ pageKey, initial }: { pageKey: PageHeroKey; ini
     image_alt: imageAlt,
     slides: slides.map((s) => ({ image: s.image ?? '', alt: s.alt })),
     interval: Number(interval),
+    eyebrow,
+    heading,
+    highlight,
+    description,
+    buttons,
+    trust_enabled: trustEnabled,
+    trust: trust.map((t) => ({ text: t.text, icon: t.icon })),
   };
 
-  // Uploads, reordering and switches change state without an input event: tell the live preview.
+  // Uploads, reordering, switches and list changes change state without an input event: tell the live preview.
   useEffect(() => {
     formRef.current?.dispatchEvent(new Event('change', { bubbles: true }));
-  }, [enabled, mode, image, imageMobile, slides]);
+  }, [enabled, mode, image, imageMobile, slides, buttons, trustEnabled, trust]);
+
+  const updateButton = (i: number, patch: Partial<HeroButton>) => setButtons((list) => list.map((b, n) => (n === i ? { ...b, ...patch } : b)));
+  const updateTrust = (i: number, text: string) => setTrust((list) => list.map((t, n) => (n === i ? { ...t, text } : t)));
 
   useEffect(() => {
     if (!toast) return;
@@ -98,7 +141,7 @@ export function PageHeroEditor({ pageKey, initial }: { pageKey: PageHeroKey; ini
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const check = parsePageHeroInput(payload);
+    const check = parsePageHeroInput(pageKey, payload);
     if (Object.keys(check.errors).length) {
       setErrors(check.errors);
       setToast({ ok: false, text: 'Not saved — please fix the highlighted fields.' });
@@ -265,6 +308,127 @@ export function PageHeroEditor({ pageKey, initial }: { pageKey: PageHeroKey; ini
             </div>
           </>
         )}
+
+        <fieldset className="adm-fieldset">
+          <legend className="adm-legend">Text</legend>
+          <span className="adm-help">Plain text: anything typed is shown as written. The breadcrumb and page title for search engines stay automatic.</span>
+
+          <div className="adm-field">
+            <label htmlFor={`${baseId}-eyebrow`}>Eyebrow label</label>
+            <input id={`${baseId}-eyebrow`} className="adm-input" value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} />
+            <span className="adm-help">
+              The small line above the heading, for example “{page.text.eyebrow}”. Leave empty to show that original text. {count(eyebrow, MAX_EYEBROW)}
+            </span>
+            <FieldError text={errors.eyebrow} />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor={`${baseId}-heading`}>Heading (required)</label>
+            <input id={`${baseId}-heading`} className="adm-input" value={heading} onChange={(e) => setHeading(e.target.value)} aria-required="true" />
+            <span className="adm-help">{count(heading, MAX_HEADING)}</span>
+            <FieldError text={errors.heading} />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor={`${baseId}-highlight`}>Highlighted words (optional)</label>
+            <input id={`${baseId}-highlight`} className="adm-input" value={highlight} onChange={(e) => setHighlight(e.target.value)} aria-describedby={`${baseId}-highlight-help`} />
+            <span className="adm-help" id={`${baseId}-highlight-help`}>
+              The part of the heading shown in gold. Type it exactly as it appears in the heading.
+            </span>
+            {highlightMissing ? (
+              <span className="adm-error" role="status">
+                These words are not in the heading, so nothing will be highlighted.
+              </span>
+            ) : null}
+            <FieldError text={errors.highlight} />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor={`${baseId}-description`}>Description</label>
+            <textarea id={`${baseId}-description`} className="adm-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <span className="adm-help">Leave empty to show the original text. {count(description, MAX_DESCRIPTION)}</span>
+            <FieldError text={errors.description} />
+          </div>
+
+          {buttons.length ? (
+            <ol className="adm-slides" aria-label="Buttons">
+              {buttons.map((b, i) => (
+                <li key={i} className="adm-slide">
+                  <div className="adm-slide-head">
+                    <strong>Button {i + 1}</strong>
+                    <label className="adm-check">
+                      <input type="checkbox" checked={b.show} onChange={(e) => updateButton(i, { show: e.target.checked })} />
+                      Show
+                    </label>
+                  </div>
+                  <div className="adm-field">
+                    <label htmlFor={`${baseId}-btn-label-${i}`}>Button text</label>
+                    <input id={`${baseId}-btn-label-${i}`} className="adm-input" value={b.label} onChange={(e) => updateButton(i, { label: e.target.value })} />
+                    <span className="adm-help">{count(b.label, MAX_BUTTON_LABEL)}</span>
+                    <FieldError text={errors[`buttons.${i}.label`]} />
+                  </div>
+                  <div className="adm-field">
+                    <label htmlFor={`${baseId}-btn-href-${i}`}>Link</label>
+                    <input id={`${baseId}-btn-href-${i}`} className="adm-input" value={b.href} onChange={(e) => updateButton(i, { href: e.target.value })} placeholder="/contact" />
+                    <span className="adm-help">A page of this site, such as /contact, or a full address starting with https://.</span>
+                    <FieldError text={errors[`buttons.${i}.href`]} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+
+          {page.parts.trust ? (
+            <>
+              <label className="adm-check">
+                <input type="checkbox" checked={trustEnabled} onChange={(e) => setTrustEnabled(e.target.checked)} />
+                Show the highlights row
+              </label>
+              <span className="adm-help">The short points shown in one row (for example “Safe &amp; Reliable”), up to {MAX_TRUST_ITEMS}.</span>
+              <ol className="adm-slides" aria-label="Highlights">
+                {trust.map((t, i) => (
+                  <li key={t.key} className="adm-slide">
+                    <div className="adm-field">
+                      <div className="adm-slide-head">
+                        <label htmlFor={`${baseId}-trust-${t.key}`}>Highlight {i + 1}</label>
+                        <div className="adm-row-actions">
+                          <button
+                            type="button"
+                            className="adm-link-btn"
+                            onClick={() => {
+                              setTrust((list) => list.filter((_, n) => n !== i));
+                              announce(`Highlight ${i + 1} removed.`);
+                            }}
+                            aria-label={`Remove highlight ${i + 1}`}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                      <input id={`${baseId}-trust-${t.key}`} className="adm-input" value={t.text} onChange={(e) => updateTrust(i, e.target.value)} />
+                      <span className="adm-help">{count(t.text, MAX_TRUST_TEXT)}</span>
+                      <FieldError text={errors[`trust.${i}.text`]} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <FieldError text={errors.trust} />
+              <div>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--ghost"
+                  onClick={() => setTrust((list) => [...list, { key: nextKey++, text: '', icon: TRUST_ICON }])}
+                  disabled={trust.length >= MAX_TRUST_ITEMS}
+                >
+                  Add highlight
+                </button>{' '}
+                <span className="adm-help">
+                  {trust.length} of {MAX_TRUST_ITEMS}
+                </span>
+              </div>
+            </>
+          ) : null}
+        </fieldset>
 
         <p ref={liveRef} className="adm-sr-only" aria-live="polite" />
 

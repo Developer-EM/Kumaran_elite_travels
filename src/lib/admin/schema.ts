@@ -322,11 +322,8 @@ const twoCtas = (prefix: string): Field[] => [
   { kind: 'cta', name: `${prefix}.actions.1`, label: 'Second button', required: true },
 ];
 
+// The top section's texts (eyebrow, heading, description) are edited in the Page hero card.
 export const CONTACT_PAGE_FIELDS: Field[] = [
-  { kind: 'section', label: 'Contact page — top section' },
-  { kind: 'text', name: 'hero.eyebrow', label: 'Eyebrow', max: 120 },
-  { kind: 'text', name: 'hero.title', label: 'Title', max: 200, help: 'Wrap words in *asterisks* for the gold accent.' },
-  { kind: 'textarea', name: 'hero.description', label: 'Description', rows: 3, max: 800 },
   { kind: 'section', label: 'Contact details block' },
   { kind: 'text', name: 'info.eyebrow', label: 'Eyebrow', max: 120 },
   { kind: 'text', name: 'info.title', label: 'Title', max: 200 },
@@ -353,12 +350,8 @@ const titled: PipeKey[] = [
 ];
 
 export const ABOUT_PAGE_FIELDS: Field[] = [
-  { kind: 'section', label: 'About page — banner texts and intro (the banner image is edited above)' },
-  { kind: 'text', name: 'hero.eyebrow', label: 'Eyebrow', max: 120 },
-  { kind: 'text', name: 'hero.title', label: 'Title', max: 200, help: 'Wrap words in *asterisks* for the gold accent.' },
-  { kind: 'textarea', name: 'hero.description', label: 'Description', rows: 3, max: 800 },
-  ...twoCtas('hero'),
-  { kind: 'pipe', name: 'hero.meta', label: 'Highlights', keys: iconText, help: ICON_HELP },
+  // The banner's image and texts, its buttons and the highlights row are edited in the Page hero card.
+  { kind: 'section', label: 'About page — other hero images and badge' },
   { kind: 'image', name: 'hero.image', label: 'Main image' },
   { kind: 'text', name: 'hero.image_alt', label: 'Main image description', max: 200 },
   { kind: 'image', name: 'hero.inset_image', label: 'Small image' },
