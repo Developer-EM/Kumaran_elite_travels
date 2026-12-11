@@ -11,15 +11,15 @@ two-factor code, if you have turned it on in **Account**).
 | Enquiries | Messages sent from the website's forms. |
 | Hero & home blocks | The Home page's top banner (image, video or slideshow) and its sections. |
 | Customer reviews | Reviews on the Home page. |
-| Vehicles, Packages, Services, Gallery, Destinations | The items on each page, **and that page's banner image** ("Page hero" card at the top). |
-| About | The About page's banner ("Page hero" card) and its texts and images. |
+| Vehicles, Packages, Services, Gallery, Destinations | The items on each page, **and that page's top section: banner image and texts** ("Page hero" card at the top). |
+| About | The About page's top section ("Page hero" card: banner, texts, buttons, highlights row) and its other texts and images. |
 | Images | Every image uploaded through the admin, with its web address. |
-| Contact settings | Phone numbers, WhatsApp, email, address and map; the top bar; the Contact page's texts **and its banner** ("Page hero" card). |
+| Contact settings | Phone numbers, WhatsApp, email, address and map; the top bar; the Contact page's texts; **its top section's texts and banner** ("Page hero" card). |
 | Account | Your email, password and two-factor authentication. |
 
 Lists show 50 items a page. Use **Next →** and **← Previous** under the list to see more.
 
-## Page banners ("Page hero" card)
+## Page tops ("Page hero" card): banner image and texts
 
 The About, Services, Packages, Destinations, Gallery, Vehicles and Contact pages each have a
 **Page hero** card at the top of their admin page. It works like the Home page's hero manager.
@@ -39,7 +39,8 @@ The About, Services, Packages, Destinations, Gallery, Vehicles and Contact pages
      them. Visitors who ask their device for less motion see only the first slide.
 3. **Alt text** — a short description of the photo for people who can't see it, and for Google.
    Optional, up to 200 characters.
-4. **Save hero**. A green message confirms the save. Only that page is updated, within a few
+4. **Text** — the words at the top of the page (see "Changing the texts" below).
+5. **Save hero**. A green message confirms the save. Only that page is updated, within a few
    seconds. If something is wrong, a red message says what, and the fields to fix are marked.
 
 **Images:** landscape, ideally **1920 px wide or more**. JPEG, PNG or WebP, up to 5 MB. Uploads
@@ -52,13 +53,65 @@ save. Switch between **Phone**, **Tablet** and **Desktop**. It loads when you sc
 If a banner image ever fails to load, the page shows its original image instead, so the banner is
 never empty.
 
+**Vehicles:** its top is the same full-width banner as the About page's: the image (or slideshow)
+fills the whole banner, behind the "Our fleet" title and its paragraph, on phones, tablets and
+computers. The category tabs sit on its bottom edge as before. Its default photo is the
+**Executive Sedan** (`/assets/sedan.jpg`); upload your own photo of the fleet in the card to replace
+it. A wide landscape photo works best: the banner is short and wide, so the middle of the photo
+is shown and the top and bottom are cropped.
+
+### Changing the texts
+
+Under the image controls, the **Text** part of the card edits the words at the top of the page:
+
+- **Eyebrow label** — the small gold line above the heading, such as "OUR FLEET". Up to 60
+  characters.
+- **Heading** — required, up to 120 characters.
+- **Highlighted words** — the part of the heading shown in gold, typed exactly as in the heading
+  (capital letters don't matter). If the words are not in the heading, the card says so and
+  nothing is highlighted. Leave it empty for no gold words.
+- **Description** — the paragraph under the heading, up to 400 characters. On the About page it
+  is the introduction kept with the hero (not shown on the page at the moment, as before).
+- **Buttons** (About: 2, Gallery: 1) — the text, the link and **Show**. A link is a page of this
+  site, such as `/contact`, or a full address starting with `https://`. Untick **Show** to hide a
+  button. About's buttons belong to its introduction, which the page does not show at the moment
+  (as before); Gallery's button is under its title.
+- **Highlights row** (About only) — the short points such as "Safe & Reliable", up to 5, each up to
+  60 characters. **Add highlight** and **Remove** change the list; **Show the highlights row**
+  turns the whole row on or off.
+
+Everything is plain text: if you type `<b>` it appears on the page as written, not as bold. An
+empty eyebrow label or description shows the page's original words. The breadcrumb and the
+page's title in Google stay automatic.
+
+The live preview follows your typing (half a second after you stop), so you can check the
+words fit before saving.
+
+| Page | Where the texts appear |
+| --- | --- |
+| About | Over the banner (label and heading); the highlights row under the story. |
+| Services, Packages, Destinations | Over the banner: label, heading, paragraph. |
+| Vehicles | Over the banner: label, heading, paragraph. |
+| Gallery | In the first tile of the photo wall: label, heading, paragraph, button. |
+| Contact | In the card over the map: label, heading, paragraph. |
+
+About and Contact used to have these texts in their page's own form further down; they are now
+edited only in the Page hero card.
+
 ### Before the first use (one time, for whoever manages the database)
 
-The banners are stored in a new table. Run
-`supabase/migrations/20261211000000_page_hero.sql` once in the Supabase SQL Editor. It creates
-the table and fills it with the images the pages use today, so the website looks exactly the
-same afterwards. Running it again changes nothing. Until it has run, each Page hero card shows a
-red notice, and saving explains what is missing. The website keeps its current banners meanwhile.
+The banners and texts are stored in one table. Run these once, in this order, in the Supabase SQL
+Editor:
+
+1. `supabase/migrations/20261211000000_page_hero.sql` — creates the table with the images the
+   pages use today.
+2. `supabase/migrations/20261212000000_page_hero_text.sql` — adds the texts, filled with each
+   page's current words (About and Contact: the words from their page forms), and moves the
+   Vehicles banner to its new default photo.
+
+The website looks the same afterwards (apart from the new Vehicles banner). Running them again
+changes nothing. Until they have run, each Page hero card shows a red notice, and saving explains
+what is missing. The website keeps its current tops meanwhile.
 
 ## Speed
 
