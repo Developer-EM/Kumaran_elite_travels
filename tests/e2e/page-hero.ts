@@ -169,7 +169,14 @@ async function main() {
       await form.getByRole('button', { name: 'Delete slide 4' }).click();
       check('3 slides after deleting', (await slides.count()) === 3);
       await form.getByRole('button', { name: 'Move slide 3 up' }).click();
+      // Drag slide 1 by its handle onto slide 3. Use a tall window so both slides are on screen:
+      // Playwright would otherwise scroll after the mouse is down, and the browser would drag whatever
+      // landed under the pointer (a thumbnail) instead of the handle.
+      const viewport = page.viewportSize()!;
+      await page.setViewportSize({ width: viewport.width, height: 2000 });
+      await slides.nth(0).scrollIntoViewIfNeeded();
       await slides.nth(0).locator('.adm-drag').dragTo(slides.nth(2));
+      await page.setViewportSize(viewport);
       const alts = await slides.evaluateAll((els) => els.map((e) => (e.querySelectorAll('input.adm-input')[1] as HTMLInputElement).value));
       check('Order after button + drag: Blue, Green, Red', JSON.stringify(alts) === JSON.stringify([`Blue ${RUN}`, `Green ${RUN}`, `Red ${RUN}`]), JSON.stringify(alts));
       await form.getByLabel('Change slide every (seconds)').fill('11');

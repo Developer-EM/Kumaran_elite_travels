@@ -25,8 +25,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ key
     return json({ ok: false, message: 'Invalid preview request.' }, 400);
   }
   const content = { ...(await getSiteContent()), pageHeroes: { [key]: hero } };
+  // The preview runs in a sandboxed frame, where the Contact page's Google Maps embed only throws
+  // errors: its frame stays (same layout) but stays empty. The preview is about the banner.
+  const html = withEnquiryContent(content, () => PAGE_HERO_RENDERERS[key](content)).replace(/(<iframe\b[^>]*?\ssrc=")https:\/\/(?:www\.|maps\.)?google\.[a-z.]+\/maps[^"]*"/g, '$1about:blank"');
   return new Response(
-    withEnquiryContent(content, () => PAGE_HERO_RENDERERS[key](content)),
+    html,
     { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } },
   );
 }
