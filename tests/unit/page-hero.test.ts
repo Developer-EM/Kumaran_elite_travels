@@ -31,22 +31,31 @@ test('normalizePageHero: a missing row or broken values fall back to the page’
   assert.equal(fromRow.interval, 8);
 });
 
+const TEXT = { eyebrow: 'E', heading: 'A heading', highlight: '', description: '', buttons: [], trust_enabled: false, trust: [] };
+
 test('parsePageHeroInput: switch required; an image only when the banner is shown', () => {
-  assert.ok(parsePageHeroInput({ mode: 'single', image: '/a.jpg', slides: [], interval: 5 }).errors.enabled);
-  assert.deepEqual(parsePageHeroInput({ enabled: false, mode: 'single', image: '', slides: [], interval: 5 }).errors, {});
-  assert.ok(parsePageHeroInput({ enabled: true, mode: 'single', image: '', slides: [], interval: 5 }).errors.image);
-  assert.ok(parsePageHeroInput({ enabled: true, mode: 'slideshow', image: '/a.jpg', slides: [{ image: '/a.jpg', alt: '' }], interval: 5 }).errors.slides);
+  assert.ok(parsePageHeroInput('services', { ...TEXT, mode: 'single', image: '/a.jpg', slides: [], interval: 5 }).errors.enabled);
+  assert.deepEqual(parsePageHeroInput('services', { ...TEXT, enabled: false, mode: 'single', image: '', slides: [], interval: 5 }).errors, {});
+  assert.ok(parsePageHeroInput('services', { ...TEXT, enabled: true, mode: 'single', image: '', slides: [], interval: 5 }).errors.image);
+  assert.ok(parsePageHeroInput('services', { ...TEXT, enabled: true, mode: 'slideshow', image: '/a.jpg', slides: [{ image: '/a.jpg', alt: '' }], interval: 5 }).errors.slides);
   const seven = Array.from({ length: 7 }, (_, i) => ({ image: `/s${i}.jpg`, alt: '' }));
-  assert.ok(parsePageHeroInput({ enabled: true, mode: 'slideshow', image: '/a.jpg', slides: seven, interval: 5 }).errors.slides);
-  assert.ok(parsePageHeroInput({ enabled: true, mode: 'single', image: '/a.jpg', slides: [], interval: 60 }).errors.interval);
-  assert.ok(parsePageHeroInput({ enabled: true, mode: 'single', image: '/a.jpg', image_alt: 'x'.repeat(500), slides: [], interval: 5 }).errors.image_alt);
+  assert.ok(parsePageHeroInput('services', { ...TEXT, enabled: true, mode: 'slideshow', image: '/a.jpg', slides: seven, interval: 5 }).errors.slides);
+  assert.ok(parsePageHeroInput('services', { ...TEXT, enabled: true, mode: 'single', image: '/a.jpg', slides: [], interval: 60 }).errors.interval);
+  assert.ok(parsePageHeroInput('services', { ...TEXT, enabled: true, mode: 'single', image: '/a.jpg', image_alt: 'x'.repeat(500), slides: [], interval: 5 }).errors.image_alt);
 });
 
 test('pageHeroRow: column names, no extra fields', () => {
-  const row = pageHeroRow('about', { ...defaultPageHero('about'), slides: [{ image: '/a.jpg', alt: 'A', width: 10 } as never] });
-  assert.deepEqual(Object.keys(row).sort(), ['enabled', 'image', 'image_alt', 'image_mobile', 'interval_seconds', 'mode', 'page_key', 'slides']);
+  const row = pageHeroRow('about', { ...defaultPageHero('about'), ...PAGE_HERO_PAGES.about.text, slides: [{ image: '/a.jpg', alt: 'A', width: 10 } as never] });
+  assert.deepEqual(Object.keys(row).sort(), [
+    'buttons', 'description', 'enabled', 'eyebrow', 'heading', 'highlight', 'image', 'image_alt', 'image_mobile', 'interval_seconds', 'mode', 'page_key', 'slides', 'trust_enabled', 'trust_items',
+  ]);
   assert.deepEqual(row.slides, [{ image: '/a.jpg', alt: 'A' }]);
-  assert.equal(pageHeroRow('contact', { ...defaultPageHero('contact'), image: '' }).image, null);
+  assert.equal(pageHeroRow('contact', { ...defaultPageHero('contact'), ...PAGE_HERO_PAGES.contact.text, image: '' }).image, null);
+  // Pages without buttons or a trust row store none.
+  const plain = pageHeroRow('services', { ...defaultPageHero('services'), ...PAGE_HERO_PAGES.services.text, description: '' });
+  assert.equal(plain.buttons, null);
+  assert.equal(plain.trust_items, null);
+  assert.equal(plain.description, null);
 });
 
 // --- Public pages -------------------------------------------------------------------------------
@@ -75,8 +84,9 @@ test('pages: switched off, no banner image; Contact and Gallery show none by def
     assert.match(off, /class="kb-banner/, key);
   }
   const veh = render('vehicles', withHero('vehicles', { enabled: false }));
-  assert.doesNotMatch(veh, /veh-hero-media/);
-  assert.match(veh, /veh-hero-grid veh-hero-grid--text/);
+  assert.doesNotMatch(veh, /about-banner-media|veh-hero-media/);
+  assert.match(veh, /<div class="about-banner veh-banner">/);
+  assert.match(veh, /Well-Maintained <span class="gold-accent">Vehicles<\/span> for Every Trip/);
   for (const key of ['contact', 'gallery'] as const) assert.doesNotMatch(render(key, seedContent), /page-hero-banner/, key);
 });
 
@@ -103,4 +113,90 @@ test('pages: slideshow markup (slides, dots, later slides lazy) and escaped alt 
   assert.equal(out.match(/data-src="/g)?.length, 2);
   assert.doesNotMatch(out, /<script>alert/);
   assert.match(out, /&quot;&gt;&lt;script&gt;/);
+});
+
+// --- Hero texts -----------------------------------------------------------------------------------
+import { findHighlight, mergeHeroText, normalizeStoredText, parseHeroTextInput, splitStarTitle } from '../../src/lib/page-hero-text';
+import { defaultHeroText, heroTitle, resolveHeroText } from '../../src/views/page-hero';
+
+test('splitStarTitle / findHighlight: "*words*" and case-insensitive matching', () => {
+  assert.deepEqual(splitStarTitle('Connect With *Kumaran Elite* Travels'), { heading: 'Connect With Kumaran Elite Travels', highlight: 'Kumaran Elite' });
+  assert.deepEqual(splitStarTitle('No accent'), { heading: 'No accent', highlight: '' });
+  assert.deepEqual(findHighlight('South India Tour Packages', 'tour packages'), { start: 12, end: 25 });
+  assert.equal(findHighlight('South India Tour Packages', 'Kerala'), null);
+  assert.equal(findHighlight('South India', '  '), null);
+});
+
+test('heroTitle: highlight in gold, none when not in the heading, HTML always escaped', () => {
+  assert.equal(String(heroTitle({ heading: 'Complete Travel & Taxi Services in Trichy', highlight: 'Taxi Services' })), 'Complete Travel &amp; <span class="gold-accent">Taxi Services</span> in Trichy');
+  assert.equal(String(heroTitle({ heading: 'Plain heading', highlight: 'missing' })), 'Plain heading');
+  const evil = String(heroTitle({ heading: '<img src=x onerror=alert(1)> <b>Bold</b>', highlight: '<b>' }));
+  assert.doesNotMatch(evil, /<img|<b>/);
+  assert.match(evil, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+test('parseHeroTextInput: heading required and ≤120, label ≤60, description ≤400, links checked', () => {
+  const parts = { buttons: 2, trust: true };
+  const ok = { eyebrow: 'X', heading: 'H', highlight: 'Z', description: 'D', buttons: [], trust_enabled: true, trust: [] };
+  assert.deepEqual(parseHeroTextInput(ok, parts).errors, {}, 'a highlight not in the heading is not an error');
+  assert.ok(parseHeroTextInput({ ...ok, heading: '   ' }, parts).errors.heading);
+  assert.ok(parseHeroTextInput({ ...ok, heading: 'h'.repeat(121) }, parts).errors.heading);
+  assert.deepEqual(parseHeroTextInput({ ...ok, heading: 'h'.repeat(120) }, parts).errors, {});
+  assert.ok(parseHeroTextInput({ ...ok, eyebrow: 'e'.repeat(61) }, parts).errors.eyebrow);
+  assert.ok(parseHeroTextInput({ ...ok, description: 'd'.repeat(401) }, parts).errors.description);
+  const btn = (b: object) => parseHeroTextInput({ ...ok, buttons: [b] }, parts).errors;
+  assert.deepEqual(btn({ label: 'Go', href: '/contact', show: true }), {});
+  assert.deepEqual(btn({ label: 'Go', href: 'https://wa.me/91', show: true }), {});
+  assert.deepEqual(btn({ label: '', href: '', show: false }), {}, 'a hidden empty button is fine');
+  assert.ok(btn({ label: 'Go', href: 'javascript:alert(1)', show: true })['buttons.0.href']);
+  assert.ok(btn({ label: 'Go', href: '//evil.example', show: true })['buttons.0.href']);
+  assert.ok(btn({ label: '', href: '/x', show: true })['buttons.0.label']);
+  const six = Array.from({ length: 6 }, (_, i) => ({ text: `T${i}` }));
+  assert.ok(parseHeroTextInput({ ...ok, trust: six }, parts).errors.trust);
+  assert.ok(parseHeroTextInput({ ...ok, trust: [{ text: '' }] }, parts).errors['trust.0.text']);
+  // A page without buttons or a trust row: whatever is sent for them is dropped.
+  const plain = parseHeroTextInput({ ...ok, buttons: [{ label: 'x', href: 'bad', show: true }], trust: six }, { buttons: 0, trust: false });
+  assert.deepEqual(plain.errors, {});
+  assert.deepEqual(plain.data.buttons, []);
+  assert.deepEqual(plain.data.trust, []);
+});
+
+test('stored texts over the current text; empty values fall back', () => {
+  const base = PAGE_HERO_PAGES.packages.text;
+  assert.deepEqual(mergeHeroText(base, normalizeStoredText({ heading: '', eyebrow: null })), base);
+  const m = mergeHeroText(base, normalizeStoredText({ heading: 'New heading', description: '  ' }));
+  assert.equal(m.heading, 'New heading');
+  assert.equal(m.highlight, '', 'the old highlight does not carry over to a new heading');
+  assert.equal(m.description, base.description);
+  assert.deepEqual(normalizeStoredText({ trust_items: [{ text: 'A' }], trust_enabled: false }), { trust: [{ text: 'A', icon: 'fas fa-check-circle' }], trust_enabled: false });
+});
+
+test('defaultHeroText: About and Contact read their page documents', () => {
+  const about = defaultHeroText('about', seedContent);
+  assert.equal(about.heading, "Trichy's Trusted Partner for South India Journeys");
+  assert.equal(about.highlight, 'South India');
+  assert.equal(about.buttons.length, 2);
+  assert.equal(about.trust.length, 3);
+  assert.deepEqual(defaultHeroText('about', seedContent), PAGE_HERO_PAGES.about.text, 'code default = seed document');
+  assert.deepEqual(defaultHeroText('contact', seedContent), PAGE_HERO_PAGES.contact.text);
+  const edited = { ...seedContent, contactPage: { ...seedContent.contactPage, hero: { ...seedContent.contactPage.hero, title: 'Talk *To Us*' } } };
+  assert.deepEqual([resolveHeroText('contact', edited).heading, resolveHeroText('contact', edited).highlight], ['Talk To Us', 'To Us']);
+});
+
+test('pages: saved texts are shown, escaped; buttons and trust row follow their switches', () => {
+  const text = { eyebrow: 'NEW <LABEL>', heading: 'Brand New Heading', highlight: 'New', description: 'Desc <b>x</b>' };
+  for (const key of PAGE_HERO_KEYS) {
+    const out = render(key, withHero(key, { text }));
+    assert.match(out, /NEW &lt;LABEL&gt;/, key);
+    assert.match(out, /Brand <span class="gold-accent">New<\/span> Heading/, key);
+    assert.match(out, /Desc &lt;b&gt;x&lt;\/b&gt;/, key);
+  }
+  const about = render('about', withHero('about', { text: { buttons: [{ label: 'Call', href: '/contact', show: true }, { label: 'Hidden', href: '/x', show: false }], trust_enabled: false, trust: [{ text: 'Fast', icon: 'fas fa-bolt' }] } }));
+  assert.match(about, />Call</);
+  assert.doesNotMatch(about, /Hidden/);
+  assert.doesNotMatch(about, /about-trust/);
+  const aboutTrust = render('about', withHero('about', { text: { trust_enabled: true, trust: [{ text: 'Fast', icon: 'fas fa-bolt' }] } }));
+  assert.match(aboutTrust, /<i class="fas fa-bolt" aria-hidden="true"><\/i> Fast/);
+  const gallery = render('gallery', withHero('gallery', { text: { buttons: [{ label: 'See fleet', href: '/vehicles', show: true }] } }));
+  assert.match(gallery, /<a href="\/vehicles" class="btn-pill-gold gl-btn">See fleet<\/a>/);
 });
