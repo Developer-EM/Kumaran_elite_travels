@@ -15,12 +15,13 @@ export const metadata: Metadata = { title: 'Contact settings' };
 export default async function ContactEditor() {
   const { db } = await requireAdmin();
   const pageLoad = loadPageDoc(db, 'contact');
-  const [info, page, settings, hero] = await Promise.all([
+  const [info, page, settings, hero, bookingHero] = await Promise.all([
     loadSingleton(db, 'contact_info'),
     pageLoad,
     loadPageDoc(db, 'site_settings'),
     // Its page document holds the hero texts shown until the Page hero card saves its own.
     loadPageHeroForAdmin(db, 'contact', pageLoad),
+    loadPageHeroForAdmin(db, 'booking'),
   ]);
   const pageFields = [...PAGE_DOCS.contact.fields];
   const phones = (Array.isArray(info?.phones) ? info.phones : []) as { display?: string }[];
@@ -65,6 +66,8 @@ export default async function ContactEditor() {
         <p className="adm-card-help">Headings and texts on the public Contact page.</p>
         <EntityForm fields={pageFields} initial={toFormValues(pageFields, page)} action={savePageDoc.bind(null, 'contact', '/admin/contact')} submitLabel="Save Contact page texts" idPrefix="page" />
       </div>
+      {/* The Booking page (/booking): its banner and texts. Its form uses the WhatsApp number above. */}
+      <PageHeroCard pageKey="booking" loaded={bookingHero} />
     </PhoneSyncProvider>
   );
 }

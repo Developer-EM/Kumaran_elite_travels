@@ -36,7 +36,7 @@ export default async function EnquiriesList({ searchParams }: { searchParams: Se
         <div>
           <h1>Enquiries</h1>
           <p className="adm-muted">
-            Sent from the website&apos;s &ldquo;Plan Your Journey&rdquo; form, newest first{total ? ` (${total} in all)` : ''}.
+            Sent from the website&apos;s &ldquo;Plan Your Journey&rdquo; form and the Booking page (marked Booking), newest first{total ? ` (${total} in all)` : ''}.
           </p>
         </div>
       </div>
@@ -76,7 +76,15 @@ export default async function EnquiriesList({ searchParams }: { searchParams: Se
                   <td>
                     <a href={`tel:+${phoneDigits(r.phone)}`}>{r.phone}</a>
                   </td>
-                  <td>{r.service ?? ''}</td>
+                  <td>
+                    {r.service ?? ''}
+                    {r.source === 'booking' ? (
+                      <>
+                        {' '}
+                        <span className="adm-badge adm-badge--on">Booking</span>
+                      </>
+                    ) : null}
+                  </td>
                   <td>{formatDate(r.travel_date)}</td>
                   <td>{routeOf(r)}</td>
                   <td>{travellersOf(r)}</td>

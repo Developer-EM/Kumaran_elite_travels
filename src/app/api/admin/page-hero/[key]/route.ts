@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ key: string }> };
 const MIGRATION = 'The database needs an update first: run supabase/migrations/20261211000000_page_hero.sql (if not done yet), then 20261212000000_page_hero_text.sql, in the Supabase SQL Editor.';
+const BOOKING_MIGRATION = 'The database needs an update before the Booking page hero can be saved: run supabase/migrations/20261213000000_booking_page_hero.sql in the Supabase SQL Editor.';
 
 /** One page's hero (admin only). */
 export async function GET(request: Request, { params }: Params) {
@@ -37,6 +38,8 @@ export async function PUT(request: Request, { params }: Params) {
   const { error } = await admin.db.from('page_hero').upsert(pageHeroRow(key, data));
   if (error) {
     console.error(`[admin] page hero "${key}" save failed:`, error.message);
+    // The Booking page's row is allowed only after its migration (the page_key check).
+    if (/page_key_check/i.test(error.message)) return json({ ok: false, message: BOOKING_MIGRATION }, 500);
     const missing = /page_hero|does not exist|schema cache/i.test(error.message);
     return json({ ok: false, message: missing ? MIGRATION : 'The hero could not be saved. Please try again.' }, 500);
   }
