@@ -432,3 +432,100 @@ input[type='color'].adm-input { width: 72px; height: 44px; padding: 4px; cursor:
 .adm-nowrap { white-space: nowrap; }
 /* Short forms: the button stays below the fields instead of following the screen. */
 .adm-actions--static { position: static; }
+
+/* ---------------------------------------------------------------------------------------------
+   Enquiries list and enquiry page (/admin/enquiries): fixed column widths, no breaking of phone
+   numbers and dates, sticky Actions column when the table scrolls, cards below 900 px, deletes.
+   --------------------------------------------------------------------------------------------- */
+.adm-container:has(.adm-enq) { max-width: 1400px; } /* this page only: room for nine columns */
+.adm-enq:focus { outline: none; }
+.adm-enq-nowrap { white-space: nowrap; }
+.adm-enq-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.adm-enq-toolbar { display: none; }
+.adm-enq-bulk {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px;
+  border: 1px solid var(--a-line-strong); border-radius: var(--a-radius-sm); background: #fffaf0;
+  position: sticky; top: calc(var(--a-topbar-h) + 8px); z-index: 6; font-size: 14px;
+}
+.adm-enq-bulk .adm-link-btn { min-height: 40px; }
+
+.adm-enq-wrap { padding: 0; }
+.adm-enq-table { table-layout: fixed; min-width: 1100px; font-size: 13px; }
+.adm-enq-table th, .adm-enq-table td { padding: 10px 8px; vertical-align: top; overflow-wrap: anywhere; }
+.adm-enq-table th:first-child, .adm-enq-table td:first-child { padding-left: 12px; }
+.adm-enq-table th:last-child, .adm-enq-table td:last-child { padding-right: 12px; }
+.adm-enq-table thead th { vertical-align: middle; white-space: normal; overflow-wrap: normal; line-height: 1.3; } /* every label: 12 px / 600 / uppercase / muted (.adm-table); long labels wrap between words */
+.adm-enq-c-chk { width: 40px; }
+.adm-enq-c-received { width: 108px; }
+.adm-enq-c-name { width: 128px; }
+.adm-enq-c-phone { width: 128px; }
+.adm-enq-c-service { width: 140px; }
+.adm-enq-c-date { width: 100px; }
+.adm-enq-c-travellers { width: 100px; }
+.adm-enq-c-contact { width: 92px; }
+.adm-enq-c-actions { width: 150px; }
+.adm-enq-chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--a-gold); cursor: pointer; vertical-align: middle; }
+.adm-enq-chk input:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
+.adm-enq-received time { display: grid; }
+.adm-enq-time { color: var(--a-muted); font-size: 12px; white-space: nowrap; }
+.adm-enq-src { margin-top: 4px; padding: 2px 8px; font-size: 11px; }
+.adm-enq-src--contact { background: #eef2fb; color: #2f4f8f; }
+.adm-enq-buttons { display: flex; gap: 6px; flex-wrap: nowrap; }
+.adm-enq-table .adm-enq-actions { position: sticky; right: 0; background: var(--a-surface); box-shadow: inset 1px 0 0 var(--a-line); z-index: 1; }
+.adm-enq-table thead .adm-enq-actions { background: #faf9f6; }
+.adm-enq-table tbody tr:hover .adm-enq-actions { background: #fbfaf6; }
+.adm-enq-table tbody tr[aria-selected='true'], .adm-enq-table tbody tr[aria-selected='true'] .adm-enq-actions { background: #fffaf0; }
+.adm-enq-table tbody tr { transition: opacity 0.25s; }
+.adm-enq-table tbody tr.is-removing { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .adm-enq-table tbody tr { transition: none; } }
+.adm-enq-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.adm-enq-pages [aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+
+/* Below 900 px: one card per enquiry */
+@media (max-width: 899.98px) {
+  .adm-enq-toolbar { display: block; margin-bottom: 8px; }
+  .adm-enq-toolbar .adm-check { min-height: 44px; font-size: 14px; }
+  .adm-enq-wrap { background: none; border: 0; box-shadow: none; overflow: visible; }
+  .adm-enq-table, .adm-enq-table tbody { display: block; min-width: 0; background: none; font-size: 14px; }
+  .adm-enq-table colgroup, .adm-enq-table thead { display: none; }
+  .adm-enq-table tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr); position: relative; margin-bottom: 12px; padding: 12px 16px;
+    background: var(--a-surface); border: 1px solid var(--a-line); border-radius: var(--a-radius); box-shadow: var(--a-shadow);
+  }
+  .adm-enq-table tbody tr:hover { background: var(--a-surface); }
+  .adm-enq-table tbody tr > td, .adm-enq-table tbody tr:last-child > td { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px; padding: 5px 0; border: 0; }
+  .adm-enq-table td[data-label]::before { content: attr(data-label); color: var(--a-muted); font-size: 13px; }
+  .adm-enq-table .adm-enq-clamp { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+  .adm-enq-table td.adm-enq-name { order: -1; display: block; padding: 2px 52px 8px 0; font-size: 16px; }
+  .adm-enq-table td.adm-enq-name::before { content: none; }
+  .adm-enq-table td.adm-enq-chk { position: absolute; top: 4px; right: 4px; display: block; padding: 0; }
+  .adm-enq-chk label { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .adm-enq-chk input { width: 20px; height: 20px; }
+  .adm-enq-table td.adm-enq-received { order: 1; }
+  .adm-enq-received time { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+  .adm-enq-table td.adm-enq-actions { order: 2; position: static; display: block; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--a-line); box-shadow: none; background: none; }
+  .adm-enq-table tbody tr:hover .adm-enq-actions { background: none; }
+  .adm-enq-buttons .adm-btn { flex: 1 1 0; min-height: 44px; }
+  .adm-enq-src { margin: 0 0 0 8px; vertical-align: 1px; }
+  .adm-enq-table td[data-label='Service'] .adm-enq-clamp { display: inline; }
+}
+
+/* Enquiry page: label / value table that fits a phone */
+.adm-enq-detail th[scope='row'] { width: 30%; }
+.adm-enq-detail td { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 559.98px) {
+  .adm-enq-detail tr { display: grid; }
+  .adm-enq-detail th[scope='row'] { width: auto; padding-bottom: 0; border-bottom: 0; font-size: 13px; color: var(--a-muted); }
+  .adm-enq-detail td { padding-top: 4px; }
+}
+
+/* Confirmation dialog (ConfirmDialog) */
+.adm-dialog {
+  width: min(440px, calc(100vw - 32px)); max-width: none; padding: 24px; border: 0; border-radius: var(--a-radius);
+  background: var(--a-surface); color: var(--a-ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+.adm-dialog::backdrop { background: rgba(20, 20, 24, 0.5); }
+.adm .adm-dialog h2 { font-size: 18px; margin: 0 0 8px; padding: 0; border: 0; }
+.adm-dialog p { margin: 0 0 20px; color: var(--a-muted); font-size: 14px; overflow-wrap: anywhere; }
+.adm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 419.98px) { .adm-dialog-actions .adm-btn { flex: 1 1 0; } }

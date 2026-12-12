@@ -1,23 +1,25 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/admin/auth';
 import {
   ENQUIRIES_PER_PAGE,
   ENQUIRY_COLUMNS,
+  SOURCE_BADGES,
   formatDate,
-  formatReceived,
-  phoneDigits,
+  intlPhoneDigits,
+  receivedParts,
   routeOf,
   travellersOf,
   type EnquiryRow,
 } from '@/lib/admin/enquiries';
+import { EnquiriesList, type EnquiryListItem } from '@/components/admin/EnquiriesList';
 
 export const metadata: Metadata = { title: 'Enquiries' };
 
-type Search = Promise<{ page?: string }>;
+type Search = Promise<{ page?: string; deleted?: string }>;
 
-export default async function EnquiriesList({ searchParams }: { searchParams: Search }) {
-  const { page: pageParam } = await searchParams;
+export default async function EnquiriesPage({ searchParams }: { searchParams: Search }) {
+  const { page: pageParam, deleted } = await searchParams;
   const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const from = (page - 1) * ENQUIRIES_PER_PAGE;
   const { db } = await requireAdmin();
@@ -26,99 +28,46 @@ export default async function EnquiriesList({ searchParams }: { searchParams: Se
     .select(ENQUIRY_COLUMNS, { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(from, from + ENQUIRIES_PER_PAGE - 1);
-  const rows = (data ?? []) as unknown as EnquiryRow[];
-  const total = count ?? 0;
-  const pages = Math.max(1, Math.ceil(total / ENQUIRIES_PER_PAGE));
 
-  return (
-    <>
-      <div className="adm-head">
-        <div>
-          <h1>Enquiries</h1>
-          <p className="adm-muted">
-            Sent from the website&apos;s &ldquo;Plan Your Journey&rdquo; form and the Booking page (marked Booking), newest first{total ? ` (${total} in all)` : ''}.
-          </p>
+  if (error) {
+    return (
+      <>
+        <div className="adm-head">
+          <div>
+            <h1>Enquiries</h1>
+          </div>
         </div>
-      </div>
-      {error ? (
         <div className="adm-flash adm-flash--err" role="alert">
           Could not load enquiries: {error.message}
         </div>
-      ) : rows.length === 0 ? (
-        <div className="adm-card adm-empty">
-          <p>No enquiries yet.</p>
-        </div>
-      ) : (
-        <div className="adm-table-wrap adm-card" style={{ padding: 0 }}>
-          <table className="adm-table">
-            <thead>
-              <tr>
-                <th scope="col">Received</th>
-                <th scope="col">Name</th>
-                <th scope="col">Phone</th>
-                <th scope="col">Service</th>
-                <th scope="col">Travel date</th>
-                <th scope="col">Route / destination</th>
-                <th scope="col">Travellers</th>
-                <th scope="col">Contact by</th>
-                <th scope="col">
-                  <span className="adm-muted">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{formatReceived(r.created_at)}</td>
-                  <td>
-                    <Link href={`/admin/enquiries/${r.id}`}>{r.name || '(no name)'}</Link>
-                  </td>
-                  <td>
-                    <a href={`tel:+${phoneDigits(r.phone)}`}>{r.phone}</a>
-                  </td>
-                  <td>
-                    {r.service ?? ''}
-                    {r.source === 'booking' ? (
-                      <>
-                        {' '}
-                        <span className="adm-badge adm-badge--on">Booking</span>
-                      </>
-                    ) : null}
-                  </td>
-                  <td>{formatDate(r.travel_date)}</td>
-                  <td>{routeOf(r)}</td>
-                  <td>{travellersOf(r)}</td>
-                  <td>{String(r.details?.contact_method ?? '')}</td>
-                  <td>
-                    <div className="adm-row-actions">
-                      <Link href={`/admin/enquiries/${r.id}`} className="adm-btn adm-btn--ghost adm-btn--sm">
-                        View
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {pages > 1 ? (
-        <nav className="adm-row-actions" aria-label="Enquiry pages" style={{ marginTop: 16 }}>
-          {page > 1 ? (
-            <Link href={`/admin/enquiries?page=${page - 1}`} className="adm-btn adm-btn--ghost adm-btn--sm">
-              ← Newer
-            </Link>
-          ) : null}
-          <span className="adm-muted">
-            Page {page} of {pages}
-          </span>
-          {page < pages ? (
-            <Link href={`/admin/enquiries?page=${page + 1}`} className="adm-btn adm-btn--ghost adm-btn--sm">
-              Older →
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
-    </>
-  );
+      </>
+    );
+  }
+
+  const rows = (data ?? []) as unknown as EnquiryRow[];
+  const total = count ?? 0;
+  // Past the last page (e.g. after deletes): show the last page that has enquiries.
+  if (!rows.length && page > 1 && total > 0) redirect(`/admin/enquiries?page=${Math.ceil(total / ENQUIRIES_PER_PAGE)}`);
+
+  const items: EnquiryListItem[] = rows.map((r) => {
+    const received = receivedParts(r.created_at);
+    return {
+      id: r.id,
+      name: r.name ?? '',
+      phone: r.phone ?? '',
+      tel: intlPhoneDigits(r.phone),
+      receivedIso: r.created_at,
+      receivedDate: received.date,
+      receivedTime: received.time,
+      service: r.service ?? '',
+      source: r.source,
+      sourceLabel: SOURCE_BADGES[r.source] ?? r.source,
+      travelDate: formatDate(r.travel_date),
+      route: routeOf(r),
+      travellers: travellersOf(r),
+      contactBy: String(r.details?.contact_method ?? ''),
+    };
+  });
+
+  return <EnquiriesList key={page} rows={items} total={total} page={page} perPage={ENQUIRIES_PER_PAGE} flash={deleted ? 'Enquiry deleted' : undefined} />;
 }
