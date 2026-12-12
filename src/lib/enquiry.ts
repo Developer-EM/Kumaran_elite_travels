@@ -71,6 +71,32 @@ export const TRIP_FIELDS = {
 
 export type TripField = keyof typeof TRIP_FIELDS;
 
+/** Which kinds show and require each trip field: TRIP_FIELDS (the popup) or BOOKING_FIELDS (the Booking page). */
+export type FieldRules = Record<TripField, { show: readonly EnquiryKind[]; required: readonly EnquiryKind[] }>;
+
+const ALL_KINDS: EnquiryKind[] = ['airport', 'oneway', 'roundtrip', 'local', 'taxi', 'tour', 'group'];
+const NOT_ASKED = { show: [], required: [] };
+
+/**
+ * The Booking page form (/booking): pickup, travel date for every service; a drop location for
+ * every service except local sightseeing and tours (temple tours, tour packages, hotel assistance);
+ * pickup time, passengers and vehicle optional for all. Validated by parseEnquiry like the popup.
+ */
+export const BOOKING_FIELDS: FieldRules = {
+  pickup: { show: ALL_KINDS, required: ALL_KINDS },
+  drop: TRIP_FIELDS.drop,
+  destination: NOT_ASKED,
+  travel_date: { show: ALL_KINDS, required: ALL_KINDS },
+  travel_time: { show: ALL_KINDS, required: [] },
+  return_date: NOT_ASKED,
+  days: NOT_ASKED,
+  passengers: { show: ALL_KINDS, required: [] },
+  adults: NOT_ASKED,
+  children: NOT_ASKED,
+  vehicle: { show: ALL_KINDS, required: [] },
+  flight_number: NOT_ASKED,
+};
+
 export const LIMITS = {
   name: 80,
   phone: 20,
@@ -155,9 +181,14 @@ function addYears(date: string, years: number): string {
 
 /**
  * Validates one submission. `today` is India's date (todayInIndia()). Fields the chosen service
- * does not ask for are dropped, so a hidden field can never be required or stored.
+ * does not ask for are dropped, so a hidden field can never be required or stored. `rules`: the
+ * form's field rules (the popup's by default; the Booking page passes BOOKING_FIELDS).
  */
-export function parseEnquiry(input: Record<string, unknown>, today: string): { data: EnquiryData | null; errors: EnquiryErrors } {
+export function parseEnquiry(
+  input: Record<string, unknown>,
+  today: string,
+  rules: FieldRules = TRIP_FIELDS,
+): { data: EnquiryData | null; errors: EnquiryErrors } {
   const errors: EnquiryErrors = {};
   const name = cleanText(input.name, LIMITS.name);
   if (name.length < 2) errors.name = 'Please enter your name.';
@@ -172,8 +203,8 @@ export function parseEnquiry(input: Record<string, unknown>, today: string): { d
   if (!service) errors.service = 'Please choose a service.';
   const kind = service?.kind;
 
-  const shown = (f: TripField) => Boolean(kind && (TRIP_FIELDS[f].show as EnquiryKind[]).includes(kind));
-  const needed = (f: TripField) => Boolean(kind && (TRIP_FIELDS[f].required as EnquiryKind[]).includes(kind));
+  const shown = (f: TripField) => Boolean(kind && rules[f].show.includes(kind));
+  const needed = (f: TripField) => Boolean(kind && rules[f].required.includes(kind));
 
   const text = (f: TripField, max: number, label: string): string | null => {
     if (!shown(f)) return null;

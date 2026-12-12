@@ -22,16 +22,19 @@ export async function hashIp(ip: string): Promise<string> {
   return Array.from(sig.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Where an enquiry was sent from: the "Plan Your Journey" popup or the Booking page (/booking). */
+export type EnquirySource = 'enquiry' | 'booking';
+
 /**
- * True when this visitor or phone number has sent too many enquiries recently. If the check
- * itself fails the enquiry is let through (a lost customer enquiry costs more than one extra
- * message), and the failure is logged.
+ * True when this visitor or phone number has sent too many enquiries recently (counted per form:
+ * popup enquiries and bookings each have the limits above). If the check itself fails the enquiry
+ * is let through (a lost customer enquiry costs more than one extra message), and the failure is logged.
  */
-export async function isEnquiryRateLimited(ipHash: string, phone: string): Promise<boolean> {
+export async function isEnquiryRateLimited(ipHash: string, phone: string, source: EnquirySource = 'enquiry'): Promise<boolean> {
   const since = new Date(Date.now() - ENQUIRY_WINDOW_MINUTES * 60_000).toISOString();
   const db = serviceDb();
   const recent = (column: string, value: string) =>
-    db.from('enquiries').select('id', { count: 'exact', head: true }).eq('source', 'enquiry').eq(column, value).gte('created_at', since);
+    db.from('enquiries').select('id', { count: 'exact', head: true }).eq('source', source).eq(column, value).gte('created_at', since);
   const [byIp, byPhone] = await Promise.all([recent('details->>ip_hash', ipHash), recent('phone', phone)]);
   if (byIp.error || byPhone.error) {
     console.error('Enquiry rate-limit check failed:', byIp.error?.message ?? byPhone.error?.message);
@@ -41,7 +44,7 @@ export async function isEnquiryRateLimited(ipHash: string, phone: string): Promi
 }
 
 /** The row stored for one enquiry. Empty details are left out of the JSON. */
-export function enquiryRow(d: EnquiryData, meta: { ipHash: string; page: string | null }) {
+export function enquiryRow(d: EnquiryData, meta: { ipHash: string; page: string | null; source?: EnquirySource }) {
   const details: Record<string, string | number> = {};
   const put = (k: string, v: string | number | null) => {
     if (v !== null && v !== '') details[k] = v;
@@ -61,7 +64,7 @@ export function enquiryRow(d: EnquiryData, meta: { ipHash: string; page: string 
   put('ip_hash', meta.ipHash);
   const travellers = d.adults !== null || d.children !== null ? (d.adults ?? 0) + (d.children ?? 0) : null;
   return {
-    source: 'enquiry' as const,
+    source: meta.source ?? ('enquiry' as EnquirySource),
     name: d.name,
     phone: d.phone,
     service: d.service,
