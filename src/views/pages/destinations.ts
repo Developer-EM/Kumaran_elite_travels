@@ -63,7 +63,7 @@ ${list.map(
               <div class="dest-card-overlay"></div>
               <div class="dest-card-caption">
                 <span>${p.kicker}</span>
-                <h3><a href="/destinations/${p.slug}" class="ket-title-link">${p.name}</a></h3>
+                <h3><a href="#dest-${p.slug}" class="ket-title-link">${p.name}</a></h3>
               </div>
             </div>
             <div class="dest-card-body">

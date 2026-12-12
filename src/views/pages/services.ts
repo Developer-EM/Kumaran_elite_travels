@@ -72,7 +72,7 @@ ${list.map(
               <span class="service-card-tag">${s.tag_label}</span>
             </div>
             <div class="service-card-body">
-              <h3><a href="/services/${s.slug}" class="ket-title-link">${s.title}</a></h3>
+              <h3><a href="#svc-${s.slug}" class="ket-title-link">${s.title}</a></h3>
               <p>${s.summary}</p>
               <ul class="service-points">
 ${s.points.map((p) => html`                <li><i class="fas fa-check"></i> ${p}</li>`)}

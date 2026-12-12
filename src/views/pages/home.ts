@@ -77,7 +77,7 @@ ${homeServices.map(
       </div>
       <div class="dest-collage">
 ${featured.map(
-  (p, i) => html`        <a href="/destinations/${p.slug}" class="dest-item${i === 0 ? ' dest-item-prominent' : ''}">${cardImg({
+  (p, i) => html`        <a href="/destinations#dest-${p.slug}" class="dest-item${i === 0 ? ' dest-item-prominent' : ''}">${cardImg({
     src: p.image,
     alt: p.image_alt,
     // The photos fill boxes of another shape (object-fit: cover), so they are drawn wider than the box.
