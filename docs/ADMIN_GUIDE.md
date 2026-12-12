@@ -8,13 +8,13 @@ two-factor code, if you have turned it on in **Account**).
 | Menu item | What it changes |
 | --- | --- |
 | Dashboard | Counts and shortcuts. |
-| Enquiries | Messages sent from the website's forms. |
+| Enquiries | Messages sent from the website's forms: the "Plan Your Journey" popup and the **Booking page** (marked **Booking**). |
 | Hero & home blocks | The Home page's top banner (image, video or slideshow) and its sections. |
 | Customer reviews | Reviews on the Home page. |
 | Vehicles, Packages, Services, Gallery, Destinations | The items on each page, **and that page's top section: banner image and texts** ("Page hero" card at the top). |
 | About | The About page's top section ("Page hero" card: banner, texts, buttons, highlights row) and its other texts and images. |
 | Images | Every image uploaded through the admin, with its web address. |
-| Contact settings | Phone numbers, WhatsApp, email, address and map; the top bar; the Contact page's texts; **its top section's texts and banner** ("Page hero" card). |
+| Contact settings | Phone numbers, WhatsApp, email, address and map; the top bar; the Contact page's texts; **its top section's texts and banner** ("Page hero" card); at the bottom, the **Booking page's** banner and texts (a second "Page hero" card). |
 | Account | Your email, password and two-factor authentication. |
 
 Lists show 50 items a page. Use **Next →** and **← Previous** under the list to see more.
@@ -22,7 +22,9 @@ Lists show 50 items a page. Use **Next →** and **← Previous** under the list
 ## Page tops ("Page hero" card): banner image and texts
 
 The About, Services, Packages, Destinations, Gallery, Vehicles and Contact pages each have a
-**Page hero** card at the top of their admin page. It works like the Home page's hero manager.
+**Page hero** card at the top of their admin page. The Booking page's card is at the bottom of
+**Contact settings** (it has a "View the Booking page" link). It works like the Home page's hero
+manager.
 
 1. **Show banner image** — on or off.
    - Contact and Gallery have no banner today, so it starts **off**. When you switch it on, a
@@ -108,10 +110,42 @@ Editor:
 2. `supabase/migrations/20261212000000_page_hero_text.sql` — adds the texts, filled with each
    page's current words (About and Contact: the words from their page forms), and moves the
    Vehicles banner to its new default photo.
+3. `supabase/migrations/20261213000000_booking_page_hero.sql` — lets the Booking page's card save.
+   Until it has run, the Booking page shows its default banner and texts, and saving its card
+   says this file must be run first.
 
 The website looks the same afterwards (apart from the new Vehicles banner). Running them again
 changes nothing. Until they have run, each Page hero card shows a red notice, and saving explains
 what is missing. The website keeps its current tops meanwhile.
+
+## Bookings (the Booking page, /booking)
+
+The **Book** buttons on the website (for example "Book Airport Taxi" and "Book One Way" on the
+Services page, and the footer's Airport Transfers, One Way Taxi and Outstation Trips links) open
+the Booking page with that service already chosen. Visitors fill in the trip, then press
+**Book via WhatsApp**:
+
+1. The booking is saved in **Enquiries**, with the other enquiries, newest first. In the list,
+   bookings have a green **Booking** label next to the service. Open one to see everything:
+   **From: Booking form**, name, phone, service, pickup and drop locations, travel date, pickup
+   time, passengers, vehicle preference and message.
+2. WhatsApp opens on the visitor's phone or computer with the same details written out, ready to
+   send to your WhatsApp number. Most visitors also send it, so a booking often reaches you twice:
+   in Enquiries and on WhatsApp.
+
+The WhatsApp number is the one in **Contact settings → WhatsApp number**. Change it there and the
+Booking page uses the new number at once (as do all other WhatsApp buttons).
+
+If the website cannot save a booking (for example the database is down), WhatsApp still opens
+with all the details and the visitor is told to press Send. That booking then reaches you only on
+WhatsApp.
+
+To stop spam, a visitor (or a phone number) can send at most 5 bookings (3 per phone number) in
+15 minutes; after that they are asked to call or WhatsApp instead.
+
+The vehicle list on the form is the published fleet in **Vehicles**, with "No preference" first.
+The page's banner and its texts ("Book Your Ride" and the line under it) are edited in the
+Booking page's **Page hero** card at the bottom of **Contact settings**.
 
 ## Speed
 
