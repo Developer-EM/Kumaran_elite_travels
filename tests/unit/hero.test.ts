@@ -46,7 +46,9 @@ test('parseHeroInput accepts one image (+ optional phone image) and rejects bad 
 test('hero markup: one slide = one image, visible title, no carousel controls, contact links or curve', () => {
   const out = renderHero(sized).value;
   const section = out.slice(out.indexOf('<section'));
-  assert.equal((section.match(/<img\b/g) ?? []).length, 1);
+  // One slide image, plus the Ministry of Tourism logo chip.
+  assert.equal((section.match(/<img class="ket-hero-img"/g) ?? []).length, 1);
+  assert.equal((section.match(/<img\b/g) ?? []).length, 2);
   assert.ok(!/<video|ket-hero-dot|ket-hero-arrow|heroPause|data-src=|aria-roledescription|is-carousel/.test(section), 'no arrows, dots or carousel roles with one slide');
   assert.ok(!/tel:|mailto:|wa\.me|href="\/contact"|<h[2-6]\b|<p\b/i.test(section), 'no contact element or other text on the image');
   assert.ok(!/ket-hero-curve|<path d="M0 0C480/.test(out), 'straight bottom edge: no curve');
@@ -54,6 +56,18 @@ test('hero markup: one slide = one image, visible title, no carousel controls, c
   assert.ok(/<h1 class="ket-hero-title" id="homeHeroTitle">Kumaran Elite Travels/.test(section), 'the h1 is visible, inside the hero');
   assert.ok(section.indexOf('ket-hero-shade') < section.indexOf('<h1'), 'the dark overlay sits under the title');
   assert.ok(/<div class="ket-hero-banner" id="heroCarousel">/.test(section), 'the rounded banner card');
+});
+
+test('hero markup: Ministry of Tourism logo, once, outside the slides, sized, normal priority', () => {
+  const out = renderHero(sized, [{ image: '/assets/ooty.jpg', alt: '', heading: '' }]).value;
+  const logo = out.match(/<div class="ket-hero-mot"><img [^>]*><\/div>/g) ?? [];
+  assert.equal(logo.length, 1, 'one logo for every slide');
+  assert.match(logo[0], /src="\/assets\/ministry-of-tourism@2x\.png"/);
+  assert.match(logo[0], /alt="Ministry of Tourism, Government of India"/);
+  assert.match(logo[0], /width="285" height="140"/);
+  assert.doesNotMatch(logo[0], /fetchpriority|loading="lazy"/);
+  assert.ok(out.indexOf('ket-hero-mot') > out.indexOf('id="heroSlides"') && out.indexOf('ket-hero-mot') > out.lastIndexOf('ket-hero-slide'), 'outside the slides');
+  assert.ok(out.indexOf('fetchpriority="high"') < out.indexOf('ket-hero-mot'), 'after the first slide image');
 });
 
 test('hero markup: several slides = carousel with labelled slides, arrows, dots; only slide 1 loads at once', () => {

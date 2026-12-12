@@ -28,6 +28,15 @@ const SLIDE_BOX = { width: 1920, height: 1080 };
 const CHEVRON_LEFT = html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 const CHEVRON_RIGHT = html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 
+/**
+ * Ministry of Tourism logo: a small white chip in the card's top-left corner, the same on every
+ * slide (it sits outside the slides). Branding set in code, not in the admin. The 2x file is the
+ * original logo resized (public/assets/ministry-of-tourism.png is the untouched original); width
+ * and height give its ratio, so nothing moves while it loads. Normal priority: the first slide's
+ * image comes first in the page and is preloaded with high priority.
+ */
+const MINISTRY_LOGO = html`<div class="ket-hero-mot"><img src="/assets/ministry-of-tourism@2x.png" alt="Ministry of Tourism, Government of India" width="285" height="140" decoding="async"></div>`;
+
 /** Phones without a phone image: horizontal focus of the crop. A number only: safe in style="". */
 function focusVar(h: HeroSection): string {
   return h.image_mobile ? '' : `--hero-m-pos: ${h.image_mobile_focus}% 50%`;
@@ -147,6 +156,7 @@ ${extraSlides.map(
 `,
 )}        </div>
         <div class="ket-hero-shade" aria-hidden="true"></div>
+        ${MINISTRY_LOGO}
         <div class="ket-hero-content">
           <h1 class="ket-hero-title" id="homeHeroTitle">Kumaran Elite Travels<span class="ket-sr-only"> — </span><span class="ket-hero-sub">Tours and Travels</span></h1>
         </div>

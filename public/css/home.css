@@ -654,6 +654,53 @@ body.home-page section {
   overflow-wrap: anywhere;
 }
 
+/* Ministry of Tourism logo (hero.ts): a white chip in the top-left corner, above the shade, the
+   same on every slide. The logo keeps its own ratio (637 × 313); about 84–96 px wide on phones,
+   100–110 on tablets, 120–140 on desktops. --ket-mot-* also move a slide caption below it. */
+.ket-hero-banner {
+  --ket-mot-offset: 16px;
+  --ket-mot-w: clamp(84px, 4vw + 70px, 96px);
+  --ket-mot-pad: 7px;
+}
+
+@media (min-width: 768px) {
+  .ket-hero-banner {
+    --ket-mot-offset: 24px;
+    --ket-mot-w: clamp(100px, 2.4vw + 82px, 110px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ket-hero-banner {
+    --ket-mot-w: clamp(120px, 2.5vw + 94px, 140px);
+  }
+}
+
+.ket-hero-mot {
+  position: absolute;
+  top: var(--ket-mot-offset);
+  left: var(--ket-mot-offset);
+  z-index: 3;
+  padding: var(--ket-mot-pad);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  line-height: 0;
+  pointer-events: none;
+}
+
+.ket-hero-mot img {
+  display: block;
+  width: var(--ket-mot-w);
+  max-width: none;
+  height: auto;
+}
+
+/* A slide caption (top left) starts below the logo chip */
+.ket-hero-banner .ket-hero-caption {
+  top: calc(var(--ket-mot-offset) + var(--ket-mot-w) * 313 / 637 + 2 * var(--ket-mot-pad) + 10px);
+}
+
 /* Dark overlay: at least 55% black behind the centre text, so white text stays above 4.5:1 even
    on a white photo; lighter at the top so the photo still reads. */
 .ket-hero-shade {
