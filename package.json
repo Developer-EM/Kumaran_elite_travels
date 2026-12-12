@@ -17,6 +17,8 @@
     "test:e2e:page-hero": "tsx tests/e2e/page-hero.ts",
     "test:e2e:security": "tsx tests/e2e/security.ts",
     "test:e2e:booking": "tsx tests/e2e/booking.ts",
+    "test:e2e:enquiries": "tsx tests/e2e/enquiries-admin.ts",
+    "mock:supabase": "tsx tests/mock-supabase/server.ts",
     "test:links": "tsx tests/links/link-check.ts",
     "visual:baseline": "tsx tests/visual/capture.ts baseline",
     "visual:compare": "tsx tests/visual/capture.ts current && tsx tests/visual/compare.ts"
