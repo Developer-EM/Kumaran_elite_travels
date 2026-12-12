@@ -46,7 +46,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
 ];
-const PUBLIC_PAGES = ['/', '/(about|contact|destinations|gallery|packages|services|vehicles)', '/packages/:slug'];
+const PUBLIC_PAGES = ['/', '/(about|booking|contact|destinations|gallery|packages|services|vehicles)', '/packages/:slug'];
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 const legacyRedirects: [string, string][] = [

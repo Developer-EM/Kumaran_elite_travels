@@ -7,7 +7,7 @@ import { withEnquiryContent } from '@/views/enquiry';
 export const dynamic = 'force-dynamic';
 
 /**
- * Live preview of one of the 7 pages with unsaved hero values (admin only, nothing is stored).
+ * Live preview of one of the pages with a page hero, with unsaved hero values (admin only, nothing is stored).
  * Body: form data with "hero_json". Rendered by the public template, so the preview is exact;
  * without an image it shows the page's current image, as the site would.
  */

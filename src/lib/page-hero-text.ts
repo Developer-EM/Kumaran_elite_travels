@@ -1,6 +1,6 @@
 /**
  * Page hero texts: the eyebrow label, heading (with its highlighted words), description, buttons and
- * trust items of the 7 main pages' heroes, edited in the "Page hero" card and stored in page_hero.
+ * trust items of the 7 main pages' and the Booking page's heroes, edited in the "Page hero" card and stored in page_hero.
  * Pure functions, shared by the public renderers, the admin API (server-side validation) and the
  * admin editor (the same rules in the browser).
  *

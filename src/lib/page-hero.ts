@@ -1,5 +1,5 @@
 /**
- * Page heroes: the banner image (or slideshow) at the top of the 7 main pages, edited in the admin
+ * Page heroes: the banner image (or slideshow) at the top of the 7 main pages and the Booking page, edited in the admin
  * ("Page hero" card on each module) and stored in the page_hero table, one row per page.
  * Shared by the public renderers, the admin API (server-side validation) and the admin editor (the
  * same limits in the browser). Pure functions: no I/O. The single/slideshow rules are the About
@@ -9,7 +9,7 @@ import type { AboutBanner } from '@/content/types';
 import { DEFAULT_INTERVAL, parseAboutBannerInput, normalizeBannerFields, type BannerErrors } from './about-banner';
 import { heroTextColumns, normalizeStoredText, parseHeroTextInput, type HeroTextParts, type PageHeroText, type StoredHeroText } from './page-hero-text';
 
-export const PAGE_HERO_KEYS = ['about', 'services', 'packages', 'destinations', 'gallery', 'vehicles', 'contact'] as const;
+export const PAGE_HERO_KEYS = ['about', 'services', 'packages', 'destinations', 'gallery', 'vehicles', 'contact', 'booking'] as const;
 export type PageHeroKey = (typeof PAGE_HERO_KEYS)[number];
 export const isPageHeroKey = (v: unknown): v is PageHeroKey => typeof v === 'string' && (PAGE_HERO_KEYS as readonly string[]).includes(v);
 
@@ -186,6 +186,25 @@ export const PAGE_HERO_PAGES: Record<PageHeroKey, PageHeroPage> = {
       highlight: 'Kumaran Elite',
       description:
         'Need an airport pickup, outstation cab, Tempo Traveller, or custom South India tour quote? Reach our Tiruchirappalli travel desk anytime by phone, WhatsApp, or email.',
+      ...noButtons,
+    },
+    parts: plain,
+  },
+  // The Booking page (/booking): the About page's compact banner. Its card is on Contact settings
+  // (the page's WhatsApp number is set there too).
+  booking: {
+    key: 'booking',
+    adminPath: '/admin/contact',
+    publicPath: '/booking',
+    label: 'Booking page',
+    image: '/assets/hero_bg_1.jpg',
+    alt: 'Kumaran Elite Travels taxi on a hill road',
+    enabled: true,
+    text: {
+      eyebrow: 'BOOK ONLINE',
+      heading: 'Book Your Ride',
+      highlight: 'Your Ride',
+      description: 'Choose your service, share your trip details and we will confirm your booking on WhatsApp.',
       ...noButtons,
     },
     parts: plain,

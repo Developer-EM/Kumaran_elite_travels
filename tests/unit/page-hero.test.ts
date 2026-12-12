@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGE_HERO_KEYS, PAGE_HERO_PAGES, defaultPageHero, fromPageHeroRow, isPageHeroKey, normalizePageHero, pageHeroRow, pageHeroTag, parsePageHeroInput } from '../../src/lib/page-hero';
 
-test('page hero keys: the 7 pages, nothing else', () => {
-  assert.deepEqual([...PAGE_HERO_KEYS], ['about', 'services', 'packages', 'destinations', 'gallery', 'vehicles', 'contact']);
+test('page hero keys: the 7 pages and the Booking page, nothing else', () => {
+  assert.deepEqual([...PAGE_HERO_KEYS], ['about', 'services', 'packages', 'destinations', 'gallery', 'vehicles', 'contact', 'booking']);
   assert.ok(isPageHeroKey('vehicles'));
   assert.ok(!isPageHeroKey('home'));
   assert.ok(!isPageHeroKey('__proto__'));
