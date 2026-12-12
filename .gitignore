@@ -21,3 +21,5 @@ tests/visual/diff/
 tests/visual/spacing/
 tests/perf/out/
 tests/visual/hero/
+tests/visual/booking-logo/
+tests/links/out/

@@ -16,6 +16,8 @@
     "test:e2e:hero": "tsx tests/e2e/hero-announcement.ts",
     "test:e2e:page-hero": "tsx tests/e2e/page-hero.ts",
     "test:e2e:security": "tsx tests/e2e/security.ts",
+    "test:e2e:booking": "tsx tests/e2e/booking.ts",
+    "test:links": "tsx tests/links/link-check.ts",
     "visual:baseline": "tsx tests/visual/capture.ts baseline",
     "visual:compare": "tsx tests/visual/capture.ts current && tsx tests/visual/compare.ts"
   },
