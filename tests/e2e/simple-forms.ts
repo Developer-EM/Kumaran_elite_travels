@@ -433,6 +433,31 @@ const MODULES: Record<string, () => Promise<void>> = {
     });
     await step('Gallery: editing existing photos', () => editExisting('gallery', 'gallery_items', 'caption', 'Edited caption.', '/gallery'));
   },
+  async testimonials() {
+    await step('Reviews: validation', async () => {
+      await open('/admin/testimonials/new');
+      await submit();
+      await page.waitForTimeout(300);
+      check('"Please add the customer\'s name"', ((await errorFor('name').textContent()) ?? '').trim() === "Please add the customer's name");
+      check('"Please add the review text"', ((await errorFor('text').textContent()) ?? '').trim() === 'Please add the review text');
+      check('rating starts at 5 stars (no error)', (await page.inputValue('[name="rating"]')) === '5' && (await errorFor('rating').count()) === 0);
+    });
+    await step('Reviews: required fields only, published', async () => {
+      await open('/admin/testimonials/new');
+      await page.fill('[name="name"]', `Test Reviewer ${RUN}`);
+      await page.fill('[name="text"]', 'Great driver, clean car.');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('testimonials')).find((x) => x.id === id)!;
+      const others = (await rows('testimonials')).filter((x) => x.id !== id).map((x) => Number(x.sort_order));
+      check('placed last', r.sort_order === Math.max(...others) + 10, r.sort_order);
+      const doc = await html('/');
+      const at = doc.indexOf(`Test Reviewer ${RUN}`);
+      const card = doc.slice(doc.lastIndexOf('<div class="review-card">', at), doc.indexOf('</p>', at) + 4);
+      check('on the home page with initial and 5 stars', card.includes('review-card-avatar--initial') && card.includes('★★★★★') && card.includes('Great driver, clean car.'));
+    });
+    await step('Reviews: editing existing reviews', () => editExisting('testimonials', 'testimonials', 'text', 'Edited review.', '/'));
+  },
 };
 
 async function main() {
