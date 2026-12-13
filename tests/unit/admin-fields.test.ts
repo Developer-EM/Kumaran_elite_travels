@@ -151,7 +151,16 @@ test('cta: empty label = no button; enquiry buttons; icon classes only', () => {
 });
 
 test('pipe lists: parse, optional columns, enums, numbers, patterns, extra bars', () => {
-  const chips = COLLECTIONS.find((c) => c.key === 'packages')!.fields.find((f) => f.name === 'chips')!;
+  const chips: Field = {
+    kind: 'pipe',
+    name: 'chips',
+    label: 'Chips',
+    keys: [
+      { key: 'kind', label: 'Type', options: ['yes', 'no', 'custom'] },
+      { key: 'text', label: 'Text' },
+      { key: 'icon', label: 'Icon', optional: true, pattern: '^[a-z0-9 -]+$' },
+    ],
+  };
   const r = parseForm([chips], formFrom({ chips: 'yes | Hotel\ncustom | Custom Stay | fas fa-sliders-h\n\n' }));
   assert.deepEqual(r.data.chips, [{ kind: 'yes', text: 'Hotel' }, { kind: 'custom', text: 'Custom Stay', icon: 'fas fa-sliders-h' }]);
   assert.match(parseForm([chips], formFrom({ chips: 'maybe | Hotel' })).errors.chips, /one of yes, no, custom/);

@@ -66,6 +66,16 @@ async function saveEdit() {
   }, before, { timeout: 60_000 });
   await page.waitForLoadState('networkidle');
 }
+/** Types into a field and makes sure it holds exactly that value (a fresh page may still be hydrating). */
+async function setValue(selector: string, value: string) {
+  const el = page.locator(selector).first();
+  for (let i = 0; i < 5; i++) {
+    await el.fill(value);
+    await page.waitForTimeout(150);
+    if ((await el.inputValue()) === value) return;
+  }
+  throw new Error(`could not set ${selector}`);
+}
 const flash = async () => (await page.locator('.adm-flash').first().textContent())?.trim() ?? '';
 const errorFor = (name: string) => page.locator(`[data-field="${name}"] .adm-error`).first();
 
@@ -90,6 +100,11 @@ async function uploadPhotos(name: string, n: number) {
   const box = page.locator(`[data-field="${name}"]`);
   await box.locator('input[type=file]').setInputFiles(Array.from({ length: n }, (_, i) => ({ name: `p${i}.png`, mimeType: 'image/png', buffer: png })));
   await box.locator(`input[type=hidden][name="${name}"]`).nth(n - 1).waitFor({ state: 'attached', timeout: 60_000 });
+  const urls = await box.locator(`input[type=hidden][name="${name}"]`).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+  check(`${n} photos uploaded and listed`, urls.length === n && urls.every((u) => u.includes('/storage/v1/object/public/media/uploads/')), urls);
+  // The mock's Storage is http://127.0.0.1 (real Supabase is https, which the server requires):
+  // save site photos in their place.
+  await box.locator(`input[type=hidden][name="${name}"]`).evaluateAll((els) => els.forEach((e, i) => ((e as HTMLInputElement).value = ['/assets/ooty.jpg', '/assets/kodaikanal.jpg', '/assets/madurai.jpg'][i % 3])));
 }
 
 /** The public markup has no empty pill, empty button or icon-only list item. */
@@ -124,13 +139,13 @@ async function editExisting(key: string, table: string, field: string, value: st
   }
   const target = all[0];
   await open(`/admin/${key}/${target.id}`);
-  await page.locator(`[name="${field}"]`).first().fill(value);
+  await setValue(`[name="${field}"]`, value);
   await saveEdit();
   const after = (await rows(table)).find((r) => r.id === target.id)!;
   check(`${key}: editing "${field}" changes only that column`, same(changed(target, after), [field]), changed(target, after));
   // Put it back as it was (the form is the only writer).
   await open(`/admin/${key}/${target.id}`);
-  await page.locator(`[name="${field}"]`).first().fill(String(target[field] ?? ''));
+  await setValue(`[name="${field}"]`, String(target[field] ?? ''));
   await saveEdit();
   const restored = (await rows(table)).find((r) => r.id === target.id)!;
   check(`${key}: restored`, changed(target, restored).length === 0, changed(target, restored).map((k) => [k, target[k], restored[k]]));
@@ -219,6 +234,78 @@ const MODULES: Record<string, () => Promise<void>> = {
     });
     await step('Vehicles: editing existing vehicles', () => editExisting('vehicles', 'vehicles', 'summary', 'Edited summary.', '/vehicles'));
   },
+  async packages() {
+    await step('Packages: validation', () =>
+      validation(
+        'packages',
+        'packages',
+        { title: 'Please add a title', image: 'Please add a photo', duration_label: 'Please add the duration', category: 'Please choose a category', price_text: 'Please add a price, or write "On request"' },
+        'summary',
+      ),
+    );
+    const title = `Test Yercaud ${RUN}`;
+    const slug = `test-yercaud-${RUN}`;
+    await step('Packages: create with required fields only, publish', async () => {
+      await open('/admin/packages/new');
+      await page.fill('[name="title"]', title);
+      await page.fill('[name="image"]', '/assets/nilgiri.jpg');
+      await page.fill('[name="duration_label"]', '2 Days / 1 Night');
+      await page.selectOption('[name="category"]', 'hills');
+      await page.fill('[name="price_text"]', 'From Rs. 4,500');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      check('success message after creating (published)', /now on the website/.test(await flash()), await flash());
+      const r = (await rows('packages')).find((x) => x.id === id)!;
+      check('slug from the title', r.slug === slug, r.slug);
+      check('badge, highlights and enquiry texts filled in', r.category_label === 'Hill Station' && (r.meta as unknown[]).length === 2 && r.enquire_service === 'Tour Package' && r.image_alt === title, r);
+      check('SEO left to the automatic title/description/photo', r.seo_title === null && r.seo_description === null && r.og_image === null);
+    });
+    await step('Packages: the new package on the public pages', async () => {
+      const list = await html('/packages');
+      const card = cardAround(list, `>${title}</a></h3>`);
+      check('card on /packages under the Hill Stations tab', !!card && card.includes('data-category="hills"'));
+      check('no empty parts on the card', noEmptyParts(card).length === 0, noEmptyParts(card));
+      check('badges, highlights and price', card.includes('package-category-badge">Hill Station') && card.includes('2 Days / 1 Night') && card.includes('Flexible Group Size') && card.includes('From Rs. 4,500'));
+      check('Enquire opens the enquiry form for this package', card.includes('data-enquire-service="Tour Package"') && card.includes(`data-enquire-item="${title}"`));
+      const detail = await html(`/packages/${slug}`);
+      check('package page renders', detail.includes(`<h1 class="pkd-title">${title}</h1>`));
+      const main = detail.slice(detail.indexOf('<main'), detail.indexOf('</main>'));
+      check('no empty parts on the package page', noEmptyParts(main.slice(0, main.indexOf('pkd-more'))).length === 0, noEmptyParts(main));
+      check('no empty sections (no plan, no inclusions given)', !main.includes('pkd-days') && !main.includes('pkd-incl'));
+      check('WhatsApp button with the number and the title', main.includes(`https://wa.me/${WA}?text=`) && decodeURIComponent(main.match(/wa\.me\/\d+\?text=([^"]+)/)?.[1] ?? '').includes(title));
+      check('SEO title, description and share image built automatically', detail.includes(`<title>${title} | Tour Packages | Kumaran Elite Travels</title>`) && /og:image" content="[^"]*nilgiri\.jpg/.test(detail));
+      check('not on the home page (switch off)', !(await html('/')).includes(`/packages/${slug}"`));
+    });
+    await step('Packages: all optional fields', async () => {
+      await open('/admin/packages/new');
+      await page.fill('[name="title"]', title);
+      await page.fill('[name="image"]', '/assets/munnar.jpg');
+      await page.fill('[name="duration_label"]', '3 Days / 2 Nights');
+      await page.selectOption('[name="category"]', 'coastal');
+      await page.fill('[name="price_text"]', 'On request');
+      await page.fill('[name="summary"]', 'A short summary for the card.');
+      await page.fill('[name="description"]', 'First paragraph.\n\nSecond paragraph.');
+      await fillList('inclusions', ['Hotel stay', 'Breakfast']);
+      await fillList('exclusions', ['Entry tickets']);
+      await fillRows('itinerary', [{ title: 'Arrive', description: 'Check in and rest.' }, { title: 'Lake', description: '' }]);
+      await uploadPhotos('gallery', 2);
+      await page.check('[name="show_on_home"]');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('packages')).find((x) => x.id === id)!;
+      check('same title → unique slug with -2', r.slug === `${slug}-2`, r.slug);
+      check('day-wise plan numbered automatically', same(r.itinerary, [{ day: 1, title: 'Arrive', description: 'Check in and rest.' }, { day: 2, title: 'Lake' }]), r.itinerary);
+      check('lists and photos saved', same(r.inclusions, ['Hotel stay', 'Breakfast']) && same(r.exclusions, ['Entry tickets']) && (r.gallery as string[]).length === 2, r);
+      const detail = await html(`/packages/${slug}-2`);
+      check('overview paragraphs', detail.includes('<p>First paragraph.</p>') && detail.includes('<p>Second paragraph.</p>'));
+      check('included / not included', detail.includes('Hotel stay') && detail.includes('Entry tickets'));
+      check('day-wise plan', detail.includes('<span class="pkd-day-num">Day 2</span>') && detail.includes('<h3>Lake</h3>'));
+      check('more photos as thumbnails', (detail.match(/class="pkd-thumb"/g) ?? []).length === 3);
+      check('SEO description from the short description', detail.includes('content="A short summary for the card."'));
+      check('on the home page', (await html('/')).includes(`/packages/${slug}-2"`));
+    });
+    await step('Packages: editing existing packages', () => editExisting('packages', 'packages', 'summary', 'Edited summary.', '/packages'));
+  },
 };
 
 async function main() {
@@ -228,9 +315,11 @@ async function main() {
   page = await ctx.newPage();
   page.on('response', (r) => {
     if (r.status() === 404) errors.push(`404 ${r.url()}`);
+    // Thumbnails of photos in the mock's http Storage (the image optimizer accepts the real https host only).
+    else if (r.status() >= 400 && !decodeURIComponent(r.url()).includes('url=http://127.0.0.1')) errors.push(`${r.status()} ${r.url()}`);
   });
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text().slice(0, 300));
+    if (m.type() === 'error' && !/status of (404|400)/.test(m.text())) errors.push(m.text().slice(0, 300));
   });
   await page.goto(`${BASE}/admin/login`);
   await page.fill('#email', 'admin@mock.test');
