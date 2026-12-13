@@ -88,7 +88,7 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
     if (!updated?.length) return { ok: false, message: 'This item no longer exists (or you are not allowed to edit it).' };
     publicContentChanged();
     revalidatePath(`/admin/${key}`, 'layout');
-    return { ok: true, message: 'Saved. Your changes are now on the website (if “Show on website” is on).', nonce: Date.now() };
+    return { ok: true, message: data.is_published === false ? 'Saved. This item is hidden from the website until you turn on “Show on website”.' : 'Saved. The website is updated.', nonce: Date.now() };
   }
 
   // New record: last in the list, with every automatic value and a unique slug from its name.

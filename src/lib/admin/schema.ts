@@ -4,6 +4,7 @@
  * names / JSON paths, so nothing here invents storage.
  */
 import type { Field, Option, PipeKey } from './fields';
+import { VEHICLE_TYPES } from './auto-fill';
 
 const SLUG_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 const slug: Field = {
@@ -19,6 +20,14 @@ const slug: Field = {
 const published: Field = { kind: 'checkbox', name: 'is_published', label: 'Published (visible on the public website)' };
 const sortOrder = (name = 'sort_order', label = 'Sort order'): Field => ({ kind: 'number', name, label, integer: true, min: -100000, max: 100000, help: 'Lower numbers appear first.' });
 const opts = (...pairs: [string, string][]): Option[] => pairs.map(([value, label]) => ({ value, label }));
+
+// Shared fields of the simplified add/edit forms (values not asked for: lib/admin/auto-fill.ts).
+/** The published switch. New items start hidden (CollectionDef.defaults). */
+const showOnWebsite: Field = { kind: 'checkbox', name: 'is_published', label: 'Show on website', help: 'Turn on when it is ready. While off, the item is saved but hidden from visitors.' };
+/** Heading between the required fields and the optional ones. */
+const moreDetails: Field = { kind: 'section', label: 'More details (optional)' };
+const photo = (help = 'A clear, wide photo works best.'): Field => ({ kind: 'image', name: 'image', label: 'Photo', required: true, requiredMessage: 'Please add a photo', help });
+const morePhotos = (help: string): Field => ({ kind: 'images', name: 'gallery', label: 'More photos', help });
 const iconKey: PipeKey = { key: 'icon', label: 'Icon', pattern: '^[a-z0-9 -]+$', patternMessage: 'Icon must be Font Awesome classes, e.g. "fas fa-user".' };
 const iconText: PipeKey[] = [
   iconKey,
@@ -62,31 +71,30 @@ export const COLLECTIONS: CollectionDef[] = [
     listColumns: [{ column: 'category_label', label: 'Category' }],
     publicPath: '/vehicles',
     imageColumn: 'image',
-    defaults: { is_published: false, sort_order: 100, image_style: 'cutout', category: 'compact', show_on_home: false, home_sort_order: 100 },
+    defaults: { is_published: false, image_style: 'cutout', show_on_home: false },
+    // Filled in on save: slug, image description, filter group, seat pill, WhatsApp texts, the
+    // "Book Form" button, home tile seats text and order (auto-fill.ts). The home tile uses the
+    // vehicle's own name and photo.
     fields: [
-      { kind: 'section', label: 'Vehicles page card' },
-      { kind: 'text', name: 'name', label: 'Name', required: true, max: 120 },
-      slug,
-      { kind: 'textarea', name: 'summary', label: 'Description', rows: 3, max: 1000 },
-      { kind: 'image', name: 'image', label: 'Image', required: true },
-      { kind: 'text', name: 'image_alt', label: 'Image description (alt text)', max: 200 },
-      { kind: 'select', name: 'image_style', label: 'Image style', options: opts(['cutout', 'Cut-out PNG on a stage'], ['photo', 'Full photo']) },
-      { kind: 'select', name: 'category', label: 'Filter category', options: opts(['compact', 'Compact & Sedan'], ['suv', 'SUV / MUV'], ['group', 'Group travel']) },
-      { kind: 'text', name: 'category_label', label: 'Category label on card', max: 80 },
-      { kind: 'pipe', name: 'specs', label: 'Spec pills', keys: iconText, help: ICON_HELP },
-      { kind: 'lines', name: 'features', label: 'Features (one per line)' },
-      { kind: 'number', name: 'seats', label: 'Seats', integer: true, min: 1, max: 100, nullable: true },
-      { kind: 'text', name: 'book_label', label: 'WhatsApp button text', max: 80 },
-      { kind: 'textarea', name: 'whatsapp_message', label: 'WhatsApp pre-filled message', rows: 2, max: 1000 },
-      { kind: 'cta', name: 'secondary_cta', label: 'Second button' },
-      sortOrder(),
-      published,
-      { kind: 'section', label: 'Home page "Our Fleet" tile' },
-      { kind: 'checkbox', name: 'show_on_home', label: 'Show on the home page' },
-      { kind: 'text', name: 'home_name', label: 'Tile name', max: 120, nullable: true },
-      { kind: 'text', name: 'home_seats_label', label: 'Tile seats text', max: 80, nullable: true },
-      { kind: 'image', name: 'home_image', label: 'Tile image', nullable: true },
-      sortOrder('home_sort_order', 'Home sort order'),
+      { kind: 'text', name: 'name', label: 'Name', required: true, requiredMessage: 'Please add a name', max: 120, placeholder: 'e.g. Toyota Innova Crysta' },
+      photo('A side or front view of the vehicle. A cut-out image (PNG) or a photo both work.'),
+      { kind: 'number', name: 'seats', label: 'Seats', required: true, requiredMessage: 'Please add the number of seats', integer: true, min: 1, max: 100, help: 'Number of passenger seats, e.g. 7.' },
+      {
+        kind: 'select',
+        name: 'category_label',
+        label: 'Category',
+        required: true,
+        requiredMessage: 'Please choose a category',
+        keepCurrent: true,
+        prompt: 'Choose a category',
+        options: VEHICLE_TYPES.map((t) => ({ value: t.label, label: t.label })),
+        help: 'Decides which tab the vehicle is listed under on the Vehicles page.',
+      },
+      moreDetails,
+      { kind: 'textarea', name: 'summary', label: 'Short description', rows: 3, max: 1000, help: 'One or two sentences shown on the vehicle card.' },
+      { kind: 'list', name: 'features', label: 'Features', addLabel: 'Add a feature', max: 200, help: 'For example: Air-conditioned, Music system, Extra luggage space.' },
+      { kind: 'checkbox', name: 'show_on_home', label: 'Show on home page', help: 'Also shows this vehicle in the “Our Fleet” section of the home page, with its name and photo.' },
+      showOnWebsite,
     ],
   },
   {

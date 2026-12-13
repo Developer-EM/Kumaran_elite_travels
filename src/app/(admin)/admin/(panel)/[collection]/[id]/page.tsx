@@ -55,7 +55,8 @@ export default async function EditItem({ params, searchParams }: { params: Param
           fields={def.fields}
           initial={toFormValues(def.fields, data)}
           action={saveCollectionItem.bind(null, def.key, id)}
-          flash={saved ? 'Created. The website is updated.' : undefined}
+          flash={saved ? (data.is_published ? 'Created. It is now on the website.' : 'Created and saved. It stays hidden until you turn on “Show on website”.') : undefined}
+          cancelHref={`/admin/${def.key}`}
         />
       </div>
     </>

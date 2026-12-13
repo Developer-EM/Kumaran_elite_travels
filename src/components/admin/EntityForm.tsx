@@ -87,7 +87,7 @@ export function EntityForm({ fields, initial, action, submitLabel = 'Save change
 
   const form = (
     // key: re-mount after every response so inputs show the saved (or re-submitted) values.
-    <form key={state.nonce ?? 0} ref={formRef} action={formAction} onSubmit={onSubmit} onInput={onEdit} onChange={onEdit} className="adm-form adm-form--simple" noValidate>
+    <form key={state.nonce ?? 0} data-nonce={state.nonce ?? 0} ref={formRef} action={formAction} onSubmit={onSubmit} onInput={onEdit} onChange={onEdit} className="adm-form adm-form--simple" noValidate>
       {message ? (
         <div className={`adm-flash ${message.ok ? 'adm-flash--ok' : 'adm-flash--err'}`} role={message.ok ? 'status' : 'alert'}>
           {message.text}

@@ -26,11 +26,11 @@ export default async function NewItem({ params }: { params: Params }) {
             <Link href={`/admin/${def.key}`}>← {def.label}</Link>
           </p>
           <h1>New {def.singular}</h1>
-          <p className="adm-muted">New items start hidden — tick “Published” when it is ready.</p>
+          <p className="adm-muted">Fill in the required fields and press “Create”. New items start hidden — turn on “Show on website” when it is ready.</p>
         </div>
       </div>
       <div className="adm-card">
-        <EntityForm fields={def.fields} initial={toFormValues(def.fields, def.defaults)} action={saveCollectionItem.bind(null, def.key, null)} submitLabel={`Create ${def.singular}`} />
+        <EntityForm fields={def.fields} initial={toFormValues(def.fields, def.defaults)} action={saveCollectionItem.bind(null, def.key, null)} submitLabel={`Create ${def.singular}`} cancelHref={`/admin/${def.key}`} />
       </div>
     </>
   );
