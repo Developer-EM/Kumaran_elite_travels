@@ -356,6 +356,53 @@ const MODULES: Record<string, () => Promise<void>> = {
     });
     await step('Services: editing existing services', () => editExisting('services', 'services', 'summary', 'Edited summary.', '/services'));
   },
+  async destinations() {
+    await step('Destinations: validation', () =>
+      validation('destinations', 'places', { name: 'Please add a name', image: 'Please add a photo', summary: 'Please add a short description', categories: 'Please choose at least one category' }, 'description'),
+    );
+    const name = `Test Yercaud ${RUN}`;
+    const slug = `test-yercaud-${RUN}`;
+    await step('Destinations: create with required fields only, publish', async () => {
+      await open('/admin/destinations/new');
+      await page.fill('[name="name"]', name);
+      await page.fill('[name="image"]', '/assets/nilgiri.jpg');
+      await page.fill('[name="summary"]', 'Quiet hill town with coffee estates.');
+      await page.check('[name="categories"][value="hills"]');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('places')).find((x) => x.id === id)!;
+      check('slug from the name', r.slug === slug, r.slug);
+      check('buttons and image description filled in', r.image_alt === name && same(r.primary_cta, { label: 'View Packages', href: '/packages' }) && (r.secondary_cta as { enquire: { message: string } }).enquire.message === `I would like to plan a trip to ${name}.`, r);
+    });
+    await step('Destinations: the new destination on the public page', async () => {
+      const card = cardAround(await html('/destinations'), `id="dest-${slug}"`);
+      check('card on /destinations under Hill Stations', !!card && card.includes('data-category="hills"'));
+      check('no empty parts', noEmptyParts(card).length === 0, noEmptyParts(card));
+      check('View Packages and Enquire buttons', card.includes('href="/packages" class="btn-pill-primary">View Packages</a>') && card.includes('data-enquire-service="Round Trip / Outstation"') && card.includes(`data-enquire-item="${name}"`));
+      check('not in the home collage (not featured)', !(await html('/')).includes(`/destinations#dest-${slug}"`));
+    });
+    await step('Destinations: all optional fields (featured)', async () => {
+      await open('/admin/destinations/new');
+      await page.fill('[name="name"]', name);
+      await page.fill('[name="image"]', '/assets/coimbatore.jpg');
+      await page.fill('[name="summary"]', 'Second one.');
+      await page.check('[name="categories"][value="sacred"]');
+      await page.fill('[name="kicker"]', 'Jewel of the South • Shevaroys');
+      await page.check('[name="is_featured"]');
+      await page.fill('[name="description"]', 'Longer text.');
+      await uploadPhotos('gallery', 1);
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('places')).find((x) => x.id === id)!;
+      check('same name → unique slug with -2', r.slug === `${slug}-2`, r.slug);
+      check('home subtitle from the caption, placed last in the collage', r.tagline === 'Jewel of the South' && Number(r.featured_sort_order) > 0, r);
+      const card = cardAround(await html('/destinations'), `id="dest-${slug}-2"`);
+      check('caption above the name', card.includes('<span>Jewel of the South • Shevaroys</span>'));
+      const home = cardAround(await html('/'), `/destinations#dest-${slug}-2"`, 'a');
+      check('in the home "Top Destinations" collage with its subtitle', home.includes(`<h3>${name}</h3><span>Jewel of the South</span>`), home.slice(0, 300));
+    });
+    await step('Destinations: editing existing destinations', () => editExisting('destinations', 'places', 'summary', 'Edited summary.', '/destinations'));
+  },
 };
 
 async function main() {
