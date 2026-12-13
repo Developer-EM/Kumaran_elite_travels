@@ -19,6 +19,66 @@ two-factor code, if you have turned it on in **Account**).
 
 Lists show 50 items a page. Use **Next →** and **← Previous** under the list to see more.
 
+## Adding and editing items
+
+Every form works the same way:
+
+- Each box is marked **Required** (red) or **Optional** (grey). Fill in the Required ones; the rest is up to you, under **More details (optional)**.
+- Press **Create** (new item) or **Save changes** (existing item) at the bottom. **Cancel** goes back to the list without saving.
+- If something is missing, a red note appears under that box (for example "Please add a name"). Nothing is saved until it is fixed, and what you typed stays.
+- New items start **hidden**. Turn on **Show on website** when the item is ready, and save.
+- Lists (features, what is included, key points…): press **+ Add** for each line, and **Remove** to take one out.
+- You never need to type a page address, button text, WhatsApp message or picture description: the website makes them from the name. The page address stays the same when you rename an item later, so old links keep working.
+- Changing a name, seats or category updates the automatic texts that came from it. Texts that were written by hand before (on items made before this form) stay as they are.
+
+### Add a vehicle
+
+1. **Vehicles → New vehicle**.
+2. Type the **Name** (e.g. Toyota Innova Crysta).
+3. **Photo**: press **Upload image** and choose the picture.
+4. **Seats**: the number of passenger seats, e.g. 7.
+5. **Category**: choose Hatchback, Sedan, SUV, MPV or Tempo & Group Bus. This decides the tab it appears under on the Vehicles page.
+6. Optional: a **Short description**, **Features** (+ Add a feature for each), and **Show on home page** to add it to "Our Fleet" on the home page.
+7. Turn on **Show on website** and press **Create vehicle**.
+
+The card gets a seats pill, a **Book Now** button (enquiry form) and a **WhatsApp** button (the number in Contact settings) automatically.
+
+### Add a package
+
+1. **Packages → New package**.
+2. Required: **Title**, **Photo**, **Duration** (e.g. 2 Days / 1 Night), **Category** (Hill stations, Temple & heritage or Coastal & city) and **Price** (e.g. "From Rs. 4,500" or "On request").
+3. Optional: **Short description** (on the card), **Full description** (on the package page; leave an empty line between paragraphs), **What is included** and **What is not included** (+ Add an item for each), **Day-wise plan** (+ Add a day; the day number fills itself in), **More photos** (you can choose several at once), **Show on home page**.
+4. Turn on **Show on website** and press **Create package**.
+
+The package gets its own page with Enquire and WhatsApp buttons. Its Google title, description and share picture are made from the title, short description and photo.
+
+### Add a service
+
+1. **Services → New service**.
+2. Required: **Title**, **Photo**, **Short description**, and at least one **Category** (Taxi, Tours, Group travel). The category decides which filter shows it on the Services page.
+3. Optional: **Key points** (shown with a tick on the card). The **Full description** and **More photos** are saved for later: the website has no separate page per service yet.
+4. Turn on **Show on website** and press **Create service**.
+
+The card gets a **Book Now** button (Booking page) and an **Enquire** button (enquiry form). The home page "Our Services" cards keep their own settings.
+
+### Add a destination
+
+1. **Destinations → New destination**.
+2. Required: **Name**, **Photo**, **Short description**, and at least one **Category** (Hill stations, Temples & heritage, Coastal & cities).
+3. Optional: **Caption**, the short line above the name (e.g. "Queen of Hills • Nilgiris"; the part before • is shown on the home page), **Featured place** (shows it in "Top Destinations" on the home page), **Full description** and **More photos** (saved for later: no separate page per destination yet).
+4. Turn on **Show on website** and press **Create destination**.
+
+The card gets **View Packages** and **Enquire** buttons.
+
+### Add a gallery photo
+
+1. **Gallery → New gallery photo** (or **Upload photos** on the Gallery list for many at once).
+2. **Photo**: upload it.
+3. Optional: **Title** (shown on the photo), **Caption** (shown when the photo is opened), **Featured on home page**.
+4. Turn on **Show on website** and press **Create gallery photo**.
+
+New items are added at the end of their list.
+
 ## Page tops ("Page hero" card): banner image and texts
 
 The About, Services, Packages, Destinations, Gallery, Vehicles and Contact pages each have a
