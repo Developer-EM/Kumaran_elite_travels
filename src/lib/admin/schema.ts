@@ -38,6 +38,8 @@ export interface CollectionDef {
   label: string;
   singular: string;
   titleColumn: string;
+  /** New records get a unique slug made from this column (the slug never changes on edit). */
+  slugFrom?: string;
   orderColumn: string;
   /** Extra columns shown in the list. */
   listColumns: { column: string; label: string }[];
@@ -51,6 +53,7 @@ export interface CollectionDef {
 export const COLLECTIONS: CollectionDef[] = [
   {
     key: 'vehicles',
+    slugFrom: 'name',
     table: 'vehicles',
     label: 'Vehicles',
     singular: 'vehicle',
@@ -88,6 +91,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     key: 'packages',
+    slugFrom: 'title',
     table: 'packages',
     label: 'Packages',
     singular: 'package',
@@ -152,6 +156,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     key: 'services',
+    slugFrom: 'title',
     table: 'services',
     label: 'Services',
     singular: 'service',
@@ -238,6 +243,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     key: 'destinations',
+    slugFrom: 'name',
     table: 'places',
     label: 'Destinations',
     singular: 'destination',

@@ -1,9 +1,11 @@
 'use client';
-import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import type { Field, FormValues } from '@/lib/admin/fields';
+import { requiredMessage, type Field, type FieldErrors, type FormValues } from '@/lib/admin/fields';
 import type { ActionState } from '@/lib/admin/actions';
 import { ImageInput } from './ImageInput';
+import { ImagesInput, ListInput, RowsInput } from './ListInputs';
 import { LivePreview } from './LivePreview';
 import { ToastRegion, useToast } from './Toast';
 
@@ -16,15 +18,42 @@ interface Props {
   /** POST endpoint that renders a preview of the public page from the form's current values. */
   previewUrl?: string;
   extraActions?: ReactNode;
+  /** Shows a "Cancel" link next to the save button. */
+  cancelHref?: string;
   /** Prefix for element ids — must differ between forms on the same page. */
   idPrefix?: string;
 }
 
-export function EntityForm({ fields, initial, action, submitLabel = 'Save changes', flash, previewUrl, extraActions, idPrefix = 'f' }: Props) {
+type InputField = Exclude<Field, { kind: 'section' }>;
+
+const MISSING = 'Some details are missing or need a change. Please check the fields marked in red.';
+
+/** True when a required field has nothing in it (same rule as the server). */
+function isEmpty(f: InputField, data: FormData): boolean {
+  const text = (name: string) => String(data.get(name) ?? '').trim();
+  const any = (name: string) => data.getAll(name).some((v) => String(v).trim() !== '');
+  switch (f.kind) {
+    case 'checkbox':
+      return false;
+    case 'tags':
+    case 'list':
+    case 'images':
+      return !any(f.name);
+    case 'rows':
+      return !f.keys.filter((k) => !k.hidden).some((k) => any(`${f.name}.${k.key}`));
+    case 'cta':
+      return !text(`${f.name}.label`);
+    default:
+      return !text(f.name);
+  }
+}
+
+export function EntityForm({ fields, initial, action, submitLabel = 'Save changes', flash, previewUrl, extraActions, cancelHref, idPrefix = 'f' }: Props) {
   const [state, formAction] = useActionState(action, {});
   const formRef = useRef<HTMLFormElement>(null);
+  const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const values = state.values ?? initial;
-  const errors = state.errors ?? {};
+  const errors: FieldErrors = { ...(state.errors ?? {}), ...clientErrors };
   const { toast, setToast, close } = useToast();
 
   // The result also shows as a toast near the save button (the message above the form stays).
@@ -32,16 +61,36 @@ export function EntityForm({ fields, initial, action, submitLabel = 'Save change
     if (state.message) setToast({ ok: state.ok === true, text: state.message });
   }, [state, setToast]);
 
+  // Required fields are checked here first: nothing is sent while one is empty, and what was typed stays.
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    const data = new FormData(e.currentTarget);
+    const missing: FieldErrors = {};
+    for (const f of fields) if (f.kind !== 'section' && f.required && isEmpty(f, data)) missing[f.name] = requiredMessage(f);
+    setClientErrors(missing);
+    const names = Object.keys(missing);
+    if (!names.length) return;
+    e.preventDefault();
+    setToast({ ok: false, text: MISSING });
+    const box = e.currentTarget.querySelector<HTMLElement>(`[data-field="${CSS.escape(names[0])}"]`);
+    box?.scrollIntoView({ block: 'center' });
+    box?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=file]), textarea, select, button, label.adm-btn')?.focus({ preventScroll: true });
+  }
+
+  // Typing in a field clears its "missing" message.
+  function onEdit(e: FormEvent<HTMLFormElement>) {
+    const box = (e.target as HTMLElement).closest<HTMLElement>('[data-field]');
+    const name = box?.dataset.field;
+    if (name && clientErrors[name]) setClientErrors(({ [name]: _gone, ...rest }) => (void _gone, rest));
+  }
+
+  const message = Object.keys(clientErrors).length ? { ok: false, text: MISSING } : state.message ? { ok: state.ok === true, text: state.message } : flash ? { ok: true, text: flash } : null;
+
   const form = (
     // key: re-mount after every response so inputs show the saved (or re-submitted) values.
-    <form key={state.nonce ?? 0} ref={formRef} action={formAction} className="adm-form" noValidate>
-      {state.message ? (
-        <div className={`adm-flash ${state.ok ? 'adm-flash--ok' : 'adm-flash--err'}`} role={state.ok ? 'status' : 'alert'}>
-          {state.message}
-        </div>
-      ) : flash ? (
-        <div className="adm-flash adm-flash--ok" role="status">
-          {flash}
+    <form key={state.nonce ?? 0} ref={formRef} action={formAction} onSubmit={onSubmit} onInput={onEdit} onChange={onEdit} className="adm-form adm-form--simple" noValidate>
+      {message ? (
+        <div className={`adm-flash ${message.ok ? 'adm-flash--ok' : 'adm-flash--err'}`} role={message.ok ? 'status' : 'alert'}>
+          {message.text}
         </div>
       ) : null}
       {fields.map((f, i) =>
@@ -56,6 +105,11 @@ export function EntityForm({ fields, initial, action, submitLabel = 'Save change
       )}
       <div className="adm-actions">
         <SubmitButton label={submitLabel} />
+        {cancelHref ? (
+          <Link href={cancelHref} className="adm-btn adm-btn--ghost">
+            Cancel
+          </Link>
+        ) : null}
         {extraActions}
       </div>
       {/* silent: the message above the form is already announced to screen readers. */}
@@ -81,7 +135,12 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-function FieldInput({ field: f, values, error, idPrefix }: { field: Exclude<Field, { kind: 'section' }>; values: FormValues; error?: string; idPrefix: string }) {
+/** "Required" or "Optional", next to every label. */
+function Badge({ required }: { required?: boolean }) {
+  return required ? <span className="adm-need adm-need--req">Required</span> : <span className="adm-need adm-need--opt">Optional</span>;
+}
+
+function FieldInput({ field: f, values, error, idPrefix }: { field: InputField; values: FormValues; error?: string; idPrefix: string }) {
   const id = `${idPrefix}-${f.name.replace(/[^a-z0-9]/gi, '-')}`;
   const value = values[f.name];
   const text = typeof value === 'string' ? value : '';
@@ -90,7 +149,7 @@ function FieldInput({ field: f, values, error, idPrefix }: { field: Exclude<Fiel
   const label = (
     <label htmlFor={id}>
       {f.label}
-      {f.required ? <span className="adm-req"> *</span> : null}
+      <Badge required={f.required} />
     </label>
   );
   const foot = (
@@ -107,37 +166,49 @@ function FieldInput({ field: f, values, error, idPrefix }: { field: Exclude<Fiel
       ) : null}
     </>
   );
+  const box = (children: ReactNode, className = 'adm-field') => (
+    <div className={className} data-field={f.name}>
+      {children}
+    </div>
+  );
 
   switch (f.kind) {
     case 'checkbox':
-      return (
-        <div className="adm-field">
-          <label className="adm-check">
-            <input type="checkbox" name={f.name} defaultChecked={value === true} aria-describedby={describedBy} /> {f.label}
+      return box(
+        <>
+          <label className="adm-check adm-switch">
+            <input type="checkbox" role="switch" name={f.name} defaultChecked={value === true} aria-describedby={describedBy} /> <span>{f.label}</span>
+            <Badge required={f.required} />
           </label>
           {foot}
-        </div>
+        </>,
       );
-    case 'select':
-      return (
-        <div className="adm-field">
+    case 'select': {
+      // An edited record may hold a value that is not one of the options: keep offering it.
+      const options = f.keepCurrent && text && !f.options.some((o) => o.value === text) ? [...f.options, { value: text, label: text }] : f.options;
+      return box(
+        <>
           {label}
           <select {...common} className="adm-input" defaultValue={text}>
-            {f.nullable ? <option value="">— none —</option> : null}
-            {f.options.map((o) => (
+            {f.nullable ? <option value="">— none —</option> : f.prompt ? <option value="">{f.prompt}</option> : null}
+            {options.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
             ))}
           </select>
           {foot}
-        </div>
+        </>,
       );
+    }
     case 'tags': {
       const picked = text.split('\n');
       return (
-        <fieldset className="adm-field adm-fieldset" aria-describedby={describedBy}>
-          <legend className="adm-legend">{f.label}</legend>
+        <fieldset className="adm-field adm-fieldset" aria-describedby={describedBy} data-field={f.name} aria-invalid={error ? true : undefined}>
+          <legend className="adm-legend">
+            {f.label}
+            <Badge required={f.required} />
+          </legend>
           <input type="hidden" name={`${f.name}.order`} value={text} />
           <div className="adm-tags">
             {f.options.map((o) => (
@@ -150,68 +221,106 @@ function FieldInput({ field: f, values, error, idPrefix }: { field: Exclude<Fiel
         </fieldset>
       );
     }
-    case 'cta': {
-      const sub = (k: string) => (values[`${f.name}.${k}`] as string) ?? '';
-      const input = (k: string, l: string, placeholder?: string) => (
-        <div className="adm-field">
-          <label htmlFor={`${id}-${k}`}>{l}</label>
-          <input id={`${id}-${k}`} name={`${f.name}.${k}`} className="adm-input" defaultValue={sub(k)} placeholder={placeholder} />
-        </div>
+    case 'list':
+      return box(
+        <>
+          <span className="adm-legend" id={`${id}-label`}>
+            {f.label}
+            <Badge required={f.required} />
+          </span>
+          <ListInput id={id} name={f.name} label={f.label} value={text} multiline={f.multiline} addLabel={f.addLabel} max={f.max} describedBy={describedBy} invalid={!!error} />
+          {foot}
+        </>,
       );
+    case 'rows':
+      return box(
+        <>
+          <span className="adm-legend">
+            {f.label}
+            <Badge required={f.required} />
+          </span>
+          <RowsInput id={id} name={f.name} label={f.addLabel?.replace(/^Add (a |an )?/i, '').replace(/^./, (c) => c.toUpperCase()) || 'Item'} value={text} keys={f.keys} addLabel={f.addLabel} describedBy={describedBy} invalid={!!error} />
+          {foot}
+        </>,
+      );
+    case 'images':
+      return box(
+        <>
+          <span className="adm-legend">
+            {f.label}
+            <Badge required={f.required} />
+          </span>
+          <ImagesInput id={id} name={f.name} label={f.label} value={text} describedBy={describedBy} />
+          {foot}
+        </>,
+      );
+    case 'cta': {
+      // Text and link only. The icon and an "open the enquiry form" setting are kept as they are.
+      const sub = (k: string) => (values[`${f.name}.${k}`] as string) ?? '';
+      const opensForm = !sub('href') && !!sub('enquire_service');
       return (
-        <fieldset className="adm-fieldset" aria-describedby={describedBy}>
+        <fieldset className="adm-fieldset" aria-describedby={describedBy} data-field={f.name}>
           <legend className="adm-legend">
             {f.label}
-            {f.required ? <span className="adm-req"> *</span> : null}
+            <Badge required={f.required} />
           </legend>
+          <input type="hidden" name={`${f.name}.icon`} value={sub('icon')} />
+          <input type="hidden" name={`${f.name}.enquire_service`} value={sub('enquire_service')} />
+          <input type="hidden" name={`${f.name}.enquire_message`} value={sub('enquire_message')} />
           <div className="adm-fieldset-grid">
-            {input('label', 'Button text', f.required ? '' : 'Leave empty for no button')}
-            {input('href', 'Link', '/contact, #section or https://…')}
-            {input('enquire_service', 'Or open the enquiry form for service')}
-            {input('icon', 'Icon (optional)', 'fas fa-arrow-right')}
+            <div className="adm-field">
+              <label htmlFor={`${id}-label`}>Button text</label>
+              <input id={`${id}-label`} name={`${f.name}.label`} className="adm-input" defaultValue={sub('label')} placeholder={f.required ? '' : 'Leave empty for no button'} />
+            </div>
+            <div className="adm-field">
+              <label htmlFor={`${id}-href`}>Opens this page</label>
+              <input id={`${id}-href`} name={`${f.name}.href`} className="adm-input" defaultValue={sub('href')} placeholder="/contact or https://…" />
+            </div>
           </div>
-          {input('enquire_message', 'Enquiry form message (optional)')}
-          <span className="adm-help">Give either a link, or a service name to open the enquiry form pre-filled.</span>
+          <span className="adm-help">
+            {opensForm ? 'This button opens the enquiry form. Add a page link only if it should open a page instead.' : 'A page on this website, such as /contact or /packages, or a full web address.'}
+          </span>
           {error ? <span className="adm-error">{error}</span> : null}
         </fieldset>
       );
     }
     case 'image':
-      return (
-        <div className="adm-field">
+      return box(
+        <>
           {label}
           <ImageInput {...common} defaultValue={text} />
           {foot}
-        </div>
+        </>,
       );
     case 'textarea':
     case 'lines':
     case 'pipe': {
       const rows = f.kind === 'textarea' ? (f.rows ?? 4) : Math.min(12, Math.max(3, text.split('\n').length + 1));
-      return (
-        <div className="adm-field">
+      return box(
+        <>
           {label}
-          <textarea {...common} className="adm-input" rows={rows} defaultValue={text} required={f.required} />
+          <textarea {...common} className="adm-input" rows={rows} defaultValue={text} placeholder={f.placeholder} />
           {foot}
-        </div>
+        </>,
       );
     }
     default: {
       const type = f.kind === 'number' ? 'number' : f.kind === 'email' ? 'email' : f.kind === 'datetime' ? 'datetime-local' : f.kind === 'color' ? 'color' : 'text';
-      return (
-        <div className="adm-field">
+      return box(
+        <>
           {label}
           <input
             {...common}
             type={type}
-            className="adm-input"
+            className={`adm-input${f.kind === 'number' ? ' adm-input--narrow' : ''}`}
             defaultValue={text}
-            required={f.required}
+            placeholder={f.placeholder}
+            inputMode={f.kind === 'number' ? 'numeric' : undefined}
             step={f.kind === 'number' && !f.integer ? 'any' : undefined}
             maxLength={f.kind === 'text' ? f.max : undefined}
           />
           {foot}
-        </div>
+        </>,
       );
     }
   }

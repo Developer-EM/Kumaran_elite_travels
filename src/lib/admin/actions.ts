@@ -18,6 +18,7 @@ import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from '
 import { isMediaPath, MEDIA_BUCKET } from './media';
 import { SERVICE_LINK_ERROR, isValidServiceLink } from '../service-links';
 import { storeImage } from './store-image';
+import { ORDER_COLUMNS, autoFill, slugify, uniqueSlug } from './auto-fill';
 
 export interface ActionState {
   ok?: boolean;
@@ -35,11 +36,11 @@ function publicContentChanged() {
 }
 
 function invalid(fields: Field[], form: FormData, errors: FieldErrors): ActionState {
-  return { ok: false, message: 'Please fix the highlighted fields.', errors, values: submittedValues(fields, form), nonce: Date.now() };
+  return { ok: false, message: 'Some details are missing or need a change. Please check the fields marked in red.', errors, values: submittedValues(fields, form), nonce: Date.now() };
 }
 
 function dbFailure(fields: Field[], form: FormData, error: { code?: string; message: string }): ActionState {
-  if (error.code === '23505') return invalid(fields, form, { slug: 'This URL slug is already used by another item.' });
+  if (error.code === '23505') return { ok: false, message: 'Another item already uses this name. Please try a slightly different name.', values: submittedValues(fields, form), nonce: Date.now() };
   console.error('[admin] database error:', error.message);
   return { ok: false, message: 'The change could not be saved. Please try again.', values: submittedValues(fields, form), nonce: Date.now() };
 }
@@ -52,7 +53,17 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
   const def = getCollection(key);
   if (!def || (id !== null && !UUID.test(id))) return { ok: false, message: 'Unknown item.' };
 
-  const { data, errors } = parseForm(def.fields, form);
+  // Edit: the stored record (a select field may keep its current custom value; values filled in
+  // automatically follow the change only while they are still the automatic ones).
+  let old: Record<string, unknown> | null = null;
+  if (id) {
+    const { data: row, error } = await db.from(def.table).select('*').eq('id', id).maybeSingle();
+    if (error) return dbFailure(def.fields, form, error);
+    if (!row) return { ok: false, message: 'This item no longer exists (or you are not allowed to edit it).' };
+    old = row as Record<string, unknown>;
+  }
+
+  const { data, errors } = parseForm(def.fields, form, old);
   if (Object.keys(errors).length) return invalid(def.fields, form, errors);
 
   // Services: the Home card link must lead to an existing page or section (empty = /services).
@@ -71,20 +82,38 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
   }
 
   if (id) {
-    const { data: updated, error } = await db.from(def.table).update(data).eq('id', id).select('id');
+    // Only the fields on the form, plus automatic values that follow them (lib/admin/auto-fill.ts).
+    const { data: updated, error } = await db.from(def.table).update({ ...data, ...autoFill({ key, data, old }) }).eq('id', id).select('id');
     if (error) return dbFailure(def.fields, form, error);
     if (!updated?.length) return { ok: false, message: 'This item no longer exists (or you are not allowed to edit it).' };
     publicContentChanged();
     revalidatePath(`/admin/${key}`, 'layout');
-    return { ok: true, message: 'Saved. The website is updated.', nonce: Date.now() };
+    return { ok: true, message: 'Saved. Your changes are now on the website (if “Show on website” is on).', nonce: Date.now() };
   }
 
-  const { data: created, error } = await db
-    .from(def.table)
-    .insert({ ...def.defaults, ...data })
-    .select('id')
-    .single();
-  if (error) return dbFailure(def.fields, form, error);
+  // New record: last in the list, with every automatic value and a unique slug from its name.
+  const maxOrder: Record<string, number> = {};
+  for (const col of ORDER_COLUMNS[key] ?? []) {
+    const { data: top, error } = await db.from(def.table).select(col).order(col, { ascending: false }).limit(1);
+    if (error) return dbFailure(def.fields, form, error);
+    maxOrder[col] = Number((top?.[0] as unknown as Record<string, unknown> | undefined)?.[col]) || 0;
+  }
+  const row = { ...def.defaults, ...data, ...autoFill({ key, data, old: null, maxOrder }) };
+  let created: { id: string } | null = null;
+  for (let attempt = 0; attempt < 2 && !created; attempt++) {
+    if (def.slugFrom && !data.slug) {
+      const base = slugify(String(data[def.slugFrom] ?? ''), def.singular.replace(/\s+/g, '-'));
+      const { data: taken, error } = await db.from(def.table).select('slug').like('slug', `${base}%`);
+      if (error) return dbFailure(def.fields, form, error);
+      row.slug = uniqueSlug(base, (taken ?? []).map((r) => String((r as { slug: unknown }).slug)));
+    }
+    const res = await db.from(def.table).insert(row).select('id').single();
+    // Another item took the same slug a moment ago: pick the next free one once more.
+    if (res.error?.code === '23505' && def.slugFrom && !data.slug && attempt === 0) continue;
+    if (res.error) return dbFailure(def.fields, form, res.error);
+    created = res.data as { id: string };
+  }
+  if (!created) return { ok: false, message: 'The change could not be saved. Please try again.', values: submittedValues(def.fields, form), nonce: Date.now() };
   publicContentChanged();
   revalidatePath(`/admin/${key}`, 'layout');
   redirect(`/admin/${key}/${created.id}?saved=1`);

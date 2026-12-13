@@ -78,15 +78,33 @@ test('applyFields keeps keys the form does not edit', () => {
   assert.deepEqual(applyFields({ hero: { title: 'a', other: 1 }, keep: true }, fields, { hero: { title: 'b' } }), { hero: { title: 'b', other: 1 }, keep: true });
 });
 
-test('validation: required, slug pattern, length, numbers, selects', () => {
-  const def = COLLECTIONS.find((c) => c.key === 'packages')!;
-  const { errors } = parseForm(def.fields, formFrom({ title: '', slug: 'Bad Slug', image: '', category: 'nope', price_amount: 'abc', sort_order: '1.5' }));
-  assert.equal(errors.title, 'Required.');
-  assert.match(errors.slug, /Lowercase/);
-  assert.equal(errors.image, 'Required.');
-  assert.match(errors.category, /Choose one/);
-  assert.match(errors.price_amount, /number/);
-  assert.match(errors.sort_order, /whole number/);
+test('validation: plain-English messages for required, pattern, numbers, selects', () => {
+  const fields: Field[] = [
+    { kind: 'text', name: 'title', label: 'Title', required: true, requiredMessage: 'Please add a title' },
+    { kind: 'text', name: 'code', label: 'Code', pattern: '^[a-z]+$', patternMessage: 'Lowercase letters only.' },
+    { kind: 'image', name: 'image', label: 'Photo', required: true, requiredMessage: 'Please add a photo' },
+    { kind: 'select', name: 'category', label: 'Category', required: true, requiredMessage: 'Please choose a category', options: [{ value: 'a', label: 'A' }] },
+    { kind: 'select', name: 'other', label: 'Other', options: [{ value: 'a', label: 'A' }] },
+    { kind: 'number', name: 'price', label: 'Price', nullable: true },
+    { kind: 'number', name: 'seats', label: 'Seats', integer: true, required: true, requiredMessage: 'Please add the number of seats' },
+    { kind: 'text', name: 'plain', label: 'Plain', required: true },
+  ];
+  const { errors } = parseForm(fields, formFrom({ title: ' ', code: 'Bad Code', image: '', category: '', other: 'nope', price: 'abc', seats: '' }));
+  assert.equal(errors.title, 'Please add a title');
+  assert.equal(errors.code, 'Lowercase letters only.');
+  assert.equal(errors.image, 'Please add a photo');
+  assert.equal(errors.category, 'Please choose a category');
+  assert.match(errors.other, /choose one of the options/);
+  assert.match(errors.price, /number/);
+  assert.equal(errors.seats, 'Please add the number of seats');
+  assert.equal(errors.plain, 'Please fill in this field.');
+  assert.match(parseForm(fields, formFrom({ seats: '1.5' })).errors.seats, /whole number/);
+});
+
+test('select keepCurrent: an edited record keeps a value that is not one of the options', () => {
+  const f: Field[] = [{ kind: 'select', name: 'type', label: 'Type', required: true, keepCurrent: true, options: [{ value: 'SUV', label: 'SUV' }] }];
+  assert.ok(parseForm(f, formFrom({ type: 'Luxury Coach' })).errors.type, 'not an option on a new record');
+  assert.deepEqual(parseForm(f, formFrom({ type: 'Luxury Coach' }), { type: 'Luxury Coach' }), { data: { type: 'Luxury Coach' }, errors: {} });
 });
 
 test('validation: unsafe URLs are rejected', () => {
