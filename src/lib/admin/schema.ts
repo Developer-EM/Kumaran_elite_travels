@@ -3,22 +3,9 @@
  * singleton to a one-row table or a page_content JSON document. Field names are the real column
  * names / JSON paths, so nothing here invents storage.
  */
-import type { Field, Option, PipeKey } from './fields';
+import type { Field, Option } from './fields';
 import { VEHICLE_TYPES } from './auto-fill';
 
-const SLUG_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
-const slug: Field = {
-  kind: 'text',
-  name: 'slug',
-  label: 'URL slug',
-  required: true,
-  max: 80,
-  pattern: SLUG_PATTERN,
-  patternMessage: 'Lowercase letters, digits and single hyphens only, e.g. ooty-getaway.',
-  help: 'Used in the page address. Changing it breaks old links to this item.',
-};
-const published: Field = { kind: 'checkbox', name: 'is_published', label: 'Published (visible on the public website)' };
-const sortOrder = (name = 'sort_order', label = 'Sort order'): Field => ({ kind: 'number', name, label, integer: true, min: -100000, max: 100000, help: 'Lower numbers appear first.' });
 const opts = (...pairs: [string, string][]): Option[] => pairs.map(([value, label]) => ({ value, label }));
 
 // Shared fields of the simplified add/edit forms (values not asked for: lib/admin/auto-fill.ts).
@@ -28,18 +15,6 @@ const showOnWebsite: Field = { kind: 'checkbox', name: 'is_published', label: 'S
 const moreDetails: Field = { kind: 'section', label: 'More details (optional)' };
 const photo = (help = 'A clear, wide photo works best.'): Field => ({ kind: 'image', name: 'image', label: 'Photo', required: true, requiredMessage: 'Please add a photo', help });
 const morePhotos = (help: string): Field => ({ kind: 'images', name: 'gallery', label: 'More photos', help });
-const iconKey: PipeKey = { key: 'icon', label: 'Icon', pattern: '^[a-z0-9 -]+$', patternMessage: 'Icon must be Font Awesome classes, e.g. "fas fa-user".' };
-const iconText: PipeKey[] = [
-  iconKey,
-  { key: 'text', label: 'Text' },
-];
-const ICON_HELP = 'One per line: Font Awesome icon | text — e.g. "fas fa-user | 5 Seats".';
-const seoFields: Field[] = [
-  { kind: 'section', label: 'Search engines (optional)' },
-  { kind: 'text', name: 'seo_title', label: 'SEO title', max: 120, nullable: true },
-  { kind: 'textarea', name: 'seo_description', label: 'SEO description', max: 320, rows: 2, nullable: true },
-  { kind: 'image', name: 'og_image', label: 'Social share image', nullable: true },
-];
 
 export interface CollectionDef {
   key: string;
@@ -278,141 +253,166 @@ export function getCollection(key: string): CollectionDef | undefined {
 // The Home hero has its own editor (components/admin/HeroEditor.tsx); its rules are in lib/hero.ts.
 
 export const CONTACT_INFO_FIELDS: Field[] = [
-  { kind: 'section', label: 'Phone, WhatsApp & email' },
   {
-    kind: 'pipe',
+    kind: 'rows',
     name: 'phones',
     label: 'Phone numbers',
     required: true,
+    requiredMessage: 'Please add at least one phone number',
+    addLabel: 'Add a phone number',
     keys: [
-      { key: 'display', label: 'Shown as' },
-      { key: 'tel', label: 'Dial number', pattern: '^\\+?[0-9]{6,15}$', patternMessage: 'Dial number: digits only, optionally starting with +, e.g. +918940262025.' },
+      { key: 'display', label: 'Phone number', placeholder: 'e.g. +91 89402 62025' },
+      { key: 'tel', label: 'Number to dial', digitsFrom: 'display', pattern: '^\\+?[0-9]{6,15}$', patternMessage: 'the number to dial can only have digits (and a + at the start).', placeholder: 'Leave empty to use the number above' },
     ],
-    help: 'One per line: shown as | number to dial — e.g. "+91 89402 62025 | +918940262025". The first two appear in the header.',
+    help: 'The first two numbers also appear at the top of every page.',
   },
-  { kind: 'text', name: 'whatsapp_number', label: 'WhatsApp number', required: true, max: 20, pattern: '^[1-9][0-9]{7,14}$', patternMessage: 'Digits only, with country code, e.g. 918940262025.' },
-  { kind: 'email', name: 'email', label: 'Email', required: true },
-  { kind: 'section', label: 'Address & hours' },
-  { kind: 'text', name: 'address_line1', label: 'Address line 1', required: true, max: 200 },
-  { kind: 'text', name: 'address_line2', label: 'Address line 2', required: true, max: 200 },
-  { kind: 'text', name: 'address_line3', label: 'Address line 3', required: true, max: 200 },
-  { kind: 'text', name: 'hours_text', label: 'Working hours', max: 200 },
-  { kind: 'section', label: 'For search engines (structured address)' },
-  { kind: 'text', name: 'street_address', label: 'Street address', max: 200 },
+  {
+    kind: 'text',
+    name: 'whatsapp_number',
+    label: 'WhatsApp number',
+    required: true,
+    requiredMessage: 'Please add the WhatsApp number',
+    max: 20,
+    pattern: '^[1-9][0-9]{7,14}$',
+    patternMessage: 'Please use digits only, starting with the country code, e.g. 918940262025.',
+    help: 'Digits only, starting with the country code (91 for India). Every WhatsApp button on the website uses it.',
+  },
+  { kind: 'email', name: 'email', label: 'Email', required: true, requiredMessage: 'Please add the email address' },
+  { kind: 'text', name: 'address_line1', label: 'Address line 1', required: true, requiredMessage: 'Please add this address line', max: 200 },
+  { kind: 'text', name: 'address_line2', label: 'Address line 2', required: true, requiredMessage: 'Please add this address line', max: 200 },
+  { kind: 'text', name: 'address_line3', label: 'Address line 3', required: true, requiredMessage: 'Please add this address line', max: 200 },
+  moreDetails,
+  { kind: 'text', name: 'hours_text', label: 'Working hours', max: 200, placeholder: 'e.g. Open 24 hours, all days' },
+  {
+    kind: 'url',
+    name: 'map_embed_url',
+    label: 'Map on the Contact page',
+    hosts: ['maps.google.com', 'www.google.com'],
+    help: 'In Google Maps: Share → Embed a map → copy only the link inside src="…".',
+  },
+  { kind: 'url', name: 'map_link_url', label: 'Link to open the map', help: 'In Google Maps: Share → Copy link.' },
+  { kind: 'url', name: 'social.instagram', label: 'Instagram page', placeholder: 'https://www.instagram.com/…' },
+  { kind: 'url', name: 'social.facebook', label: 'Facebook page', placeholder: 'https://www.facebook.com/…' },
+  { kind: 'url', name: 'social.tripo', label: 'TripO page', placeholder: 'https://…' },
+  { kind: 'section', label: 'Address for Google search (optional)', help: 'Helps Google show the business correctly. Usually the same as the address above.' },
+  { kind: 'text', name: 'street_address', label: 'Street', max: 200 },
   { kind: 'text', name: 'locality', label: 'City', max: 100 },
   { kind: 'text', name: 'region', label: 'State', max: 100 },
   { kind: 'text', name: 'postal_code', label: 'PIN code', max: 20 },
-  { kind: 'text', name: 'country_code', label: 'Country code', max: 2, pattern: '^[A-Z]{2}$', patternMessage: 'Two capital letters, e.g. IN.' },
-  { kind: 'text', name: 'opening_hours', label: 'Opening hours (schema.org format)', max: 100, help: 'e.g. "Mo-Su 00:00-23:59"' },
-  { kind: 'section', label: 'Map' },
-  { kind: 'url', name: 'map_embed_url', label: 'Google Maps embed URL', hosts: ['maps.google.com', 'www.google.com'] },
-  { kind: 'url', name: 'map_link_url', label: 'Google Maps link' },
-  { kind: 'section', label: 'Social links', help: 'Leave empty to keep the icon without a link.' },
-  { kind: 'url', name: 'social.instagram', label: 'Instagram' },
-  { kind: 'url', name: 'social.facebook', label: 'Facebook' },
-  { kind: 'url', name: 'social.tripo', label: 'TripO' },
 ];
 
 const twoCtas = (prefix: string): Field[] => [
   { kind: 'cta', name: `${prefix}.actions.0`, label: 'First button', required: true },
   { kind: 'cta', name: `${prefix}.actions.1`, label: 'Second button', required: true },
 ];
+const smallHeading = (name: string): Field => ({ kind: 'text', name, label: 'Small heading', max: 120, help: 'The short line in capitals above the title.' });
 
-// The top section's texts (eyebrow, heading, description) are edited in the Page hero card.
+// The top section's texts (small heading, heading, description) are edited in the Page hero card.
 export const CONTACT_PAGE_FIELDS: Field[] = [
   { kind: 'section', label: 'Contact details block' },
-  { kind: 'text', name: 'info.eyebrow', label: 'Eyebrow', max: 120 },
+  smallHeading('info.eyebrow'),
   { kind: 'text', name: 'info.title', label: 'Title', max: 200 },
-  { kind: 'textarea', name: 'info.lead', label: 'Intro', rows: 2, max: 600 },
+  { kind: 'textarea', name: 'info.lead', label: 'Intro text', rows: 2, max: 600 },
   { kind: 'section', label: 'Enquiry form' },
   { kind: 'text', name: 'form.title', label: 'Form title', max: 200 },
   { kind: 'textarea', name: 'form.subtitle', label: 'Form subtitle', rows: 2, max: 600 },
-  { kind: 'lines', name: 'form.services', label: 'Service options (one per line)', required: true, max: 120 },
+  { kind: 'list', name: 'form.services', label: 'Services visitors can choose', required: true, requiredMessage: 'Please add at least one service', addLabel: 'Add a service', max: 120 },
   { kind: 'section', label: 'Map block' },
-  { kind: 'text', name: 'map.eyebrow', label: 'Eyebrow', max: 120 },
+  smallHeading('map.eyebrow'),
   { kind: 'text', name: 'map.title', label: 'Title', max: 200 },
-  { kind: 'text', name: 'map.map_title', label: 'Map description (for screen readers)', max: 300 },
-  { kind: 'section', label: 'Bottom call-to-action band' },
-  { kind: 'text', name: 'cta.eyebrow', label: 'Eyebrow', max: 120 },
+  { kind: 'text', name: 'map.map_title', label: 'Map description', max: 300, help: 'Read aloud to visitors who use a screen reader.' },
+  { kind: 'section', label: 'Bottom band' },
+  smallHeading('cta.eyebrow'),
   { kind: 'text', name: 'cta.title', label: 'Title', max: 200 },
   { kind: 'textarea', name: 'cta.text', label: 'Text', rows: 2, max: 600 },
   ...twoCtas('cta'),
 ];
 
-const titled: PipeKey[] = [
-  iconKey,
-  { key: 'title', label: 'Title' },
-  { key: 'text', label: 'Text' },
-];
+/** Rows with an icon each: the icon is kept as stored (not shown); new rows get a tick. */
+const iconRows = (name: string, label: string, addLabel: string, withTitle = true): Field => ({
+  kind: 'rows',
+  name,
+  label,
+  addLabel,
+  keys: [
+    { key: 'icon', label: 'Icon', hidden: true, default: 'fas fa-check' },
+    ...(withTitle ? [{ key: 'title', label: 'Title' }] : []),
+    { key: 'text', label: 'Text', multiline: withTitle },
+  ],
+});
+const photoText = (name: string, label: string): Field => ({ kind: 'text', name, label, max: 200, help: 'A few words describing the photo, read aloud to visitors who use a screen reader.' });
 
 export const ABOUT_PAGE_FIELDS: Field[] = [
   // The banner's image and texts, its buttons and the highlights row are edited in the Page hero card.
-  { kind: 'section', label: 'About page — other hero images and badge' },
-  { kind: 'image', name: 'hero.image', label: 'Main image' },
-  { kind: 'text', name: 'hero.image_alt', label: 'Main image description', max: 200 },
-  { kind: 'image', name: 'hero.inset_image', label: 'Small image' },
-  { kind: 'text', name: 'hero.inset_image_alt', label: 'Small image description', max: 200 },
+  { kind: 'section', label: 'Photos and badge beside the banner' },
+  { kind: 'image', name: 'hero.image', label: 'Main photo' },
+  photoText('hero.image_alt', 'Main photo description'),
+  { kind: 'image', name: 'hero.inset_image', label: 'Small photo' },
+  photoText('hero.inset_image_alt', 'Small photo description'),
   { kind: 'text', name: 'hero.badge_title', label: 'Badge line 1', max: 120 },
   { kind: 'text', name: 'hero.badge_subtitle', label: 'Badge line 2', max: 200 },
   { kind: 'section', label: 'Our story' },
-  { kind: 'image', name: 'story.image', label: 'Image' },
-  { kind: 'text', name: 'story.image_alt', label: 'Image description', max: 200 },
-  { kind: 'text', name: 'story.pill_title', label: 'Image label', max: 80 },
-  { kind: 'text', name: 'story.pill_subtitle', label: 'Image label subtitle', max: 120 },
-  { kind: 'text', name: 'story.eyebrow', label: 'Eyebrow', max: 120 },
+  { kind: 'image', name: 'story.image', label: 'Photo' },
+  photoText('story.image_alt', 'Photo description'),
+  { kind: 'text', name: 'story.pill_title', label: 'Label on the photo', max: 80 },
+  { kind: 'text', name: 'story.pill_subtitle', label: 'Label on the photo, second line', max: 120 },
+  smallHeading('story.eyebrow'),
   { kind: 'text', name: 'story.title', label: 'Title', max: 200 },
-  { kind: 'lines', name: 'story.paragraphs', label: 'Paragraphs (one per line)', max: 3000 },
+  { kind: 'list', name: 'story.paragraphs', label: 'Paragraphs', multiline: true, addLabel: 'Add a paragraph', max: 3000 },
   ...twoCtas('story'),
   { kind: 'section', label: 'Vision & mission' },
-  { kind: 'text', name: 'purpose.eyebrow', label: 'Eyebrow', max: 120 },
+  smallHeading('purpose.eyebrow'),
   { kind: 'text', name: 'purpose.title', label: 'Title', max: 200 },
-  { kind: 'textarea', name: 'purpose.lead', label: 'Intro', rows: 2, max: 600 },
-  { kind: 'pipe', name: 'purpose.panels', label: 'Panels', keys: titled, help: 'One per line: icon | title | text.' },
+  { kind: 'textarea', name: 'purpose.lead', label: 'Intro text', rows: 2, max: 600 },
+  iconRows('purpose.panels', 'Panels', 'Add a panel'),
   { kind: 'section', label: 'Why choose us' },
-  { kind: 'text', name: 'why.eyebrow', label: 'Eyebrow', max: 120 },
+  smallHeading('why.eyebrow'),
   { kind: 'text', name: 'why.title', label: 'Title', max: 200 },
-  { kind: 'textarea', name: 'why.lead', label: 'Intro', rows: 2, max: 600 },
-  { kind: 'pipe', name: 'why.pillars', label: 'Reason cards', keys: titled, help: 'One per line: icon | title | text.' },
+  { kind: 'textarea', name: 'why.lead', label: 'Intro text', rows: 2, max: 600 },
+  iconRows('why.pillars', 'Reasons', 'Add a reason'),
   {
-    kind: 'pipe',
+    kind: 'rows',
     name: 'why.commitments',
-    label: 'Commitments',
+    label: 'Promises',
+    addLabel: 'Add a promise',
     keys: [
-      { key: 'kicker', label: 'Kicker' },
+      { key: 'kicker', label: 'Small label', placeholder: 'e.g. Promise 01' },
       { key: 'title', label: 'Title' },
-      { key: 'text', label: 'Text' },
+      { key: 'text', label: 'Text', multiline: true },
     ],
-    help: 'One per line: kicker | title | text.',
   },
-  { kind: 'section', label: 'Bottom call-to-action band' },
-  { kind: 'text', name: 'cta.eyebrow', label: 'Eyebrow', max: 120 },
+  { kind: 'section', label: 'Bottom band' },
+  smallHeading('cta.eyebrow'),
   { kind: 'text', name: 'cta.title', label: 'Title', max: 200 },
-  { kind: 'textarea', name: 'cta.text', label: 'Text', rows: 2, max: 600, help: '{phone} is replaced by the first phone number.' },
+  { kind: 'textarea', name: 'cta.text', label: 'Text', rows: 2, max: 600, help: 'Write {phone} where the first phone number should appear.' },
   ...twoCtas('cta'),
 ];
 
+// Not used by an admin page at present (kept, in the same simple style, for the home "About us" block).
 export const HOME_ABOUT_FIELDS: Field[] = [
-  { kind: 'image', name: 'image', label: 'Image' },
-  { kind: 'text', name: 'image_alt', label: 'Image description', max: 200 },
-  { kind: 'text', name: 'eyebrow', label: 'Eyebrow', max: 120 },
-  { kind: 'textarea', name: 'heading', label: 'Heading', rows: 2, max: 200, help: 'A new line becomes a line break.' },
-  { kind: 'lines', name: 'paragraphs', label: 'Paragraphs (one per line)', max: 3000 },
-  { kind: 'pipe', name: 'pillars', label: 'Highlights', keys: iconText, help: ICON_HELP },
+  { kind: 'image', name: 'image', label: 'Photo' },
+  photoText('image_alt', 'Photo description'),
+  smallHeading('eyebrow'),
+  { kind: 'textarea', name: 'heading', label: 'Heading', rows: 2, max: 200, help: 'A new line starts a new line on the page.' },
+  { kind: 'list', name: 'paragraphs', label: 'Paragraphs', multiline: true, addLabel: 'Add a paragraph', max: 3000 },
+  iconRows('pillars', 'Highlights', 'Add a highlight', false),
   { kind: 'text', name: 'link_label', label: 'Link text', max: 60 },
 ];
 
 export const STATS_FIELDS: Field[] = [
   {
-    kind: 'pipe',
+    kind: 'rows',
     name: 'items',
-    label: 'Statistics',
+    label: 'Numbers',
     required: true,
+    requiredMessage: 'Please add at least one number',
+    addLabel: 'Add a number',
     keys: [
-      { key: 'value', label: 'Number', number: true },
-      { key: 'suffix', label: 'Suffix', optional: true },
-      { key: 'label', label: 'Label' },
+      { key: 'value', label: 'Number', number: true, narrow: true },
+      { key: 'suffix', label: 'After the number', optional: true, placeholder: 'e.g. +' },
+      { key: 'label', label: 'Label', placeholder: 'e.g. Cities Covered' },
     ],
-    help: 'One per line: number | suffix | label — e.g. "120 | + | Cities Covered". Shown on the home and About pages.',
+    help: 'Shown on the home and About pages.',
   },
 ];
 

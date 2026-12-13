@@ -165,7 +165,9 @@ test('pipe lists: parse, optional columns, enums, numbers, patterns, extra bars'
   assert.deepEqual(r.data.chips, [{ kind: 'yes', text: 'Hotel' }, { kind: 'custom', text: 'Custom Stay', icon: 'fas fa-sliders-h' }]);
   assert.match(parseForm([chips], formFrom({ chips: 'maybe | Hotel' })).errors.chips, /one of yes, no, custom/);
   const phones = CONTACT_INFO_FIELDS.find((f) => f.name === 'phones')!;
-  assert.match(parseForm([phones], formFrom({ phones: '+91 1 | javascript:alert(1)' })).errors.phones, /Dial number/);
+  const dial = (display: string, tel: string) => ({ get: () => null, getAll: (k: string) => (k === 'phones.display' ? [display] : k === 'phones.tel' ? [tel] : []) });
+  assert.match(parseForm([phones], dial('+91 1', 'javascript:alert(1)')).errors.phones, /number to dial can only have digits/);
+  assert.deepEqual(parseForm([phones], dial('+91 89402 62025', '')).data.phones, [{ display: '+91 89402 62025', tel: '+918940262025' }]);
   const it: Field = { kind: 'pipe', name: 'x', label: 'X', keys: [{ key: 'day', label: 'Day', number: true }, { key: 'text', label: 'T' }] };
   assert.deepEqual(parseForm([it], formFrom({ x: '1 | a | b' })).data.x, [{ day: 1, text: 'a | b' }]);
   assert.match(parseForm([it], formFrom({ x: 'one | a' })).errors.x, /number/);
