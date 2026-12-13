@@ -195,15 +195,15 @@ export const COLLECTIONS: CollectionDef[] = [
     listColumns: [{ column: 'category', label: 'Category' }],
     publicPath: '/#gallery',
     imageColumn: 'image',
-    defaults: { is_published: false, sort_order: 100, show_in_home_carousel: false },
+    defaults: { is_published: false, show_in_home_carousel: false },
+    // Filled in on save: order (last). The category is not shown on the website: it stays as stored.
     fields: [
-      { kind: 'image', name: 'image', label: 'Photo', required: true },
-      { kind: 'text', name: 'title', label: 'Title', max: 120 },
-      { kind: 'textarea', name: 'caption', label: 'Caption', rows: 2, max: 500 },
-      { kind: 'text', name: 'category', label: 'Category', max: 80 },
-      { kind: 'checkbox', name: 'show_in_home_carousel', label: 'Featured', help: 'Show on the Home page gallery (published photos only). The Gallery page shows every published photo.' },
-      sortOrder(),
-      published,
+      photo('Any shape works: the Gallery page shows the whole photo.'),
+      moreDetails,
+      { kind: 'text', name: 'title', label: 'Title', max: 120, placeholder: 'e.g. Ooty lake', help: 'Shown on the photo.' },
+      { kind: 'textarea', name: 'caption', label: 'Caption', rows: 2, max: 500, help: 'A longer description, shown when a visitor opens the photo.' },
+      { kind: 'checkbox', name: 'show_in_home_carousel', label: 'Featured on home page', help: 'Also shows this photo in the home page gallery. The Gallery page shows every photo that is on the website.' },
+      showOnWebsite,
     ],
   },
   {

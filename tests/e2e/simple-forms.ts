@@ -403,6 +403,36 @@ const MODULES: Record<string, () => Promise<void>> = {
     });
     await step('Destinations: editing existing destinations', () => editExisting('destinations', 'places', 'summary', 'Edited summary.', '/destinations'));
   },
+  async gallery() {
+    await step('Gallery: validation', () => validation('gallery', 'gallery_items', { image: 'Please add a photo' }, 'title'));
+    await step('Gallery: photo only, published', async () => {
+      await open('/admin/gallery/new');
+      await page.fill('[name="image"]', '/assets/heritage.jpg');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('gallery_items')).find((x) => x.id === id)!;
+      const others = (await rows('gallery_items')).filter((x) => x.id !== id).map((x) => Number(x.sort_order));
+      check('placed last (highest order + 10)', r.sort_order === Math.max(...others) + 10, r.sort_order);
+      const doc = await html('/gallery');
+      const tile = cardAround(doc, 'data-full="/assets/heritage.jpg"', 'figure');
+      check('on the Gallery page', !!tile);
+      check('no empty title over the photo', !tile.includes('gl-caption'));
+      check('not in the home gallery (not featured)', !(await html('/')).includes('"image":"/assets/heritage.jpg"'));
+    });
+    await step('Gallery: all optional fields', async () => {
+      await open('/admin/gallery/new');
+      await page.fill('[name="image"]', '/assets/hero_bg_2.jpg');
+      await page.fill('[name="title"]', `Test Lake ${RUN}`);
+      await page.fill('[name="caption"]', 'Boating at sunset.');
+      await page.check('[name="show_in_home_carousel"]');
+      await page.check('[name="is_published"]');
+      await create();
+      const tile = cardAround(await html('/gallery'), 'data-full="/assets/hero_bg_2.jpg"', 'figure');
+      check('title over the photo, caption in the viewer', tile.includes(`<figcaption class="gl-caption">Test Lake ${RUN}</figcaption>`) && tile.includes('data-caption="Boating at sunset."'));
+      check('in the home gallery (featured)', (await html('/')).includes(`"title":"Test Lake ${RUN}"`));
+    });
+    await step('Gallery: editing existing photos', () => editExisting('gallery', 'gallery_items', 'caption', 'Edited caption.', '/gallery'));
+  },
 };
 
 async function main() {
