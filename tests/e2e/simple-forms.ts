@@ -306,6 +306,56 @@ const MODULES: Record<string, () => Promise<void>> = {
     });
     await step('Packages: editing existing packages', () => editExisting('packages', 'packages', 'summary', 'Edited summary.', '/packages'));
   },
+  async services() {
+    await step('Services: validation', () =>
+      validation('services', 'services', { title: 'Please add a title', image: 'Please add a photo', summary: 'Please add a short description', categories: 'Please choose at least one category' }, 'description'),
+    );
+    const title = `Test Wedding Cars ${RUN}`;
+    const slug = `test-wedding-cars-${RUN}`;
+    await step('Services: create with required fields only, publish', async () => {
+      await open('/admin/services/new');
+      await page.fill('[name="title"]', title);
+      await page.fill('[name="image"]', '/assets/sedan.jpg');
+      await page.fill('[name="summary"]', 'Decorated cars with drivers for weddings.');
+      await page.check('[name="categories"][value="group"]');
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('services')).find((x) => x.id === id)!;
+      check('slug from the title', r.slug === slug, r.slug);
+      check('tag, buttons and image description filled in', r.tag_label === 'Corporate & Groups' && r.image_alt === title && same(r.primary_cta, { label: 'Book Now', href: '/booking' }) && (r.secondary_cta as { label: string }).label === 'Enquire', r);
+      check('listed on the Services page, not on the home page', r.show_on_services_page === true && r.show_on_home === false);
+    });
+    await step('Services: the new service on the public page', async () => {
+      const doc = await html('/services');
+      const card = cardAround(doc, `id="svc-${slug}"`);
+      check('card on /services under the Group filter', !!card && card.includes('data-category="group"'));
+      check('no empty parts', noEmptyParts(card).length === 0, noEmptyParts(card));
+      check('tag and image description', card.includes('service-card-tag">Corporate &amp; Groups') && card.includes(`alt="${title}"`));
+      check('Book Now opens the booking page', card.includes('href="/booking" class="btn-pill-primary">Book Now</a>'));
+      check('Enquire opens the enquiry form', card.includes('data-enquire-service="Tourist Bus / Tempo Traveller"') && card.includes(`I would like to know more about ${title}.`));
+      check('no key points list items when none were given', !/<li><i class="fas fa-check"><\/i>\s*<\/li>/.test(card));
+    });
+    await step('Services: all optional fields', async () => {
+      await open('/admin/services/new');
+      await page.fill('[name="title"]', title);
+      await page.fill('[name="image"]', '/assets/hero_vehicle.jpg');
+      await page.fill('[name="summary"]', 'Second one.');
+      await page.check('[name="categories"][value="taxi"]');
+      await page.check('[name="categories"][value="tours"]');
+      await fillList('points', ['24/7 pickups', 'Clean AC cars']);
+      await page.fill('[name="description"]', 'Longer text.');
+      await uploadPhotos('gallery', 1);
+      await page.check('[name="is_published"]');
+      const id = await create();
+      const r = (await rows('services')).find((x) => x.id === id)!;
+      check('same title → unique slug with -2', r.slug === `${slug}-2`, r.slug);
+      check('description and photos saved', r.description === 'Longer text.' && (r.gallery as string[]).length === 1);
+      const card = cardAround(await html('/services'), `id="svc-${slug}-2"`);
+      check('key points shown with ticks', card.includes('<li><i class="fas fa-check"></i> 24/7 pickups</li>') && card.includes('Clean AC cars'));
+      check('in both the Taxi and Tours filters', card.includes('data-category="taxi tours"'));
+    });
+    await step('Services: editing existing services', () => editExisting('services', 'services', 'summary', 'Edited summary.', '/services'));
+  },
 };
 
 async function main() {
