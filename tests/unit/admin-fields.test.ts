@@ -18,6 +18,7 @@ function formFrom(values: Record<string, string | boolean>) {
     get: (k: string) => map.get(k)?.[0] ?? null,
     getAll: (k: string) => map.get(k) ?? [],
     set: (k: string, v: string) => map.set(k, [v]),
+    setAll: (k: string, v: string[]) => map.set(k, v),
   };
 }
 /** "tags" fields are submitted as several checkbox values. */
@@ -30,6 +31,14 @@ function submit(fields: Field[], record: unknown) {
       form.getAll(f.name).splice(0, 1, ...f.options.map((o) => o.value).filter((v) => String(values[f.name]).split('\n').includes(v)));
       form.set(`${f.name}.order`, String(values[f.name]));
     }
+  // Lists, photos and rows: the browser sends one field per item (per column for rows).
+  for (const f of fields) {
+    if (f.kind === 'list' || f.kind === 'images') form.setAll(f.name, JSON.parse(String(values[f.name])));
+    if (f.kind === 'rows') {
+      const items = JSON.parse(String(values[f.name])) as Record<string, string>[];
+      for (const k of f.keys) form.setAll(`${f.name}.${k.key}`, items.map((it) => it[k.key] ?? ''));
+    }
+  }
   return form;
 }
 
@@ -61,15 +70,24 @@ test('singleton and page documents round-trip unchanged', () => {
   assert.deepEqual(applyFields(aboutPage, ABOUT_PAGE_FIELDS, data), JSON.parse(JSON.stringify(aboutPage)));
 });
 
-test('new items: every required number has a default, so an untouched "new" form validates', () => {
+test('new items: an untouched form reports every required field; filled in, it validates', () => {
   for (const def of COLLECTIONS) {
     const values = toFormValues(def.fields, def.defaults);
+    for (const f of def.fields) if (f.kind === 'tags' || f.kind === 'list' || f.kind === 'images' || f.kind === 'rows') delete values[f.name];
+    const required = def.fields.filter((f) => f.kind !== 'section' && f.required).map((f) => f.name!);
+    const untouched = parseForm(def.fields, formFrom(values)).errors;
+    // A required field may start with a sensible default (e.g. a 5-star rating).
+    for (const name of Object.keys(untouched)) assert.ok(required.includes(name), `${def.key}: unexpected error on ${name}`);
+    const form = formFrom(values);
     for (const f of def.fields) {
-      if ((f.kind === 'text' || f.kind === 'textarea') && f.required) values[f.name] = f.name === 'slug' ? 'new-item' : 'New item';
-      if (f.kind === 'image' && f.required) values[f.name] = '/assets/ooty.jpg';
-      if (f.kind === 'tags') values[f.name] = false; // nothing ticked = field absent from the submission
+      if (f.kind === 'section' || !f.required) continue;
+      if (f.kind === 'text' || f.kind === 'textarea') form.set(f.name, f.name === 'slug' ? 'new-item' : 'New item');
+      if (f.kind === 'image') form.set(f.name, '/assets/ooty.jpg');
+      if (f.kind === 'number') form.set(f.name, '5');
+      if (f.kind === 'select') form.set(f.name, f.options[0].value);
+      if (f.kind === 'tags') form.setAll(f.name, [f.options[0].value]);
     }
-    assert.deepEqual(parseForm(def.fields, formFrom(values)).errors, {}, def.key);
+    assert.deepEqual(parseForm(def.fields, form).errors, {}, def.key);
   }
 });
 
