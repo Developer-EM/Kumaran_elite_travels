@@ -11,18 +11,42 @@
  * Admin login: admin@mock.test / mock-password-123.
  * Test helpers (no auth): GET /__mock/tables/<name>, POST /__mock/reset {enquiries: n}, POST /__mock/insert/<name>.
  *
+ * MOCK_CONTENT=seed also fills the content tables with the day-one content (src/content/seed-data.ts,
+ * as scripts/seed.ts writes it), so the app can run with CONTENT_SOURCE=supabase against the mock
+ * and the public pages show what the admin saves. New rows get the column defaults of
+ * supabase/migrations, slugs are unique (error 23505), upserts merge on the key, and Storage
+ * keeps uploaded files in memory (served at /storage/v1/object/public/<bucket>/<path>).
+ *
  * Supported: filters eq, neq, gt, gte, lt, lte, like, in, is (and `col->>key` JSON paths), order,
  * limit/offset, Prefer count=exact (Content-Range), HEAD, single (Accept object), insert, update,
  * delete (Prefer return=representation). RLS is not modelled: the app's own checks are what is tested.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHmac, randomUUID } from 'node:crypto';
+import {
+  aboutPage,
+  announcementBar,
+  contactInfo,
+  contactPage,
+  gallery,
+  heroSection,
+  homeAbout,
+  packages,
+  places,
+  seoMeta,
+  services,
+  stats,
+  testimonials,
+  vehicles,
+} from '../../src/content/seed-data';
 
 const PORT = Number(process.env.MOCK_PORT ?? 54329);
 export const ADMIN = { id: '00000000-0000-4000-8000-000000000001', email: 'admin@mock.test', password: 'mock-password-123' };
 
 type Row = Record<string, unknown>;
 const tables = new Map<string, Row[]>();
+/** Storage: "<bucket>/<path>" → file. */
+const files = new Map<string, { type: string; body: Buffer }>();
 let serial = 1;
 
 const SERVICES = ['Airport Transfer', 'One Way Taxi', 'Round Trip / Outstation', 'Local Sightseeing', 'Temple Tour', 'Tour Package', 'Tourist Bus / Tempo Traveller'];
@@ -66,11 +90,47 @@ export function fakeEnquiries(n: number): Row[] {
   return rows;
 }
 
+/** Column defaults of supabase/migrations for the content tables (applied to inserted rows). */
+const DEFAULTS: Record<string, Row> = {
+  services: { summary: '', description: '', image: '', image_alt: '', gallery: [], tag_label: '', categories: [], points: [], primary_cta: null, secondary_cta: null, show_on_services_page: true, sort_order: 0, show_on_home: false, home_title: null, home_summary: null, home_image: null, home_category: null, home_link: null, home_link_label: null, home_sort_order: 0, is_published: true, seo_title: null, seo_description: null, og_image: null },
+  packages: { summary: '', description: '', image: '', image_alt: '', gallery: [], category: '', category_label: '', duration_label: '', home_duration_label: null, meta: [], chips: [], inclusions: [], exclusions: [], itinerary: [], price_amount: null, price_text: 'Contact for pricing (Custom)', whatsapp_message: '', enquire_service: 'South India Tour Package', enquire_message: '', show_on_home: true, sort_order: 0, is_published: true, seo_title: null, seo_description: null, og_image: null },
+  vehicles: { summary: '', image: '', image_alt: '', image_style: 'cutout', category: '', category_label: '', specs: [], features: [], book_label: '', whatsapp_message: '', secondary_cta: null, seats: null, show_on_home: false, home_name: null, home_seats_label: null, home_image: null, home_sort_order: 0, sort_order: 0, is_published: true },
+  places: { tagline: '', kicker: '', summary: '', description: '', image: '', image_alt: '', gallery: [], categories: [], primary_cta: null, secondary_cta: null, is_featured: false, featured_sort_order: 0, sort_order: 0, is_published: true, seo_title: null, seo_description: null, og_image: null },
+  gallery_items: { title: '', caption: '', category: 'Destinations', show_in_home_carousel: false, sort_order: 0, is_published: true },
+  testimonials: { city: '', avatar: '', rating: 5, sort_order: 0, is_published: true },
+};
+/** Tables whose slug is unique. */
+const UNIQUE_SLUG = new Set(['services', 'packages', 'vehicles', 'places']);
+/** Primary key used by upserts. */
+const KEY: Record<string, string> = { page_content: 'key', seo_meta: 'page_key', page_hero: 'page_key' };
+
+function seedContent() {
+  const withIds = (rows: object[]) => rows.map((r) => ({ id: randomUUID(), created_at: new Date().toISOString(), ...structuredClone(r) }) as Row);
+  tables.set('contact_info', [{ id: 1, ...structuredClone(contactInfo) }]);
+  tables.set('hero_section', [{ id: 1, media_type: 'image', ...structuredClone(heroSection) }]);
+  tables.set('announcement_bar', [{ id: 1, ...structuredClone(announcementBar) }]);
+  tables.set('page_content', [
+    { key: 'stats', data: structuredClone(stats) },
+    { key: 'home_about', data: structuredClone(homeAbout) },
+    { key: 'about', data: structuredClone(aboutPage) },
+    { key: 'contact', data: structuredClone(contactPage) },
+  ]);
+  tables.set('seo_meta', structuredClone(seoMeta) as unknown as Row[]);
+  tables.set('services', withIds(services));
+  tables.set('packages', withIds(packages));
+  tables.set('vehicles', withIds(vehicles));
+  tables.set('places', withIds(places));
+  tables.set('gallery_items', withIds(gallery));
+  tables.set('testimonials', withIds(testimonials));
+}
+
 export function reset(enquiries = Number(process.env.MOCK_ENQUIRIES ?? 30)) {
   tables.clear();
+  files.clear();
   tables.set('admin_users', [{ user_id: ADMIN.id, email: ADMIN.email }]);
   tables.set('enquiries', fakeEnquiries(enquiries));
   tables.set('login_attempts', []);
+  if (process.env.MOCK_CONTENT === 'seed') seedContent();
 }
 
 const table = (name: string) => {
@@ -168,7 +228,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 }
 
 function newRow(name: string, input: Row): Row {
-  const row: Row = { ...input };
+  const row: Row = { ...structuredClone(DEFAULTS[name] ?? {}), ...input };
   if (row.id === undefined) row.id = name === 'login_attempts' ? serial++ : randomUUID();
   if (row.created_at === undefined) row.created_at = new Date().toISOString();
   if (name === 'enquiries' && row.details === undefined) row.details = {};
@@ -206,11 +266,27 @@ async function rest(req: IncomingMessage, res: ServerResponse, url: URL) {
   const text = await readBody(req);
   const body = text ? JSON.parse(text) : null;
   let affected: Row[] = [];
+  const slugTaken = (slug: unknown, self?: Row) => UNIQUE_SLUG.has(name) && slug !== undefined && rows.some((r) => r !== self && r.slug === slug);
+  const duplicate = () => send(res, 409, { code: '23505', message: `duplicate key value violates unique constraint "${name}_slug_key"`, details: null, hint: null });
   if (req.method === 'POST') {
-    affected = (Array.isArray(body) ? body : [body]).map((r: Row) => newRow(name, r));
-    rows.push(...affected);
+    const input = (Array.isArray(body) ? body : [body]) as Row[];
+    if (prefer.includes('resolution=merge-duplicates')) {
+      // Upsert: merge into the row with the same key, else insert.
+      const key = params.get('on_conflict') ?? KEY[name] ?? 'id';
+      for (const r of input) {
+        const existing = rows.find((x) => String(x[key]) === String(r[key]));
+        if (existing) Object.assign(existing, r);
+        else rows.push(newRow(name, r));
+        affected.push(existing ?? rows[rows.length - 1]);
+      }
+    } else {
+      if (input.some((r) => slugTaken(r.slug))) return duplicate();
+      affected = input.map((r) => newRow(name, r));
+      rows.push(...affected);
+    }
   } else if (req.method === 'PATCH') {
     affected = filtered(rows, params);
+    if (affected.some((r) => slugTaken(body?.slug, r))) return duplicate();
     for (const r of affected) Object.assign(r, body);
   } else if (req.method === 'DELETE') {
     affected = filtered(rows, params);
@@ -282,6 +358,28 @@ async function auth(req: IncomingMessage, res: ServerResponse, url: URL) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Storage subset: upload (POST/PUT /object/<bucket>/<path>), public download; anything else: []
+// ---------------------------------------------------------------------------------------------
+async function storage(req: IncomingMessage, res: ServerResponse, url: URL) {
+  const path = decodeURIComponent(url.pathname.replace('/storage/v1', ''));
+  const pub = /^\/object\/public\/(.+)$/.exec(path);
+  if (pub && req.method === 'GET') {
+    const f = files.get(pub[1]);
+    if (!f) return send(res, 404, { message: 'Object not found' });
+    res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': 'no-store' });
+    return res.end(f.body);
+  }
+  const obj = /^\/object\/(?!list\/|public\/|sign\/)(.+)$/.exec(path);
+  if (obj && (req.method === 'POST' || req.method === 'PUT')) {
+    const chunks: Buffer[] = [];
+    for await (const c of req) chunks.push(c as Buffer);
+    files.set(obj[1], { type: String(req.headers['content-type'] ?? 'application/octet-stream'), body: Buffer.concat(chunks) });
+    return send(res, 200, { Key: obj[1], Id: randomUUID() });
+  }
+  return send(res, 200, []);
+}
+
+// ---------------------------------------------------------------------------------------------
 export function start(port = PORT) {
   reset();
   const server = createServer(async (req, res) => {
@@ -289,7 +387,7 @@ export function start(port = PORT) {
     try {
       if (url.pathname.startsWith('/rest/v1/')) return await rest(req, res, url);
       if (url.pathname.startsWith('/auth/v1/')) return await auth(req, res, url);
-      if (url.pathname.startsWith('/storage/v1/')) return send(res, 200, []);
+      if (url.pathname.startsWith('/storage/v1/')) return await storage(req, res, url);
       if (url.pathname.startsWith('/__mock/tables/')) return send(res, 200, table(url.pathname.split('/').pop()!));
       if (url.pathname === '/__mock/reset') {
         const body = JSON.parse((await readBody(req)) || '{}');

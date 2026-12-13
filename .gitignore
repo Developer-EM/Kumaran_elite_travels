@@ -24,3 +24,7 @@ tests/visual/hero/
 tests/visual/booking-logo/
 tests/visual/enquiries/
 tests/links/out/
+
+# database exports (contain customer enquiries): never commit
+backups/
+tests/visual/forms/
