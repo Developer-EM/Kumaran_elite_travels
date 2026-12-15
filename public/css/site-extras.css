@@ -221,18 +221,16 @@
   color: var(--gold-light);
 }
 
-/* "MID Technologies" credit: looks like the rest of the line at rest; gold and underlined on
+/* "MID Technologies" credit: the same gold as "Kumaran Elite Travels"; underlined on
    hover/focus (the focus outline comes from .site-footer a:focus-visible) */
 .site-footer .footer-credit-link {
-  color: inherit;
+  color: var(--gold-light);
   text-decoration: none;
   text-underline-offset: 3px;
-  transition: color 0.2s;
 }
 
 .site-footer .footer-credit-link:hover,
 .site-footer .footer-credit-link:focus-visible {
-  color: var(--gold-light);
   text-decoration: underline;
 }
 
