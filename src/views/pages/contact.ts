@@ -35,7 +35,7 @@ export function renderContact(c: SiteContent): string {
           <div class="ct-quick">
 ${
   phone
-    ? html`            <a href="tel:${phone.tel}" class="ct-quick-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> Call ${phone.display}</a>
+    ? html`            <a href="tel:${phone.tel}" class="ct-quick-link">Call ${phone.display}</a>
 `
     : ''
 }            <a href="${waLink(info.whatsapp_number, 'Hi Kumaran Elite Travels, I would like to enquire.')}"
