@@ -302,8 +302,8 @@ function renderFooter(o: LayoutOptions) {
                 class="fab fa-whatsapp" aria-hidden="true"></i></a>
             <a ${socialHref(c.social?.instagram)} aria-label="Instagram" class="footer-social-btn" data-social="instagram"><i
                 class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a ${socialHref(c.social?.tripo)} aria-label="TripO" class="footer-social-btn footer-social-tripo" data-social="tripo"><img
-                ${logoSrc(32, 48, 64)} alt="TripO" class="footer-social-img" loading="lazy" decoding="async"></a>
+            <a ${socialHref(c.social?.tripo)} aria-label="TripO app" title="TripO app" class="footer-social-btn" data-social="tripo"><span
+                class="footer-social-tripo" aria-hidden="true"></span></a>
             <a ${socialHref(c.social?.facebook)} aria-label="Facebook" class="footer-social-btn" data-social="facebook"><i
                 class="fab fa-facebook-f" aria-hidden="true"></i></a>
           </div>

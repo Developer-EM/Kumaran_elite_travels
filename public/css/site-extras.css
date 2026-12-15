@@ -136,12 +136,13 @@
   line-height: 1;
 }
 
-.site-footer .footer-social-img {
-  width: 18px;
+/* TripO app: the icon file is used as a mask, so it takes the button's colour like the other icons */
+.site-footer .footer-social-tripo {
+  width: 15px;
   height: 18px;
-  object-fit: contain;
-  border-radius: 50%;
-  display: block;
+  background: currentColor;
+  -webkit-mask: url('/assets/tripo-icon.svg') center / contain no-repeat;
+  mask: url('/assets/tripo-icon.svg') center / contain no-repeat;
 }
 
 /* Link columns */
