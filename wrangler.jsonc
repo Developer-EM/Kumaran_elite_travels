@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kumarantourstravels",
+  "name": "kumaran-tours-travels-web",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-05-10",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -14,7 +14,7 @@
   // Only the built public files are served as they are, never the repository.
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "images": { "binding": "IMAGES" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kumarantourstravels" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kumaran-tours-travels-web" }],
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "ae2b411234944368a075a57fb78c5347" }],
   "durable_objects": {
     "bindings": [
