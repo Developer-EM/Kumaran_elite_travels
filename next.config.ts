@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants';
-import { buildAssets, buildImages } from './scripts/build-assets';
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants';
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+import { buildAssets, buildImages, buildImageSizes } from './scripts/build-assets';
 
 const supabaseHost = (() => {
   try {
@@ -114,6 +115,16 @@ const nextConfig: NextConfig = {
 };
 
 export default async function config(phase: string): Promise<NextConfig> {
+  // `next dev`: local stand-ins for the Cloudflare bindings (image uploads need IMAGES).
+  if (phase === PHASE_DEVELOPMENT_SERVER) await initOpenNextCloudflareForDev();
   if (phase !== PHASE_PRODUCTION_BUILD) return nextConfig;
-  return { ...nextConfig, env: { ASSET_MANIFEST: JSON.stringify(await buildAssets(process.cwd())), LOCAL_IMAGES: JSON.stringify(await buildImages(process.cwd())) } };
+  const root = process.cwd();
+  return {
+    ...nextConfig,
+    env: {
+      ASSET_MANIFEST: JSON.stringify(await buildAssets(root)),
+      LOCAL_IMAGES: JSON.stringify(await buildImages(root)),
+      LOCAL_IMAGE_SIZES: JSON.stringify(await buildImageSizes(root)),
+    },
+  };
 }

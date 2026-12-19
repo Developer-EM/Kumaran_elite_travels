@@ -1,0 +1,19 @@
+# Cloudflare serves these files without running the app, so next.config.ts headers() does not reach them.
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/dist/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+# The admin's live preview is a sandboxed frame (origin null) and loads icon masks with CORS.
+/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

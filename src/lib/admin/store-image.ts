@@ -1,17 +1,8 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import sharp from 'sharp';
-import { detectImageType, HERO_IMAGE_MAX_SIDE, MAX_UPLOAD_BYTES, MEDIA_BUCKET } from './media';
-
-/** Upright, at most HERO_IMAGE_MAX_SIDE pixels on its longest side, WebP. Throws when unreadable. */
-function toWebp(bytes: Uint8Array): Promise<Buffer> {
-  return sharp(bytes, { limitInputPixels: 50_000_000 })
-    .rotate() // apply the camera's orientation
-    .resize({ width: HERO_IMAGE_MAX_SIDE, height: HERO_IMAGE_MAX_SIDE, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 82 })
-    .toBuffer();
-}
+import { detectImageType, MAX_UPLOAD_BYTES, MEDIA_BUCKET } from './media';
+import { toWebp } from './to-webp';
 
 /**
  * Stores one uploaded image in the "media" bucket — the single image upload used by the admin
@@ -28,10 +19,11 @@ export async function storeImage(db: SupabaseClient, file: unknown): Promise<{ u
   const type = detectImageType(bytes);
   if (!type) return { error: 'Only JPEG, PNG, WebP or AVIF images can be uploaded.' };
 
-  let body: Buffer;
+  let body: Uint8Array;
   try {
-    body = await toWebp(bytes);
-  } catch {
+    body = (await toWebp(bytes)).data;
+  } catch (err) {
+    console.error('[admin] image conversion failed:', err);
     return { error: 'The image could not be read. Try another file.' };
   }
 

@@ -58,6 +58,9 @@ export function readImageSize(b: Uint8Array): ImageSize | null {
   return null;
 }
 
+/** Production: sizes of the site's own photos, read at build time (a Worker has no file system). */
+const LOCAL_SIZES: Record<string, [number, number]> = JSON.parse(process.env.LOCAL_IMAGE_SIZES || '{}');
+
 async function readLocal(path: string): Promise<Uint8Array | null> {
   try {
     const [{ readFile }, { join, normalize }] = await Promise.all([import('node:fs/promises'), import('node:path')]);
@@ -103,6 +106,8 @@ async function readRemote(url: string): Promise<Uint8Array | null> {
 export async function probeImageSize(src: string | null | undefined, origin: string): Promise<ImageSize | null> {
   if (!src) return null;
   if (src.startsWith('/') && !src.startsWith('//')) {
+    const known = Object.hasOwn(LOCAL_SIZES, src) ? LOCAL_SIZES[src] : null;
+    if (known) return { width: known[0], height: known[1] };
     const local = await readLocal(src);
     if (local) return readImageSize(local);
     const remote = await readRemote(origin.replace(/\/$/, '') + src);
