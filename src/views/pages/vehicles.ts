@@ -7,6 +7,8 @@ import { aboutStyleBanner } from '../page-hero';
 import { PAGE_HERO_PAGES } from '@/lib/page-hero';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
+import { pageSeo } from '@/lib/seo';
+import { vehicleNodes } from '../json-ld';
 import { VEHICLE_BOOKING_SERVICE } from '@/lib/enquiry';
 
 /** The tab key for a vehicle: its card label ("Hatchback", "SUV"…), else its filter category. */
@@ -191,7 +193,9 @@ ${ctaBand(
     variant: 'inner',
     active: 'vehicles',
     path: '/vehicles',
-    seo: c.seo.vehicles,
+    trail: [{ name: 'Vehicles', path: '/vehicles' }],
+    jsonLd: vehicleNodes(list),
+    seo: pageSeo('vehicles', c),
     contact: c.contact,
     announcement: c.announcement,
     enquiryServices: [VEHICLE_BOOKING_SERVICE],

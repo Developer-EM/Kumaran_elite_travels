@@ -10,6 +10,8 @@ import { breadcrumb, ctaBand, curve } from '../partials';
 import { heroImg } from '../hero-image';
 import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
+import { packageSeo } from '@/lib/seo';
+import { tripNode } from '../json-ld';
 import { packageCard, packageEnquire, packagePrice, packageUrl } from './packages';
 
 /** The published package with this slug, or undefined. */
@@ -208,20 +210,16 @@ ${ctaBand(p.title.toUpperCase(), 'Plan this trip', 'Send us your travel dates an
   html`<a class="btn-pill-light-outline" href="${waLink(wa, packageWhatsAppMessage(p))}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp<span class="ket-sr-only"> (opens in a new tab)</span></a>`,
 ])}`;
 
-  const description = p.seo_description || p.summary || c.seo.packages.description;
   return renderPage({
     variant: 'inner',
     active: 'packages',
     path,
-    seo: {
-      ...c.seo.packages,
-      page_key: `package:${p.slug}`,
-      title: p.seo_title || `${p.title} | Tour Packages | Kumaran Elite Travels`,
-      description,
-      og_title: p.seo_title || p.title,
-      og_description: description,
-      og_image: p.og_image || p.image || c.seo.packages.og_image,
-    },
+    trail: [
+      { name: 'Packages', path: '/packages' },
+      { name: p.title, path },
+    ],
+    jsonLd: [tripNode(p)],
+    seo: packageSeo(p, c),
     contact: c.contact,
     announcement: c.announcement,
     main,

@@ -1,21 +1,11 @@
-import type { GalleryItem, ImageSize, SeoMeta, SiteContent } from '@/content/types';
+import type { GalleryItem, ImageSize, SiteContent } from '@/content/types';
 import { html, safeUrl, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
 import { compactBanner, heroButtons, heroTitle, resolveHeroText } from '../page-hero';
 import { DEFAULT_GALLERY_COVER_ALT } from '@/lib/gallery-cover';
 import { isOptimizable, optimizedUrl } from '@/lib/images';
 import { byOrder } from '@/lib/sort';
-
-/** Used until a "gallery" row is added to the SEO settings. */
-const FALLBACK_SEO: SeoMeta = {
-  page_key: 'gallery',
-  title: 'Photo Gallery | Kumaran Elite Travels, Trichy',
-  description: 'Moments from our journeys across South India: hill stations, temple towns and coastal getaways with Kumaran Elite Travels, Tiruchirappalli.',
-  keywords: '',
-  og_title: null,
-  og_description: null,
-  og_image: null,
-};
+import { galleryAlt, pageSeo } from '@/lib/seo';
 
 /** Photos shown at first, and added by each click on "Load more". */
 export const GALLERY_PAGE_SIZE = 24;
@@ -94,7 +84,7 @@ ${
 }${photos.map((g, i) =>
   tile({
     src: g.image,
-    alt: g.caption ? `${g.title} — ${g.caption}` : g.title,
+    alt: galleryAlt(g.title, g.caption, i + 1),
     size: g.image_size,
     label: `View photo ${i + 1} of ${photos.length}${g.title ? `: ${g.title}` : ''}`,
     title: g.title,
@@ -118,7 +108,9 @@ ${
     variant: 'inner',
     active: 'gallery',
     path: '/gallery',
-    seo: c.seo.gallery ?? FALLBACK_SEO,
+    pageType: 'CollectionPage',
+    trail: [{ name: 'Gallery', path: '/gallery' }],
+    seo: pageSeo('gallery', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

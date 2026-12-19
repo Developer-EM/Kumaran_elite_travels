@@ -11,6 +11,7 @@ import { DEFAULT_TOPBAR_BG, readableTextOn } from '@/lib/site-settings';
 import { absoluteUrl } from '@/lib/site';
 import { ENQUIRY_SERVICES } from '@/lib/enquiry';
 import { optimizedUrl } from '@/lib/images';
+import { pageGraph, type PageLd } from './json-ld';
 import { renderEnquiryModal } from './enquiry';
 import { needsFullIconFont } from './icon-subset';
 
@@ -25,8 +26,10 @@ export interface LayoutOptions {
   /** No longer rendered (the announcement bar was removed); kept so the page renderers need no change. */
   announcement?: AnnouncementBar | null;
   main: SafeHtml;
-  /** Extra JSON-LD objects for this page (the TravelAgency block is always included). */
-  jsonLd?: object[];
+  /** Structured data (json-ld.ts): the page's type, its breadcrumb after Home, and what it shows. The business and the website are always included. */
+  pageType?: PageLd['type'];
+  trail?: PageLd['trail'];
+  jsonLd?: PageLd['nodes'];
   /** Extra enquiry services, added after the standard list (src/lib/enquiry.ts) when not already in it. */
   enquiryServices?: string[];
   /** Scripts loaded at the end of <body>. Defaults: home → /js/home.js, inner → /js/pages.js */
@@ -64,30 +67,6 @@ function logoSrc(w1: number, w2: number, w3: number): SafeHtml {
   return html`src="${optimizedUrl(LOGO, w2)}" srcset="${optimizedUrl(LOGO, w1)} 1x, ${optimizedUrl(LOGO, w2)} 2x, ${optimizedUrl(LOGO, w3)} 3x"`;
 }
 
-function travelAgencyJsonLd(c: ContactInfo) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'TravelAgency',
-    name: 'Kumaran Elite Travels',
-    url: absoluteUrl('/'),
-    logo: absoluteUrl('/assets/kumaran_logo.png'),
-    image: absoluteUrl('/assets/kumaran_logo.png'),
-    telephone: c.phones[0]?.display ?? '',
-    email: c.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: c.street_address,
-      addressLocality: c.locality,
-      addressRegion: c.region,
-      postalCode: c.postal_code,
-      addressCountry: c.country_code,
-    },
-    priceRange: 'Rs',
-    openingHours: c.opening_hours,
-    sameAs: Object.values(c.social ?? {}).filter((u): u is string => Boolean(u)),
-  };
-}
-
 function renderHead(o: LayoutOptions, fullIcons: boolean) {
   const s = o.seo;
   const canonical = absoluteUrl(o.path);
@@ -98,7 +77,7 @@ function renderHead(o: LayoutOptions, fullIcons: boolean) {
     : ['/css/fonts.css', ...(o.variant === 'home' ? ['/css/style.css', '/css/home.css'] : ['/css/home.css', '/css/pages.css']), '/css/site-extras.css'].map(
         (path) => `${path}?v=${ASSET_VERSION}`,
       );
-  const ld = [travelAgencyJsonLd(o.contact), ...(o.jsonLd ?? [])];
+  const ld = pageGraph(o.contact, { path: o.path, title: s.title, description: s.description, type: o.pageType, trail: o.trail ?? [], nodes: o.jsonLd });
   return html`<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -106,7 +85,7 @@ function renderHead(o: LayoutOptions, fullIcons: boolean) {
   <title>${s.title}</title>
   <meta name="description" content="${s.description}">
 ${s.keywords ? html`  <meta name="keywords" content="${s.keywords}">` : ''}
-  <meta name="robots" content="${o.noindex ? 'noindex, nofollow' : 'index, follow'}">
+  <meta name="robots" content="${o.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
   <meta name="author" content="Kumaran Elite Travels">
   <link rel="canonical" href="${canonical}">
   <meta property="og:title" content="${s.og_title || s.title}">
@@ -120,7 +99,7 @@ ${s.keywords ? html`  <meta name="keywords" content="${s.keywords}">` : ''}
   <meta name="twitter:title" content="${s.og_title || s.title}">
   <meta name="twitter:description" content="${s.og_description || s.description}">
   <meta name="twitter:image" content="${ogImage}">
-${ld.map((obj) => html`  <script type="application/ld+json">${jsonScript(obj)}</script>`)}
+  <script type="application/ld+json">${jsonScript(ld)}</script>
 ${o.preload ?? ''}  <link rel="preload" as="font" type="font/woff2" href="${FONT_PRELOAD}" crossorigin>
 ${fullIcons ? html`  <link rel="stylesheet" href="${FULL_ICON_CSS}">` : ''}
 ${styles.map((href) => html`  <link rel="stylesheet" href="${href}">`)}
@@ -373,7 +352,7 @@ ${o.beforeScripts ?? ''}
 ${scripts.map((src) => html`  <script src="${v(src)}" defer></script>`)}
 </body>`;
   const doc = html`<!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 
 ${renderHead(o, needsFullIconFont(body.value))}
 

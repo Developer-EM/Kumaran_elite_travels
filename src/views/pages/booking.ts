@@ -8,7 +8,7 @@
  * saves the booking through POST /api/enquiry (form: "booking", the popup's saving code) and opens
  * WhatsApp with the details. Field rules: BOOKING_FIELDS in src/lib/enquiry.ts.
  */
-import type { SiteContent, SeoMeta } from '@/content/types';
+import type { SiteContent } from '@/content/types';
 import { html, type SafeHtml } from '../html';
 import { renderPage } from '../layout';
 import { aboutStyleBanner } from '../page-hero';
@@ -17,21 +17,11 @@ import { BOOKING_FIELDS, ENQUIRY_SERVICES, LIMITS, todayInIndia, type EnquiryKin
 import { keysFor } from '@/lib/booking';
 import { PAGE_HERO_PAGES } from '@/lib/page-hero';
 import { byOrder } from '@/lib/sort';
+import { pageSeo } from '@/lib/seo';
 import { waLink } from '@/lib/whatsapp';
 
 /** WhatsApp first message without the form details (call band; "Open WhatsApp again" until the form fills it in). */
 const BOOK_MESSAGE = 'Hi Kumaran Elite Travels, I would like to book a ride.';
-
-/** Used only if the booking page has no SEO record (the seed and the database have one). */
-const FALLBACK_SEO: SeoMeta = {
-  page_key: 'booking',
-  title: 'Book Your Ride | Kumaran Elite Travels Trichy',
-  description: 'Book a taxi, airport transfer, outstation trip or tour with Kumaran Elite Travels in Trichy. Confirm your booking on WhatsApp.',
-  keywords: '',
-  og_title: null,
-  og_description: null,
-  og_image: null,
-};
 
 const kinds = (list: readonly EnquiryKind[]) => list.join(' ');
 
@@ -193,7 +183,8 @@ ${ctaBand(
     variant: 'inner',
     active: 'none',
     path: '/booking',
-    seo: c.seo.booking ?? FALLBACK_SEO,
+    trail: [{ name: 'Booking', path: '/booking' }],
+    seo: pageSeo('booking', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

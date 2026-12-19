@@ -80,6 +80,9 @@ export function isOriginalHero(key: PageHeroKey, h: PageHero): boolean {
   return h.enabled && h.mode === 'single' && h.image === p.image && !h.image_mobile && h.image_alt === p.alt;
 }
 
+/** A banner whose file size could not be read: only the attributes' shape, the CSS fills and crops (object-fit: cover). */
+const BANNER_BOX: ImageSize = { width: 1920, height: 1080 };
+
 const dims = (size: ImageSize | null | undefined): SafeHtml | '' => (size ? html` width="${size.width}" height="${size.height}"` : '');
 
 /**
@@ -108,8 +111,8 @@ export function bannerImage(o: {
     : '';
   const fb = o.fallback && o.fallback !== o.src ? html` data-fallback="${safeUrl(o.fallback)}"` : '';
   const img = o.first
-    ? html`<img class="${o.className}" src="${first}"${set ? html` srcset="${set}" sizes="${sizes}"` : ''} alt="${o.alt}"${dims(o.size)}${fb} fetchpriority="high" loading="eager">`
-    : html`<img class="${o.className}" data-src="${first}"${set ? html` data-srcset="${set}" sizes="${sizes}"` : ''} alt="${o.alt}"${dims(o.size)}${fb} decoding="async">`;
+    ? html`<img class="${o.className}" src="${first}"${set ? html` srcset="${set}" sizes="${sizes}"` : ''} alt="${o.alt}"${dims(o.size ?? BANNER_BOX)}${fb} fetchpriority="high" loading="eager">`
+    : html`<img class="${o.className}" data-src="${first}"${set ? html` data-srcset="${set}" sizes="${sizes}"` : ''} alt="${o.alt}"${dims(o.size ?? BANNER_BOX)}${fb} decoding="async">`;
   return html`<picture>${source}${o.first ? avifSource(src, o.size?.width, sizes) : ''}${img}</picture>`;
 }
 

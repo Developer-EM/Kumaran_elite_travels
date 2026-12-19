@@ -12,7 +12,13 @@ export function siteUrl(): string {
   return url.replace(/\/+$/, '');
 }
 
+/**
+ * A public address (canonical links, share images, structured data, sitemap). A production build
+ * never publishes a localhost address, even when made with .env.local.
+ */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
-  return siteUrl() + (path.startsWith('/') ? path : `/${path}`);
+  const origin = siteUrl();
+  const publicOrigin = process.env.NODE_ENV === 'production' && /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|$)/i.test(origin) ? PRODUCTION_URL : origin;
+  return publicOrigin + (path.startsWith('/') ? path : `/${path}`);
 }

@@ -1,4 +1,24 @@
+# Kumaran Elite Travels - https://kumaranelitetravels.in
 User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Search and answer engines: welcome on every public page.
+# (A crawler with its own group ignores the group above, so the rules are repeated.)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 Disallow: /api/

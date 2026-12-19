@@ -273,7 +273,7 @@ const MODULES: Record<string, () => Promise<void>> = {
       check('no empty parts on the package page', noEmptyParts(main.slice(0, main.indexOf('pkd-more'))).length === 0, noEmptyParts(main));
       check('no empty sections (no plan, no inclusions given)', !main.includes('pkd-days') && !main.includes('pkd-incl'));
       check('WhatsApp button with the number and the title', main.includes(`https://wa.me/${WA}?text=`) && decodeURIComponent(main.match(/wa\.me\/\d+\?text=([^"]+)/)?.[1] ?? '').includes(title));
-      check('SEO title, description and share image built automatically', detail.includes(`<title>${title} | Tour Packages | Kumaran Elite Travels</title>`) && /og:image" content="[^"]*nilgiri\.jpg/.test(detail));
+      check('SEO title, description and share image built automatically', detail.includes(`<title>${title} Tour Package`) && /og:image" content="[^"]*nilgiri\.jpg/.test(detail));
       check('not on the home page (switch off)', !(await html('/')).includes(`/packages/${slug}"`));
     });
     await step('Packages: all optional fields', async () => {

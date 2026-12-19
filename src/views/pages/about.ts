@@ -5,6 +5,7 @@ import { ctaBand, ctaButton, curve } from '../partials';
 import { FALLBACK_ABOUT_BANNER_IMAGE } from '@/lib/about-banner';
 import { aboutStyleBanner, heroButtons, resolveHeroText } from '../page-hero';
 import { fallbackUrl, srcSet } from '@/lib/images';
+import { pageSeo } from '@/lib/seo';
 
 export function renderAbout(c: SiteContent): string {
   const a = c.about;
@@ -157,7 +158,9 @@ ${ctaBand(a.cta.eyebrow, a.cta.title, a.cta.text.replace('{phone}', phone), [
     variant: 'inner',
     active: 'about',
     path: '/about',
-    seo: c.seo.about,
+    pageType: 'AboutPage',
+    trail: [{ name: 'About Us', path: '/about' }],
+    seo: pageSeo('about', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

@@ -7,6 +7,7 @@ import { byOrder } from '@/lib/sort';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
 import { resolveServiceLink } from '@/lib/service-links';
+import { pageSeo } from '@/lib/seo';
 
 /** Width cap for the blurred Gallery background: blur hides detail, so a small copy is enough. */
 const BLUR_BG_WIDTH = 828;
@@ -129,7 +130,7 @@ ${fleet.map(
       </div>
       <div class="pkg-grid" id="pkgGrid">
 ${pkgs.map(
-  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card">${cardImg({ src: p.image, alt: p.title, sizes: '(max-width: 600px) 92vw, (max-width: 1023px) 46vw, 375px', width: 375, height: 235 })}
+  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card">${cardImg({ src: p.image, alt: p.image_alt || p.title, sizes: '(max-width: 600px) 92vw, (max-width: 1023px) 46vw, 375px', width: 375, height: 235 })}
           <div class="pkg-overlay"></div>
           <div class="pkg-info">
             <h4>${p.title}</h4><span>${p.home_duration_label || p.duration_label}</span>
@@ -238,7 +239,7 @@ ${reviews.map(
     variant: 'home',
     active: 'home',
     path: '/',
-    seo: c.seo.home,
+    seo: pageSeo('home', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

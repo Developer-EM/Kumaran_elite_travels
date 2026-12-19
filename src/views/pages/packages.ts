@@ -5,6 +5,8 @@ import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
 import { bannerImg, pictureImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
+import { pageSeo } from '@/lib/seo';
+import { packageListNodes } from '../json-ld';
 
 /** Category tabs in the hero: the categories the packages already use. */
 const PACKAGE_TABS: [string, string][] = [
@@ -140,7 +142,10 @@ ${ctaBand(
     variant: 'inner',
     active: 'packages',
     path: '/packages',
-    seo: c.seo.packages,
+    pageType: 'CollectionPage',
+    trail: [{ name: 'Packages', path: '/packages' }],
+    jsonLd: packageListNodes(list),
+    seo: pageSeo('packages', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

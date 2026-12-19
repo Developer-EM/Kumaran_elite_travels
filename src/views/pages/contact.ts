@@ -4,6 +4,7 @@ import { renderPage } from '../layout';
 import { compactBanner, heroTitle, resolveHeroText } from '../page-hero';
 import { ctaBand, ctaButton, curve } from '../partials';
 import { waLink } from '@/lib/whatsapp';
+import { pageSeo } from '@/lib/seo';
 
 export function renderContact(c: SiteContent): string {
   const p = c.contactPage;
@@ -143,7 +144,9 @@ ${ctaBand(p.cta.eyebrow, p.cta.title, p.cta.text, [
     variant: 'inner',
     active: 'contact',
     path: '/contact',
-    seo: c.seo.contact,
+    pageType: 'ContactPage',
+    trail: [{ name: 'Contact', path: '/contact' }],
+    seo: pageSeo('contact', c),
     contact: info,
     announcement: c.announcement,
     main,

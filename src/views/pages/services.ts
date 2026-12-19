@@ -5,6 +5,8 @@ import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro } from '../partials';
 import { bannerImg, cardImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
+import { pageSeo } from '@/lib/seo';
+import { serviceNodes } from '../json-ld';
 
 /**
  * Hero tiles: the four main services. `slug` is the service card on this page the tile jumps
@@ -134,7 +136,9 @@ ${ctaBand(
     variant: 'inner',
     active: 'services',
     path: '/services',
-    seo: c.seo.services,
+    trail: [{ name: 'Services', path: '/services' }],
+    jsonLd: serviceNodes(list),
+    seo: pageSeo('services', c),
     contact: c.contact,
     announcement: c.announcement,
     main,

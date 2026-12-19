@@ -5,6 +5,8 @@ import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { commitmentList, ctaBand, ctaButton, curve, filterBar, sectionIntro, withEnquireItem } from '../partials';
 import { bannerImg, cardImg, heroImg } from '../hero-image';
 import { byOrder } from '@/lib/sort';
+import { pageSeo } from '@/lib/seo';
+import { destinationNodes } from '../json-ld';
 
 export function renderDestinations(c: SiteContent): string {
   const list = c.places.filter((p) => p.is_published).sort(byOrder('sort_order'));
@@ -123,7 +125,10 @@ ${ctaBand('TRAVEL FROM TRICHY', 'Ready to Explore South India?', 'Choose a curat
     variant: 'inner',
     active: 'destinations',
     path: '/destinations',
-    seo: c.seo.destinations,
+    pageType: 'CollectionPage',
+    trail: [{ name: 'Destinations', path: '/destinations' }],
+    jsonLd: destinationNodes(list),
+    seo: pageSeo('destinations', c),
     contact: c.contact,
     announcement: c.announcement,
     main,
