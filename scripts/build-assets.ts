@@ -77,6 +77,20 @@ export async function buildAssets(root: string): Promise<AssetManifest> {
   return manifest;
 }
 
+/** "/assets/ooty.jpg" → [width, height] of the file itself, for src/lib/image-size.ts. */
+export async function buildImageSizes(root: string): Promise<Record<string, [number, number]>> {
+  const dir = join(root, 'public', 'assets');
+  const names = readdirSync(dir).filter((n) => /\.(jpe?g|png|webp|avif)$/i.test(n));
+  return Object.fromEntries(
+    await Promise.all(
+      names.map(async (n): Promise<[string, [number, number]]> => {
+        const { width, height } = await sharp(readFileSync(join(dir, n))).metadata();
+        return [`/assets/${n}`, [width, height]];
+      }),
+    ),
+  );
+}
+
 export async function buildImages(root: string): Promise<LocalImages> {
   const out = join(root, 'public', 'dist', 'img');
   mkdirSync(out, { recursive: true });

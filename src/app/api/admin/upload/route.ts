@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import sharp from 'sharp';
 import { json, requireAdminApi } from '@/lib/admin/api';
-import { detectImageType, detectVideoType, HERO_IMAGE_MAX_SIDE, MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES, MEDIA_BUCKET } from '@/lib/admin/media';
+import { detectImageType, detectVideoType, MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES, MEDIA_BUCKET } from '@/lib/admin/media';
+import { toWebp } from '@/lib/admin/to-webp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (file.size > limit) return json({ ok: false, error: `The ${kind} is larger than ${limit / 1024 / 1024} MB.` }, 413);
   const bytes = new Uint8Array(await file.arrayBuffer());
 
-  let body: Uint8Array | Buffer = bytes;
+  let body: Uint8Array = bytes;
   let mime: string;
   let ext: string;
   let meta: Record<string, number> = {};
@@ -41,14 +41,11 @@ export async function POST(request: Request) {
     const type = detectImageType(bytes);
     if (!type || !HERO_IMAGE_TYPES.includes(type.mime)) return json({ ok: false, error: 'Only JPEG, PNG or WebP images can be uploaded.' }, 400);
     try {
-      const { data, info } = await sharp(bytes, { limitInputPixels: 50_000_000 })
-        .rotate() // apply the camera's orientation
-        .resize({ width: HERO_IMAGE_MAX_SIDE, height: HERO_IMAGE_MAX_SIDE, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toBuffer({ resolveWithObject: true });
+      const { data, width, height } = await toWebp(bytes);
       body = data;
-      meta = { width: info.width, height: info.height };
-    } catch {
+      meta = { width, height };
+    } catch (err) {
+      console.error('[admin] image conversion failed:', err);
       return json({ ok: false, error: 'The image could not be read. Try another file.' }, 400);
     }
     mime = 'image/webp';

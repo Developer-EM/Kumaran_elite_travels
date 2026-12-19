@@ -1,14 +1,26 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kumarantourstravels",
+  "main": ".open-next/worker.js",
   "compatibility_date": "2026-05-10",
-  "observability": {
-    "enabled": true
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Keep the variables set in the Cloudflare dashboard on each deploy.
+  "keep_vars": true,
+  "vars": {
+    "TRUSTED_IP_HEADER": "cf-connecting-ip",
+    "NEXT_PUBLIC_SITE_URL": "https://kumaranelitetravels.in"
   },
-  "assets": {
-    "directory": "."
+  "observability": { "enabled": true },
+  // Only the built public files are served as they are, never the repository.
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kumarantourstravels" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "ae2b411234944368a075a57fb78c5347" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
   },
-  "compatibility_flags": [
-    "nodejs_compat"
-  ]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }]
 }
